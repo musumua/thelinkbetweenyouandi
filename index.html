@@ -600,7 +600,7 @@
         .pet-hint { text-align:center; font-size:11px; color:var(--text-sub); margin:4px 0 2px; }
         .pet-tools { display:flex; gap:8px; padding:10px 20px; } .pet-tools button { flex:1; border:1px solid var(--border); background:var(--panel); color:var(--text-main); border-radius:12px; padding:10px 0; font-size:13px; }
         .pet-food img { width:48px; height:48px; image-rendering:pixelated; display:block; margin:0 auto 2px; }
-        #petEditPage, #petEditPage * { touch-action: pan-x pan-y; } .ped-wrap { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; align-items:center; gap:10px; }
+        #petEditPage, #petEditPage * { touch-action: pan-x pan-y; } body.lp-nosel, body.lp-nosel * { -webkit-user-select:none !important; user-select:none !important; -webkit-touch-callout:none !important; } .ped-wrap { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; align-items:center; gap:10px; }
         #pedCanvas { touch-action:none; border:3px solid #2b2238; border-radius:4px; background:#fff; image-rendering:pixelated; }
         .ped-scroll { max-width:100%; flex:0 0 auto; overflow:auto; border-radius:8px; -webkit-overflow-scrolling:touch; } #pedCanvas { touch-action:none; display:block; }
         .ped-tools { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; } .ped-tools button { border:1px solid var(--border); background:var(--panel); color:var(--text-main); border-radius:10px; padding:8px 10px; font-size:12.5px; } .ped-tools button.on { background:var(--primary); color:var(--bg); }
@@ -2198,7 +2198,7 @@
             { id: "home", name: "我家", x: 0, w: 130, lamps: [{ x: 105, y: 8, w: 13, h: 8 }], door: 3 },
             { id: "kitchen", name: "厨房", x: 130, w: 112, lamps: [{ x: 94, y: 7, w: 10, h: 6, cap: 1 }] },
             { id: "gym", name: "健身房", x: 242, w: 112, lamps: [{ x: 91, y: 2, w: 12, h: 5 }] },
-            { id: "mybed", name: "我的卧室", x: 354, w: 138, top: true, bed: { x: 34, y: 11, w: 58, h: 40, quilt: { x: 36, y: 29, w: 54, h: 21 }, slots: [[51, 22], [76, 22]] }, lamps: [{ x: 103, y: 20, w: 8, h: 8, top: 1 }] }];
+            { id: "mybed", name: "我的卧室", x: 354, w: 138, top: true, bed: { x: 34, y: 11, w: 58, h: 40, quilt: { x: 36, y: 29, w: 54, h: 21 }, slots: [[51, 22], [76, 22]] }, lamps: [{ x: 103, y: 10, w: 8, h: 8, top: 1 }] }];
         const HS_FLOORS = { up: { rooms: HS_UP, W: 464 }, lo: { rooms: HS_LO, W: 492 } };
         const HS = { me: null, him: null, hearts: [], fx: [], door: { up: -9999, lo: -9999 }, s: 0, bg: {}, last: 0, aiT: 0, heartT: 0, ready: false, imgs: {}, press: null };
         const hsNight = () => { const h = new Date().getHours(); return h < 6 || h >= 18; };
@@ -2242,6 +2242,7 @@
             const pMonst = (x, yb, h, col) => { pot(x, yb, col || "#f4efe6", 11, 9); [[-8, 0.9, -2.5], [6, 0.8, -0.6], [-2, 1.1, -1.6], [-9, 0.5, -3.2], [8, 0.45, 0.1]].forEach(([dx, k, a], i) => { const tx = x + dx, ty = yb - 9 - h * k; c.strokeStyle = "#4f7a50"; c.lineWidth = 0.7; c.beginPath(); c.moveTo(x, yb - 9); c.lineTo(tx, ty); c.stroke(); lf(tx, ty, 9, a, i % 2 ? "#3f7a4a" : "#4f9a58", 3.4); c.fillStyle = "#cfe8c4"; c.fillRect(tx - 0.5, ty - 0.5, 1, 0.5); }); };
             const pHang = (x, y, len, col) => { B(x - 4, y, 8, 5, col || "#e8d8b0"); for (let i = 0; i < 5; i++) { const dx = (i - 2) * 2, l = len - Math.abs(i - 2) * 2, x1 = x + dx + (i % 2 ? 1 : -1), y1 = y + 5 + l; c.strokeStyle = "#4f7a50"; c.lineWidth = 0.5; c.beginPath(); c.moveTo(x + dx, y + 5); c.lineTo(x1, y1); c.stroke(); for (let j = 1; j < 4; j++) lf(x + dx + (x1 - x - dx) * j / 4, y + 5 + l * j / 4, 3, (j % 2 ? 1.2 : 1.9), i % 2 ? "#5f9f60" : "#78b872", 1); } };
             const pFlower = (x, yb, col) => { pot(x, yb, col || "#e8b8c0", 9, 6); for (let i = 0; i < 4; i++) { const x1 = x - 4 + i * 3, y1 = yb - 11; c.strokeStyle = "#4f7a50"; c.lineWidth = 0.5; c.beginPath(); c.moveTo(x - 3 + i * 2, yb - 6); c.lineTo(x1, y1); c.stroke(); lf(x - 3.5 + i * 2.5, yb - 8, 3, i % 2 ? -0.5 : -2.6, "#6fb36c", 1); const pc = ["#f08aa8", "#fff4f4", "#ffd36a", "#f08aa8"][i]; for (let k = 0; k < 5; k++) { const a = k * 1.2566; c.fillStyle = pc; c.beginPath(); c.arc(x1 + Math.cos(a) * 1.1, y1 + Math.sin(a) * 1.1, 0.8, 0, 6.283); c.fill(); } c.fillStyle = "#ffcf5a"; c.fillRect(x1 - 0.4, y1 - 0.4, 0.8, 0.8); } };
+            const pHyd = (x, yb) => { B(x - 4, yb - 4, 8, 4, "#d8a888"); lf(x - 3, yb - 4, 7, -2.4, "#4f9a58", 1.8); lf(x + 3, yb - 4, 7, -0.7, "#3f8a4f", 1.8); lf(x, yb - 4, 6, -1.57, "#5aa864", 1.6); const cx = x, cy = yb - 11, pal = ["#9db4ea", "#b7a6ea", "#e8a8c8", "#8fa6dc", "#c9b8f0", "#f0b8d4"]; E(cx, cy, 6, 5, "#a8b8ec"); for (let gy = -4; gy <= 4; gy += 2) for (let gx = -6; gx <= 6; gx += 2) if ((gx * gx) / 42 + (gy * gy) / 24 <= 1) { const cl = pal[(Math.abs(gx * 3 + gy * 5) + (gx > 0 ? 1 : 0)) % 6]; R(cx + gx - 1, cy + gy - 1, 2, 2, cl); P(cx + gx - 1, cy + gy - 1, pxMix(cl, "#ffffff", 0.45)); } };
             const pFern = (x, yb, col) => { pot(x, yb, col || "#d8b890", 9, 6); for (let i = -3; i <= 3; i++) sprig(x, yb - 6, x + i * 3, yb - 10 - (3 - Math.abs(i)) * 2 + Math.abs(i), 3, 3.2, G1, 0.9); };
             const pTop = (x, y, r, col) => { for (let i = 0; i < 7; i++) { const a = i * 0.9 + 0.3; lf(x, y, r * 1.55, a, i % 2 ? "#4f8a58" : "#62a866", r * 0.34); } for (let i = 0; i < 6; i++) { const a = i * 1.05 + 0.7; lf(x, y, r * 1.0, a, i % 2 ? "#78b872" : "#5a9a62", r * 0.26); } E(x, y, 1.2, 1.2, col || "#c98a6a"); };
             const door = (x, col) => { B(x, 10, 20, 36, col || "#e3a878"); R(x + 3, 13, 14, 12, "#efc197"); R(x + 3, 28, 14, 15, "#efc197"); R(x + 14, 29, 2, 2, "#ffe08a"); };
@@ -2258,7 +2259,7 @@
                     R(46, 2, 9, 40, "#e2cbc2"); for (let x = 47; x < 55; x += 3) R(x, 3, 1, 38, "#d2b8ae"); R(101, 2, 9, 40, "#e2cbc2"); for (let x = 102; x < 110; x += 3) R(x, 3, 1, 38, "#d2b8ae");
                     B(55, 3, 46, 28, "#fffaf0"); R(57, 5, 42, 24, sky); skyline(57, 5, 42, 24, 0.8, 29); if (night) { P(60, 8, "#fff"); P(90, 7, "#fff"); P(76, 9, "#ffe9a8"); }
                     R(67, 5, 1, 24, "#fffaf0"); R(79, 5, 1, 24, "#fffaf0"); R(89, 5, 1, 24, "#fffaf0"); R(53, 29, 50, 2, "#e8dcc8"); R(53, 31, 50, 1, "#c8b498");
-                    [["#d86c7a", 6], ["#6fa8d8", 5], ["#f0c667", 6], ["#7dc08a", 5], ["#e8e0d0", 6]].forEach(([cl, hh], i) => R(58 + i * 2, 29 - hh, 2, hh, cl)); B(90, 25, 6, 4, "#d8a888"); [[-2.9, 5], [-2.5, 6.5], [-2.1, 7.5], [-1.75, 8], [-1.4, 8], [-1.05, 7.5], [-0.65, 6.5], [-0.25, 5], [-1.57, 9]].forEach(([a, l], i) => lf(93, 25, l, a, ["#4f9a58", "#6fb36c", "#3f8a4f"][i % 3], 1.9)); c.restore();
+                    [["#d86c7a", 6], ["#6fa8d8", 5], ["#f0c667", 6], ["#7dc08a", 5], ["#e8e0d0", 6]].forEach(([cl, hh], i) => R(58 + i * 2, 29 - hh, 2, hh, cl)); pHyd(93, 27); c.restore();
                     B(54, 33, 54, 13, "#d9d2dc"); B(54, 26, 54, 9, "#e6e0ea"); B(50, 30, 7, 16, "#cdc6d2"); B(105, 30, 7, 16, "#cdc6d2"); R(58, 46, 2, 2, "#8a6a4a"); R(100, 46, 2, 2, "#8a6a4a");
                     B(58, 27, 9, 8, "#f4eef2"); B(69, 26, 9, 9, "#e8e0ec"); R(70, 28, 7, 1, "#c8c0d0"); R(70, 31, 7, 1, "#c8c0d0"); B(80, 27, 9, 8, "#d8d4e6"); for (let i = 0; i < 3; i++) R(82 + i * 2, 28, 1, 6, "#b8b4d0"); B(92, 27, 10, 8, "#b8c8e0"); B(100, 31, 10, 7, "#c9bfb5"); B(104, 24, 8, 3, "#a8b8a0"); B(104, 27, 8, 3, "#b8a898");
                     L(75, 44, 73, 52, "#a8785a"); L(87, 44, 89, 52, "#a8785a"); L(81, 45, 81, 53, "#a8785a"); E(81, 43, 10, 2.5, "#e6c7a0"); B(78, 39, 4, 3, "#fffaf0");
@@ -2346,8 +2347,8 @@
                     B(46, 11, 58, 40, "#8a6a54"); B(49, 9, 52, 7, "#74553f"); B(48, 15, 54, 35, "#efe3f0"); B(52, 17, 22, 10, "#fffaf2"); B(78, 17, 20, 10, "#fffaf2"); B(48, 29, 54, 21, "#b8a8e4"); R(48, 29, 54, 2, "#cfc2f0"); for (let x = 54; x < 98; x += 8) R(x, 34, 3, 15, "#a898d8");
                     c.save(); c.translate(12, 0); B(3, 12, 15, 26, "#e4cfaa"); R(5, 17, 11, 1, "#b8946a"); R(5, 26, 11, 1, "#b8946a");
                     B(8, 41, 11, 9, "#d8c4e8"); R(9, 43, 9, 1, "#b8a0d0"); R(9, 46, 9, 1, "#b8a0d0"); R(12, 42, 1, 7, "#c4aedc"); c.restore();
-                    B(112, 8, 16, 12, "#f4f0e8"); R(114, 10, 12, 8, "#dbe2d6"); L(120, 17, 116, 12, "#4f6a58"); L(120, 17, 120, 11, "#4f6a58"); B(130, 8, 5, 12, "#8a6a50");
-                    B(112, 18, 14, 12, "#c99a6a"); R(114, 21, 10, 1, "#a8857c"); pTop(136, 24, 6, "#e8b8c0"); c.restore();
+                    B(112, 8, 14, 12, "#c99a6a"); R(114, 11, 10, 1, "#a8857c"); B(130, 8, 5, 12, "#8a6a50");
+                    B(111, 21, 16, 11, "#f4f0e8"); R(113, 23, 12, 7, "#dbe2d6"); L(119, 29, 115, 24, "#4f6a58"); L(119, 29, 119, 23, "#4f6a58"); pTop(136, 24, 6, "#e8b8c0"); c.restore();
                 }
                 c.restore();
             });
@@ -2534,7 +2535,7 @@
                         c.fillStyle = lit ? "#fff0b8" : "#d6cdc4"; if (l.top) { c.fillStyle = "#a8857c"; c.beginPath(); c.arc(cx, cy, l.w / 2 + 0.6, 0, 6.283); c.fill(); c.fillStyle = lit ? "#fff0b8" : "#e4dcd2"; c.beginPath(); c.arc(cx, cy, l.w / 2, 0, 6.283); c.fill(); c.fillStyle = lit ? "#fffbe6" : "#f2ece4"; c.beginPath(); c.arc(cx - 0.5, cy - 0.5, l.w / 2 - 2, 0, 6.283); c.fill(); c.fillStyle = "#b9a89a"; c.fillRect(cx - 0.5, cy - 0.5, 1, 1); } else if (l.cap) { for (let yy = 0; yy < l.h; yy++) { const hw = Math.round((l.w / 2) * Math.sqrt(1 - Math.pow((yy + 0.5 - l.h) / l.h, 2))); c.fillRect(Math.round(cx - hw), l.y + yy, hw * 2, 1); } c.fillStyle = "#cdbfae"; c.fillRect(Math.round(cx) - 1, l.y + l.h, 3, 3); } else c.fillRect(lx + 1, l.y + 1, l.w - 2, l.h - 2); if (!l.top) { c.fillStyle = lit ? "#fffbe6" : "#e8e0d8"; c.fillRect(lx + 2, l.y + 1, l.w - 4, 1); }
                         if (lit && night) { const g = c.createRadialGradient(cx, cy, 1, cx, cy, 26); g.addColorStop(0, "rgba(255,226,150,.55)"); g.addColorStop(1, "rgba(255,226,150,0)"); c.fillStyle = g; c.fillRect(rm.x, 0, rm.w, HS_H); } });
                 });
-                [[me, "me"], [him, "him"]].filter(p => !p[0].out && !p[0].hid && p[0].fl === fl).sort((a, b) => a[0].y - b[0].y).forEach(p => { const dim = night && litMap[hsRoomAt(fl, p[0].x).id] === false; if (dim && "filter" in c) c.filter = "brightness(.6)"; hsChar(c, p[0], p[1]); if (dim && "filter" in c) c.filter = "none"; });
+                [[me, "me"], [him, "him"]].filter(p => !p[0].out && !p[0].hid && p[0].fl === fl).sort((a, b) => a[0].y - b[0].y).forEach(p => { hsChar(c, p[0], p[1]); });
                 if (me.fl === fl && him.fl === fl && !me.out && !him.out && !me.hid && !him.hid && Math.abs(me.x - him.x) < 24 && Math.abs(me.y - him.y) < 12 && t - HS.heartT > 650) { HS.heartT = t; HS.hearts.push({ fl, x: (me.x + him.x) / 2 + (Math.random() - .5) * 4, y: Math.min(me.y, him.y) - 34, a: 0 }); }
                 HS.hearts = HS.hearts.filter(h => h.a < 1.6); const hs = sprGet("heart");
                 HS.hearts.forEach(h => { if (h.fl !== fl) return; h.a += dt; c.globalAlpha = Math.max(0, 1 - h.a / 1.6); c.drawImage(hs, Math.round(h.x - 3), Math.round(h.y - h.a * 10)); c.globalAlpha = 1; });
@@ -2587,7 +2588,7 @@
             const inp = document.getElementById("wishInput"); if (!inp) return; const v = (inp.value || "").trim(); if (!v) { inp.focus(); return; }
             inp.value = ""; inp.blur(); if (!db.wishStars) db.wishStars = [];
             const w = { a: Math.random() * 6.283, r: Math.min(0.99, 0.35 + Math.pow(Math.random(), 0.5) * 0.65), ts: Date.now() };
-            w.arrive = Date.now() + 1200; db.wishStars.push(w); galFly = { w, t0: performance.now() }; saveData();
+            w.arrive = Date.now() + 1500; db.wishStars.push(w); galFly = { w, t0: performance.now() }; saveData();
         }
         // 星系盘：在“盘面坐标”里画好（旋臂光带 + 大片云），旋臂按差速自转，age 越大绕得越紧；每个循环结束时与“新生”的盘交叉淡出淡入
         const GAL_T = 369000, GAL_F = 9000, GAL_A0 = 0, GAL_O0 = 0.00002, galK = age => 12, galTh = (rr, age) => -GAL_O0 * age + (rr - 0.66) * (galK(age) - 4.2);
@@ -2656,7 +2657,7 @@
             if (gal.t0 === undefined) gal.t0 = t; const tt = t - gal.t0, layers = galCycle(tt);
             { const Rx0 = Math.min(W * 0.5, H * 1.25) * 1.55; if (!gal.base || gal.discRx !== Rx0) { gal.base = galBuildBase(Rx0); gal.bufs = [galDiscBuf(Rx0), galDiscBuf(Rx0)]; gal.discRx = Rx0; }
               ctx.save(); ctx.translate(W * 0.5, H * 0.5); ctx.rotate(-0.36); ctx.scale(1, 0.4); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(gal.base, -Rx0, -Rx0, Rx0 * 2, Rx0 * 2);
-              layers.forEach((L, li) => { ctx.globalAlpha = L.al; ctx.drawImage(galFillDisc(Rx0, L.age, gal.bufs[li]), -Rx0, -Rx0, Rx0 * 2, Rx0 * 2); }); ctx.globalAlpha = 1; ctx.restore(); }
+              const stale = !gal.fillT || t - gal.fillT > 1500; layers.forEach((L, li) => { ctx.globalAlpha = L.al; ctx.drawImage(stale ? galFillDisc(Rx0, L.age, gal.bufs[li]) : gal.bufs[li].cv, -Rx0, -Rx0, Rx0 * 2, Rx0 * 2); }); if (stale) gal.fillT = t; ctx.globalAlpha = 1; ctx.restore(); }
             const _cx = W * 0.5, _cy = H * 0.5, _Rx = Math.min(W * 0.5, H * 1.25) * 1.55, _Ry = _Rx * 0.4, _ph = -0.36, _c = Math.cos(_ph), _s = Math.sin(_ph);
             const pos = (r, th) => { const x = r * _Rx * Math.cos(th), y = r * _Ry * Math.sin(th); return [_cx + x * _c - y * _s, _cy + x * _s + y * _c]; };
             const omega = r => 0.000028;
@@ -2676,9 +2677,9 @@
             // 一颗星星从下方飞进去
             if (galFly) {
                 const k = performance.now() - galFly.t0, w = galFly.w; const sx = W * 0.5, sy = H - 26; const wr2 = 0.12 + w.r * 0.5; if (!galFly.fixed) { galFly.fixed = 1; for (let n = 0; n < 60; n++) { if (pos(wr2, w.a + omega(wr2) * t)[1] < H * 0.55) break; w.a = Math.random() * 6.283; } saveData(); } const [tx, ty] = pos(wr2, w.a + omega(wr2) * t);
-                if (k < 1200) { // 一颗亮晶晶的星从输入框沿一条直线越飞越快，直接飞进星河（不转向、不走弧线）
-                    const q = k / 1200, e = q * q * (0.35 + 0.65 * q), x0 = sx, y0 = sy - 6, bx = x0 + (tx - x0) * e, by = y0 + (ty - y0) * e;
-                    for (let j = 1; j <= 9; j++) { const ee = Math.max(0, e - j * 0.035); ctx.fillStyle = `rgba(255,255,255,${0.38 * (1 - j / 10)})`; ctx.beginPath(); ctx.arc(x0 + (tx - x0) * ee, y0 + (ty - y0) * ee, 2.3 * (1 - j / 11), 0, 6.283); ctx.fill(); }
+                if (k < 1500) { // 先从输入框升到框的上方，再沿直线越飞越快飞进星河
+                    const y0 = sy - 6, yr = y0 - 84, PT = kk => { kk = Math.max(0, kk); if (kk < 600) { const q = kk / 600, e = 1 - (1 - q) * (1 - q); return [sx, y0 + (yr - y0) * e]; } const q2 = Math.min(1, (kk - 600) / 900), e = q2 * q2 * (0.35 + 0.65 * q2); return [sx + (tx - sx) * e, yr + (ty - yr) * e]; }, [bx, by] = PT(k);
+                    for (let j = 1; j <= 9; j++) { const [qx, qy] = PT(k - j * 30); ctx.fillStyle = `rgba(255,255,255,${0.38 * (1 - j / 10)})`; ctx.beginPath(); ctx.arc(qx, qy, 2.3 * (1 - j / 11), 0, 6.283); ctx.fill(); }
                     const pul = 0.8 + 0.2 * Math.sin(k / 70), g = ctx.createRadialGradient(bx, by, 0, bx, by, 12 * pul); g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = g; ctx.fillRect(bx - 13, by - 13, 26, 26);
                     ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(bx, by, 2.3, 0, 6.283); ctx.fill(); }
                 else galFly = null;
@@ -3369,12 +3370,15 @@
         const CAL_WEATHER = ["☀️","🌤️","☁️","🌧️","⛈️","❄️","🌫️"], CAL_MOOD = ["😊","🥰","😐","😔","😠","😫","🤒","🥳"];
         function calTodayKey() { const n = new Date(); return calDateKey(n.getFullYear(), n.getMonth(), n.getDate()); }
         function calDayIcons(key) { const c = (db.calDays || {})[key] || {}; return (c.weather || "") + (c.mood === "😴" ? "😫" : (c.mood || "")); }
+        window.calWeekOff = 0;
+        (function () { let x0 = null, y0 = 0; document.addEventListener("touchstart", e => { const b = e.target.closest && e.target.closest("#calWeekBox"); if (!b) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+            document.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return; window.calWeekOff = Math.max(-104, Math.min(12, (window.calWeekOff || 0) + (dx < 0 ? -1 : 1))); renderCalendarGrid(); }); })();
         function renderCalendarGrid() {
             initCalendarViewIfNeeded();
             const predSet = periodPredKeySet(), now = new Date(), tk = calTodayKey();
             const row = document.getElementById("calWeekRow");
             if (row) {
-                const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+                const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() + 7 * (window.calWeekOff || 0)); const tip = document.querySelector("#calWeekBox .cal-week-tip"); if (tip) tip.textContent = (window.calWeekOff || 0) === 0 ? "单击记天气心情 · 双击看整月 · 左滑看上周" : `${start.getMonth() + 1}月${start.getDate()}日起的一周 · 右滑回来`;
                 let h = "";
                 for (let i = 0; i < 7; i++) {
                     const dt = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), key = calDateKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
@@ -3658,7 +3662,7 @@
                 if (!track) return;
                 track.style.transition = "none"; goToHomePage(1); setTimeout(() => { track.style.transition = ""; }, 120);
                 track.addEventListener("touchstart", (e) => {
-                    if (e.target.closest && e.target.closest(".pet-ctl")) { dragging = false; return; }
+                    if (e.target.closest && e.target.closest(".pet-ctl, #calWeekBox")) { dragging = false; return; }
                     const t = e.touches[0]; startX = t.clientX; startY = t.clientY; dragging = true; isHorizontal = null; hsScr = e.target.closest ? e.target.closest(".hs-scroll") : null;
                     track.style.transition = "none";
                 }, { passive: true });
@@ -5966,7 +5970,7 @@
         function attachLongPressDelete(el, onDelete) {
             let pressTimer = null, moved = false, startX = 0, startY = 0, fired = false;
             const clear = () => { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } };
-            const begin = (x, y) => { moved = false; fired = false; startX = x; startY = y; clear(); pressTimer = setTimeout(() => { if (!moved) { fired = true; if (navigator.vibrate) navigator.vibrate(15); onDelete(); } }, 480); };
+            const begin = (x, y) => { moved = false; fired = false; startX = x; startY = y; clear(); pressTimer = setTimeout(() => { if (!moved) { fired = true; if (navigator.vibrate) navigator.vibrate(15); document.body.classList.add("lp-nosel"); try { getSelection().removeAllRanges(); } catch (e) {} onDelete(); try { getSelection().removeAllRanges(); } catch (e) {} const rm = () => { document.body.classList.remove("lp-nosel"); try { getSelection().removeAllRanges(); } catch (e) {} }; setTimeout(rm, 900); window.addEventListener("touchend", () => setTimeout(rm, 400), { once: true }); } }, 480); };
             const move = (x, y) => { if (Math.abs(x - startX) > 8 || Math.abs(y - startY) > 8) { moved = true; clear(); } };
             el.addEventListener("touchstart", (e) => { const t = e.touches[0]; begin(t.clientX, t.clientY); }, { passive: true });
             el.addEventListener("touchmove", (e) => { const t = e.touches[0]; move(t.clientX, t.clientY); }, { passive: true });
