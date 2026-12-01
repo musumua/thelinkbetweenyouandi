@@ -630,6 +630,26 @@
         .lk-note .x { font-size:14px; line-height:1.7; white-space:pre-wrap; word-break:break-word; padding-right:30px; }
         .lk-note .d { position:absolute; right:8px; top:6px; border:none; background:transparent; color:var(--text-sub); font-size:12px; padding:6px; }
         .lk-mon { margin:18px 16px 0; font-size:13px; color:var(--text-sub); }
+        
+        #compGlow { inset:-14%; background:radial-gradient(ellipse at 50% 42%, rgba(255,222,160,.34), rgba(8,8,22,.72) 70%); animation:compBreath 6s ease-in-out infinite; }
+        @keyframes compBreath { 0%,100% { opacity:.25; transform:scale(1.15); } 50% { opacity:1; transform:scale(.92); } }
+        .cmp-orb { position:absolute; width:62vmax; height:62vmax; border-radius:50%; pointer-events:none; filter:blur(40px); mix-blend-mode:screen; opacity:.5; }
+        .cmp-orb.a { left:-20vmax; top:8vh; background:radial-gradient(circle, rgba(255,190,120,.55), transparent 65%); animation:orbA 15s ease-in-out infinite; }
+        .cmp-orb.b { right:-24vmax; bottom:6vh; background:radial-gradient(circle, rgba(150,170,255,.5), transparent 65%); animation:orbB 19s ease-in-out infinite; }
+        @keyframes orbA { 0%,100% { transform:translate(0,0); opacity:.2; } 50% { transform:translate(30vw,12vh); opacity:.7; } }
+        @keyframes orbB { 0%,100% { transform:translate(0,0); opacity:.7; } 50% { transform:translate(-26vw,-14vh); opacity:.2; } }
+        .cmp-msgs { height:150px; margin-bottom:22px; gap:6px; }
+        .cmp-l { display:flex; text-shadow:none; }
+        .cmp-l span { display:inline-block; max-width:82%; padding:6px 13px; border-radius:16px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.12); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); font-size:14.5px; line-height:22px; }
+        .cmp-l.me { justify-content:flex-end; text-align:left; }
+        .cmp-l.me span { background:rgba(255,214,150,.24); border-color:rgba(255,220,170,.22); }
+        .cmp-in { margin-bottom:34px; }
+        .cmp-exit { width:44px; height:44px; padding:0; display:flex; align-items:center; justify-content:center; border-radius:50%; margin:0 0 calc(30px + env(safe-area-inset-bottom)); }
+        .lk-ring { position:relative; width:92px; height:92px; margin:12px auto 4px; touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+        .lk-core { position:absolute; inset:14px; border-radius:50%; background:var(--bg); border:2px solid var(--primary); display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--text-sub); text-align:center; line-height:1.3; transition:box-shadow .3s, background .3s; z-index:2; }
+        .lk-core.on { background:var(--primary); color:#fff; box-shadow:0 0 18px var(--primary); }
+        .lk-rip { position:absolute; inset:14px; border-radius:50%; border:2px solid var(--primary); opacity:.7; animation:lkRip 1.5s ease-out forwards; pointer-events:none; }
+        @keyframes lkRip { to { transform:scale(2.3); opacity:0; } }
         .ped-wrap { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; align-items:center; gap:10px; }
         #pedCanvas { touch-action:none; border:3px solid #2b2238; border-radius:4px; background:#fff; image-rendering:pixelated; }
         .ped-scroll { max-width:100%; flex:0 0 auto; overflow:auto; border-radius:8px; -webkit-overflow-scrolling:touch; } #pedCanvas { touch-action:none; display:block; }
@@ -1138,15 +1158,26 @@
     </div>
 
     <div id="compOv">
-        <div id="compBg"></div><div id="compGlow"></div>
+        <div id="compBg"></div><div id="compGlow"></div><div class="cmp-orb a"></div><div class="cmp-orb b"></div>
         <div class="cmp-top"><button class="cmp-btn" onclick="cmpTogglePop('cmpBgPop')">背景</button><button class="cmp-btn" id="cmpNoiseBtn" onclick="cmpTogglePop('cmpNoisePop')">声音</button></div>
         <div class="cmp-pop" id="cmpBgPop" style="left:16px"></div>
         <div class="cmp-pop" id="cmpNoisePop" style="right:16px"></div>
         <input type="file" id="cmpBgFile" accept="image/*" style="display:none" onchange="cmpPickBg(this)">
         <div class="cmp-mid" onclick="cmpTogglePop()"></div>
         <div class="cmp-msgs" id="cmpMsgs"></div>
-        <div class="cmp-in"><input id="cmpInput" placeholder="说点什么..." onkeydown="if(event.key==='Enter'){event.preventDefault();cmpSend()}"><button class="cmp-btn" onclick="cmpSend()">发送</button></div>
-        <button class="cmp-btn cmp-exit" onclick="cmpExit()">退出</button>
+        <div class="cmp-in"><input id="cmpInput" placeholder="说点什么..." enterkeyhint="send" onkeydown="if(event.key==='Enter'){event.preventDefault();cmpSend()}"></div>
+        <button class="cmp-btn cmp-exit" onclick="cmpExit()" aria-label="退出"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="universal-modal" id="luckyModal" onclick="closeModal('luckyModal')">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <h2 style="margin-bottom:10px">写下一张短笺 🍀</h2>
+            <textarea id="luckyTx" rows="4" maxlength="300" placeholder="此刻哪里让你觉得幸运？" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text-main);font-size:14px;resize:none;outline:none"></textarea>
+            <div style="margin:12px 0 4px;font-size:12px;color:var(--text-sub)">发生的时间</div>
+            <input type="datetime-local" id="luckyTime" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text-main);font-size:14px;outline:none">
+            <div class="lk-ring" id="luckyRing"><div class="lk-core" id="luckyCore">长按<br>感受他</div></div>
+            <div style="text-align:center;font-size:12px;color:var(--text-sub);margin-bottom:12px" id="luckyHint">感受到他的力量，就长按圆圈；没有就不用按</div>
+            <div style="display:flex;gap:8px"><button class="btn btn-outline" style="flex:1" onclick="closeModal('luckyModal')">取消</button><button class="btn" style="flex:1" onclick="luckySend()">发送</button></div>
+        </div>
     </div>
     <div class="pyq-full-page" id="luckyFullPage">
         <div class="app-page-header">
@@ -4258,24 +4289,29 @@
         const CMP_NOISE = [["white", "白噪音"], ["rain", "雨声"], ["wave", "海浪"], ["fire", "篝火"], ["stream", "溪流"], ["wind", "风声"], ["night", "夜虫"]];
         let cmpAudio = null, cmpUrls = {}, cmpKind = "", cmpTimer = null, cmpSig = "";
         function cmpSynth(kind) {
-            const sr = 16000, N = sr * 20, F = sr * 1.5, M = N + F, o = new Float32Array(M), TAU = 6.2832;
-            let b = 0, lp = 0, p1 = 0, p2 = 0, p3 = 0, drop = 0, pop = 0, popK = 0.98, hs = 0, prevW = 0, g1 = 0;
+            const sr = 22050, N = sr * 24, F = Math.round(sr * 1.5), M = N + F, o = new Float32Array(M), TAU = 6.2831853;
+            const bq = (type, f, q) => { const w = TAU * f / sr, c = Math.cos(w), s = Math.sin(w) / (2 * q); let b0, b1, b2; if (type === "lp") { b0 = (1 - c) / 2; b1 = 1 - c; b2 = b0; } else if (type === "hp") { b0 = (1 + c) / 2; b1 = -(1 + c); b2 = b0; } else { b0 = s; b1 = 0; b2 = -s; } const a0 = 1 + s, a1 = -2 * c / a0, a2 = (1 - s) / a0; b0 /= a0; b1 /= a0; b2 /= a0; let x1 = 0, x2 = 0, y1 = 0, y2 = 0; return x => { const y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; return y; }; };
+            let b = 0; const brown = w => { b = (b + 0.02 * w) / 1.02; return b * 3.5; };
+            let p1 = 0, p2 = 0, p3 = 0; const pink = w => { p1 = 0.97 * p1 + 0.03 * w; p2 = 0.9 * p2 + 0.1 * w; p3 = 0.6 * p3 + 0.4 * w; return p1 * 5 + p2 * 1.2 + p3 * 0.3; };
+            const R = Math.random, ev = []; // 随机“事件”（雨滴/气泡/火星）：{f, ph, a, d, up}
+            const addEv = (f, a, d, up) => { if (ev.length < 40) ev.push({ f, ph: 0, a, d, up: up || 0, k: 1 }); };
+            const stepEv = () => { let s = 0; for (let i = ev.length - 1; i >= 0; i--) { const e = ev[i]; s += Math.sin(e.ph) * e.k * e.a; e.ph += TAU * e.f / sr; e.f *= 1 + e.up / sr; e.k *= e.d; if (e.k < 0.002) ev.splice(i, 1); } return s; };
+            const lpA = bq("lp", 9000, 0.7), lpB = bq("lp", 700, 0.7), hpA = bq("hp", 1800, 0.7), lpC = bq("lp", 7000, 0.7), bpA = bq("bp", 350, 1.2), bpB = bq("bp", 850, 1.6), lpR = bq("lp", 220, 0.7), bpP = bq("bp", 2800, 1.1), hpF = bq("hp", 3500, 0.7), lpS = bq("lp", 2500, 0.7), lpFl = bq("lp", 3, 0.7), lpWv = bq("lp", 900, 0.7), hpFoam = bq("hp", 2200, 0.7), lpFoam = bq("lp", 8000, 0.7), lpN = bq("lp", 600, 0.7);
+            let pop = 0, popK = 0.99;
             for (let i = 0; i < M; i++) {
-                const t = i / sr, w = Math.random() * 2 - 1; let v = 0;
-                p1 = 0.97 * p1 + 0.03 * w; p2 = 0.9 * p2 + 0.1 * w; p3 = 0.6 * p3 + 0.4 * w; const pink = (p1 * 5 + p2 * 1.2 + p3 * 0.3);
-                b = (b + 0.02 * w) / 1.02; const brown = b * 3.5;
-                if (kind === "white") v = w * 0.5;
-                else if (kind === "rain") { lp += 0.25 * (w - lp); const hp = w - lp; if (Math.random() < 0.004) drop = 0.5 + Math.random() * 0.5; drop *= 0.93; v = hp * 0.28 + pink * 0.08 + (Math.random() * 2 - 1) * drop * 0.5; }
-                else if (kind === "wave") { const ph = (t % 10) / 10, env = Math.pow(0.5 + 0.5 * Math.sin(TAU * ph - 1.2), 1.7), env2 = Math.pow(0.5 + 0.5 * Math.sin(TAU * ph - 0.6), 3); lp += 0.2 * (w - lp); v = (brown * 0.7 + pink * 0.4) * (0.15 + 0.85 * env) + (w - lp) * 0.22 * env2; }
-                else if (kind === "fire") { if (Math.random() < 0.0009) { pop = 0.5 + Math.random() * 0.7; popK = 0.985 + Math.random() * 0.012; } pop *= popK; hs += 0.05 * (w - hs); const flick = 0.7 + 0.3 * Math.sin(TAU * (t % 5) / 5 * 3 + Math.sin(t * 2.3)); v = brown * 0.55 * flick + hs * 0.35 + (w - prevW) * pop * 0.35; prevW = w; }
-                else if (kind === "stream") { lp += 0.35 * (w - lp); const hp = w - lp, mod = 0.55 + 0.25 * Math.sin(TAU * 3 * t) + 0.2 * Math.sin(TAU * 7.4 * t + 1) + 0.1 * Math.sin(TAU * 13 * t + 2); v = (hp * 0.3 + pink * 0.18) * mod; }
-                else if (kind === "wind") { const gust = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(TAU * t / 20 * 2 + 0.5), 1.4); g1 += (0.04 + 0.12 * gust) * (w - g1); v = (g1 * 4.5 + brown * 0.25) * gust; }
-                else if (kind === "night") { const c1 = Math.sin(TAU * 3900 * t) * ((t % 0.9) < 0.27 && (t * 22 % 1) < 0.55 ? 1 : 0), c2 = Math.sin(TAU * 3300 * t) * (((t + 0.37) % 1.3) < 0.3 && (t * 18 % 1) < 0.5 ? 1 : 0); v = pink * 0.05 + (c1 + c2) * 0.1; }
+                const t = i / sr, w = R() * 2 - 1; let v = 0;
+                if (kind === "white") v = lpA(w) * 0.5 + pink(w) * 0.12;
+                else if (kind === "rain") { if (R() < 55 / sr) addEv(1800 + R() * 3200, 0.1 + R() * 0.25, 0.9985 - R() * 0.002, 0); v = hpA(lpC(w)) * 0.2 + lpN(pink(w)) * 0.1 + stepEv(); }
+                else if (kind === "wave") { const e1 = u => u < 0.45 ? Math.pow(u / 0.45, 1.8) : Math.pow(1 - (u - 0.45) / 0.55, 1.3), eA = e1((t % 12) / 12), eB = e1(((t + 3) % 8) / 8), env = Math.min(1, 0.75 * eA + 0.5 * eB), foamEnv = e1((((t - 1) % 12) + 12) % 12 / 12); v = lpWv(brown(w) + pink(w) * 0.3) * (0.12 + 0.9 * env) * 1.2 + lpFoam(hpFoam(w)) * Math.pow(Math.max(0, foamEnv), 2.2) * 0.4; }
+                else if (kind === "fire") { if (R() < 16 / sr) { pop = 0.3 + R() * (R() < 0.15 ? 1 : 0.5); popK = 0.9955 + R() * 0.003; } pop *= popK; const flick = 0.75 + 0.5 * lpFl(w) * 30; v = lpR(brown(w)) * 1.1 * flick + bpP(w) * pop * 1.6 + hpF(w) * 0.03 * (0.5 + flick); }
+                else if (kind === "stream") { if (R() < 130 / sr) addEv(500 + R() * 1300, 0.05 + R() * 0.12, 0.9965 - R() * 0.002, 25 + R() * 40); v = lpS(pink(w)) * 0.22 + hpA(w) * 0.03 + stepEv(); }
+                else if (kind === "wind") { const g1 = 0.3 + 0.7 * Math.pow(0.5 + 0.5 * Math.sin(TAU * t / 12 + 0.3), 1.6), g2 = Math.pow(0.5 + 0.5 * Math.sin(TAU * t / 8 + 2), 1.4); v = bpA(w) * g1 * 2.2 + bpB(w) * g2 * 1.3 + lpR(w) * 0.2; }
+                else if (kind === "night") { let c = 0;[[4300, 1.2, 4, 0], [3800, 0.8, 3, 0.31], [4700, 1.5, 5, 0.6]].forEach(([f, P, n, off]) => { const u = ((t + off) % P) / P; if (u < 0.22) { const pu = (u / 0.22 * n) % 1; c += Math.sin(TAU * f * t) * Math.pow(Math.sin(Math.PI * pu), 2) * 0.12; } }); v = c + lpN(pink(w)) * 0.05; }
                 o[i] = v;
             }
             const out = new Float32Array(N); let pk = 0;
-            for (let i = 0; i < N; i++) { const x = i < F ? o[i] * (i / F) + o[N + i] * (1 - i / F) : o[i]; out[i] = x; if (Math.abs(x) > pk) pk = Math.abs(x); }
-            const k = 0.8 / (pk || 1), pcm = new Int16Array(N); for (let i = 0; i < N; i++) pcm[i] = Math.max(-32767, Math.min(32767, Math.round(out[i] * k * 32767)));
+            for (let i = 0; i < N; i++) { let x; if (i < F) { const q = i / F; x = o[i] * Math.sin(q * 1.5708) + o[N + i] * Math.cos(q * 1.5708); } else x = o[i]; out[i] = x; const a = Math.abs(x); if (a > pk) pk = a; }
+            const k = 0.85 / (pk || 1), pcm = new Int16Array(N); for (let i = 0; i < N; i++) pcm[i] = Math.max(-32767, Math.min(32767, Math.round(out[i] * k * 32767)));
             const buf = new ArrayBuffer(44 + N * 2), dv = new DataView(buf), ws = (p, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(p + i, s.charCodeAt(i)); };
             ws(0, "RIFF"); dv.setUint32(4, 36 + N * 2, true); ws(8, "WAVEfmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); ws(36, "data"); dv.setUint32(40, N * 2, true);
             new Uint8Array(buf, 44).set(new Uint8Array(pcm.buffer)); return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
@@ -4307,7 +4343,7 @@
             r.readAsDataURL(f);
         }
         function cmpTogglePop(id) { ["cmpBgPop", "cmpNoisePop"].forEach(x => { const e = document.getElementById(x); if (e) e.classList.toggle("open", x === id && !e.classList.contains("open")); }); }
-        function cmpRender() { const box = document.getElementById("cmpMsgs"); if (!box) return; const arr = (db.chat || []).filter(m => m.text).slice(-8); box.innerHTML = arr.map(m => `<div class="cmp-l ${m.me ? "me" : ""}">${escapeHtml(m.text)}</div>`).join(""); }
+        function cmpRender() { const box = document.getElementById("cmpMsgs"); if (!box) return; const arr = (db.chat || []).filter(m => m.text).slice(-8); box.innerHTML = arr.map(m => `<div class="cmp-l ${m.me ? "me" : ""}"><span>${escapeHtml(m.text)}</span></div>`).join(""); }
         function cmpSend() { const i = document.getElementById("cmpInput"), v = i.value.trim(); if (!v) return; document.getElementById("msg").value = v; i.value = ""; send(); setTimeout(cmpRender, 60); }
         function cmpOpen() {
             if (!db.comp) db.comp = { bg: 0 };
@@ -4323,22 +4359,32 @@
         function renderLucky() {
             const box = document.getElementById("luckyBody"); if (!box) return; const L = (db.lucky || []).slice().sort((a, b) => b.t - a.t), n = L.length;
             const hist = new Array(24).fill(0); L.forEach(x => hist[new Date(x.t).getHours()]++); let bh = 0; hist.forEach((v, h) => { if (v > hist[bh]) bh = h; });
-            const pw = L.filter(x => x.power).length, pad = h => String(h).padStart(2, "0");
-            let html = `<div class="lk-sum"><div style="font-size:12px;color:var(--text-sub)">幸运值</div><div class="lk-num">${n}</div><div style="margin-top:8px;font-size:13px;color:var(--text-main);line-height:1.7">${n ? `最常发生在 ${pad(bh)}:00 – ${pad((bh + 1) % 24)}:00（${hist[bh]} 次）<br>其中 ${pw} 次感受到了他的力量` : "觉得幸运的时候，写下一张短笺吧"}</div></div>`;
+            const pw = L.filter(x => x.power && !x.auto).length, pad = h => String(h).padStart(2, "0");
+            let html = `<div class="lk-sum"><div style="font-size:12px;color:var(--text-sub)">幸运星 ⭐</div><div class="lk-num">${n}</div><div style="margin-top:8px;font-size:13px;color:var(--text-main);line-height:1.7">${n ? `最常发生在 ${pad(bh)}:00 – ${pad((bh + 1) % 24)}:00（${hist[bh]} 次）<br>其中 ${pw} 次感受到了他的力量` : "觉得幸运的时候，写下一张短笺吧"}</div></div>`;
             let cur = "";
             L.forEach(x => { const d = new Date(x.t), key = d.getFullYear() + "年" + (d.getMonth() + 1) + "月"; if (key !== cur) { cur = key; html += `<div class="lk-mon">${key} · ${L.filter(y => { const e = new Date(y.t); return e.getFullYear() === d.getFullYear() && e.getMonth() === d.getMonth(); }).length} 张</div>`; }
-                html += `<div class="lk-note"><div class="t">${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}${x.power ? " · 感受到了他的力量" : ""}</div><div class="x">${escapeHtml(x.text)}</div><button class="d" onclick="luckyDel('${x.id}')">删除</button></div>`; });
+                html += `<div class="lk-note"><div class="t">${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}${x.power && !x.auto ? " · 感受到了他的力量" : ""}${x.auto ? " · 自动记录" : ""}</div><div class="x">${x.auto ? "收藏了一段记忆" + (x.text ? "：" + escapeHtml(x.text) : "") : escapeHtml(x.text)}</div><button class="d" onclick="luckyDel('${x.id}')">删除</button></div>`; });
             box.innerHTML = html;
         }
-        function luckyDel(id) { if (!confirm("删除这张短笺吗？幸运值会少 1。")) return; db.lucky = (db.lucky || []).filter(x => x.id !== id); saveData(); renderLucky(); }
+        function luckyDel(id) { if (!confirm("删除这张短笺吗？幸运星会恢复到原来的数量。")) return; db.lucky = (db.lucky || []).filter(x => x.id !== id); saveData(); renderLucky(); }
+        let luckyPow = false;
         function luckyCompose() {
-            const old = document.getElementById("luckyModal"); if (old) old.remove(); let pw = null;
-            const m = document.createElement("div"); m.id = "luckyModal"; m.style.cssText = "position:fixed;inset:0;z-index:1500;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px";
-            m.innerHTML = `<div style="width:100%;max-width:340px;background:var(--panel);border-radius:18px;padding:16px;box-sizing:border-box"><div style="font-size:15px;font-weight:600;margin-bottom:10px">写下一张短笺 🍀</div><textarea id="luckyTx" rows="4" maxlength="300" placeholder="此刻哪里让你觉得幸运？" style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text-main);font-size:14px;resize:none;outline:none"></textarea><div style="margin:12px 0 6px;font-size:13px;color:var(--text-sub)">此刻，感受到他的力量了吗？</div><div style="display:flex;gap:8px"><button class="btn btn-outline" id="luckyY" style="flex:1">感受到了</button><button class="btn btn-outline" id="luckyN" style="flex:1">没有</button></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn btn-outline" style="flex:1" id="luckyC">取消</button><button class="btn" style="flex:1;opacity:.4" id="luckyS">发送</button></div></div>`;
-            document.body.appendChild(m);
-            const pick = v => { pw = v; document.getElementById("luckyY").style.background = v ? "var(--primary)" : ""; document.getElementById("luckyY").style.color = v ? "#fff" : ""; document.getElementById("luckyN").style.background = v === false ? "var(--primary)" : ""; document.getElementById("luckyN").style.color = v === false ? "#fff" : ""; document.getElementById("luckyS").style.opacity = 1; };
-            document.getElementById("luckyY").onclick = () => pick(true); document.getElementById("luckyN").onclick = () => pick(false); document.getElementById("luckyC").onclick = () => m.remove();
-            document.getElementById("luckyS").onclick = () => { const tx = document.getElementById("luckyTx").value.trim(); if (!tx) { document.getElementById("luckyTx").focus(); return; } if (pw === null) { alert("请先选择是否感受到他的力量"); return; } if (!db.lucky) db.lucky = []; db.lucky.push({ id: "k" + Date.now() + Math.floor(Math.random() * 1000), t: Date.now(), text: tx, power: pw }); saveData(); m.remove(); renderLucky(); };
+            luckyPow = false; document.getElementById("luckyTx").value = "";
+            const d = new Date(), pad = n => String(n).padStart(2, "0"); document.getElementById("luckyTime").value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            luckyShowPow(); openModalBox("luckyModal"); luckyBindRing();
+        }
+        function luckyShowPow() { const c = document.getElementById("luckyCore"), h = document.getElementById("luckyHint"); if (!c) return; c.classList.toggle("on", luckyPow); c.innerHTML = luckyPow ? "感受到了" : "长按<br>感受他"; h.textContent = luckyPow ? "已感受到他的力量（再长按一次可取消）" : "感受到他的力量，就长按圆圈；没有就不用按"; }
+        function luckyBindRing() {
+            const ring = document.getElementById("luckyRing"); if (!ring || ring._b) return; ring._b = 1; let tm = null, rp = null, fired = false;
+            const stop = () => { clearTimeout(tm); clearInterval(rp); tm = rp = null; };
+            const rip = () => { const r = document.createElement("div"); r.className = "lk-rip"; ring.appendChild(r); setTimeout(() => r.remove(), 1600); };
+            ring.addEventListener("pointerdown", e => { e.preventDefault(); fired = false; rip(); rp = setInterval(rip, 420); tm = setTimeout(() => { fired = true; luckyPow = !luckyPow; luckyShowPow(); if (navigator.vibrate) navigator.vibrate(20); }, 900); });
+            ["pointerup", "pointercancel", "pointerleave"].forEach(n => ring.addEventListener(n, stop)); ring.addEventListener("contextmenu", e => e.preventDefault());
+        }
+        function luckySend() {
+            const tx = document.getElementById("luckyTx").value.trim(); if (!tx) { document.getElementById("luckyTx").focus(); return; }
+            let t = Date.parse(document.getElementById("luckyTime").value); if (!t || isNaN(t)) t = Date.now();
+            if (!db.lucky) db.lucky = []; db.lucky.push({ id: "k" + Date.now() + Math.floor(Math.random() * 1000), t, text: tx, power: luckyPow }); saveData(); closeModal("luckyModal"); renderLucky();
         }
 
         // ==================== ➕ 输入框"更多"折叠菜单：通话 / 图片 / 提问 ====================
@@ -4938,6 +4984,7 @@
             if (!db.memories) db.memories = [];
             const f0 = db.chat[indices[0]] || {}; let mts = Date.now(); { let ts = f0.ts; if (!ts && f0.timeLabel) { const mm = /(\d+)年(\d+)月(\d+)日/.exec(f0.timeLabel), tt = /(\d+):(\d+)/.exec(f0.time || ""); if (mm) ts = new Date(+mm[1], +mm[2] - 1, +mm[3], tt ? +tt[1] : 0, tt ? +tt[2] : 0).getTime(); } if (ts) mts = ts; }
             db.memories.unshift({ id: "mem_" + Date.now(), time: mts, title: "", items });
+            { const fl = db.chat[indices[indices.length - 1]] || {}; let ts = fl.ts; if (!ts && fl.timeLabel) { const mm = /(\d+)年(\d+)月(\d+)日/.exec(fl.timeLabel), tt = /(\d+):(\d+)/.exec(fl.time || ""); if (mm) ts = new Date(+mm[1], +mm[2] - 1, +mm[3], tt ? +tt[1] : 0, tt ? +tt[2] : 0).getTime(); } if (!ts) ts = mts; if (!db.lucky) db.lucky = []; db.lucky.push({ id: "k" + Date.now() + "m", t: ts, text: "", power: false, auto: "mem" }); }
             saveData();
             toggleChatCollectMode();
             alert("已收藏到「记忆」～可以点标题旁的✎给它命名");
