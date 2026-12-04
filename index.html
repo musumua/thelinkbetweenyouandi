@@ -819,7 +819,7 @@
         .pc-row { flex:0 0 auto; height:min(470px, calc(100vh - 430px)); min-height:260px; margin-top:-14px; align-items:center; justify-content:center; width:100%; }
         .pc-wrap { height:100%; width:100%; position:relative; overflow:hidden; touch-action:none; -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%); mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%); }
         .pc-scroll { position:absolute; inset:0; }
-        .pc-it { position:absolute; left:50%; top:50%; border-radius:3px; overflow:hidden; background:#222; box-shadow:0 2px 7px rgba(0,0,0,.4); transition:transform .3s cubic-bezier(.2,.8,.3,1), opacity .3s; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+        .pc-it { position:absolute; left:50%; top:50%; border-radius:3px; overflow:hidden; background:#222; transition:transform .3s cubic-bezier(.2,.8,.3,1), opacity .3s; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
         .pc-wrap.drag .pc-it { transition:none; }
         .pc-it img { width:100%; height:100%; object-fit:contain; display:block; pointer-events:none; }
         .pc-it { border-radius:9px; }
@@ -992,12 +992,9 @@
         .mb-divider::before, .mb-divider::after { content: ""; flex: 1; border-top: 1.5px dashed var(--border); }
         .mb-card { position: relative; margin: 0 2px 10px; padding: 12px 14px; background: var(--panel); border: 1.5px solid color-mix(in srgb, var(--primary) 45%, transparent); color: var(--text-main); border-radius: 12px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
         .mb-card:active { transform: scale(.985); }
-        .mb-card.me { margin-left: 38px; margin-right: 2px; border-color: color-mix(in srgb, var(--text-sub) 35%, transparent); border-right: 4px solid color-mix(in srgb, var(--text-sub) 70%, transparent); border-radius: 14px 4px 14px 14px; }
-        .mb-card.me .mb-main { flex-direction: row-reverse; text-align: right; }
-        .mb-card.me .mb-rm { order: -1; }
-        .mb-card.his { margin-right: 38px; margin-left: 2px; background: color-mix(in srgb, var(--primary) 14%, var(--panel)); border-color: color-mix(in srgb, var(--primary) 65%, transparent); border-left: 4px solid var(--primary); border-radius: 4px 14px 14px 14px; }
+        .mb-card.his { background: color-mix(in srgb, var(--primary) 16%, var(--panel)); border-color: color-mix(in srgb, var(--primary) 70%, transparent); border-left: 5px solid var(--primary); }
+        .mb-card.me { border-left: 5px solid color-mix(in srgb, var(--text-sub) 55%, transparent); }
         .mb-tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 0 6px; margin-right: 6px; border-radius: 6px; line-height: 16px; background: color-mix(in srgb, var(--text-sub) 25%, transparent); color: var(--text-main); }
-        .mb-card.me .mb-tag { margin-right: 0; margin-left: 6px; order: 2; }
         .mb-card.his .mb-tag { background: var(--primary); color: #fff; }
         .mb-card .mb-main { display: flex; gap: 12px; align-items: center; }
         .mb-card .mb-env { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.08); color: var(--text-sub); }
@@ -3812,7 +3809,7 @@
                 const sc2 = 1.1 - Math.min(ab, 2.5) * 0.17, op = ab <= 1 ? 1 - ab * 0.08 : ab <= 2 ? 0.92 - (ab - 1) * 0.2 : 0.72 * (2.5 - ab) / 0.5;
                 el.style.width = Math.round(ww * sc2) + "px"; el.style.height = Math.round(hh * sc2) + "px"; el.style.transform = `translate(-50%,-50%) translateX(${(d * step).toFixed(1)}px)`; el.style.opacity = Math.max(0, op).toFixed(2); el.style.zIndex = 100 - Math.round(ab * 10); pcEnsure(i); });
         }
-        function pcEnsure(i) { const it = (db.photos || [])[i]; if (!it || !it.id || pcUrl[it.id] || it._ld) return; it._ld = 1; idbGet("pcv_" + it.id).then(bl => { if (!bl) return; pcUrl[it.id] = URL.createObjectURL(bl); const im = document.querySelector(`#pcScroll .pc-it[data-i="${i}"] img`); if (im) im.src = pcUrl[it.id]; }).catch(() => { }); }
+        function pcEnsure(i) { const it = (db.photos || [])[i]; if (!it || !it.id || pcUrl[it.id] || it._ld) return; it._ld = 1; idbGet("pcv_" + it.id).then(bl => bl || idbGet("pc_" + it.id)).then(bl => { if (!bl) return; pcUrl[it.id] = URL.createObjectURL(bl); const im = document.querySelector(`#pcScroll .pc-it[data-i="${i}"] img`); if (im) im.src = pcUrl[it.id]; }).catch(() => { }); }
         async function pcRender(keep) {
             const sc = document.getElementById("pcScroll"), w = document.getElementById("pcWrap"); if (!sc || !w) return;
             if (!db.photos) db.photos = []; db.photos = db.photos.map(x => typeof x === "string" ? { id: "", thumb: x } : x); const L = db.photos, tk = pcRender._t = (pcRender._t || 0) + 1;
@@ -4499,8 +4496,8 @@
             c.strokeStyle = "#232b2e"; c.lineWidth = 3.4; for (let q = 0; q <= 4; q++) { const x = Math.min(W - 1.7, Math.max(1.7, W * q / 4 + (q % 2 ? -4 : 3))); c.beginPath(); c.moveTo(x, 0); c.lineTo(x, fy + 14); c.stroke(); } [fy * 0.36, fy * 0.7].forEach(y => { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); });
             c.globalCompositeOperation = "screen"; for (let i = 0; i < 4; i++) { const x0 = W * (0.5 + i * 0.12); c.fillStyle = grad(x0, 0, x0 - 130, ty, [[0, "rgba(255,248,222,.5)"], [1, "rgba(255,248,222,0)"]]); c.beginPath(); c.moveTo(x0, 0); c.lineTo(x0 + 28, 0); c.lineTo(x0 - 110, ty); c.lineTo(x0 - 180, ty); c.fill(); } c.globalCompositeOperation = "source-over";
             // ===== 地面：蓝灰石板 + 阳光斑
-            c.fillStyle = grad(0, fy + 10, 0, ty, [[0, "#6d7487"], [1, "#565c6e"]]); c.fillRect(0, fy + 10, W, ty - fy);
-            c.save(); c.globalCompositeOperation = "screen"; for (let i = 0; i < 4; i++) { const x0 = W * (0.1 + i * 0.22); c.fillStyle = "rgba(210,225,245,.34)"; c.beginPath(); c.moveTo(x0, fy + 14); c.lineTo(x0 + 46, fy + 14); c.lineTo(x0 + 16, ty); c.lineTo(x0 - 70, ty); c.fill(); } c.restore();
+            c.fillStyle = grad(0, fy + 10, 0, ty, [[0, "#7a7488"], [1, "#5d5a6c"]]); c.fillRect(0, fy + 10, W, ty - fy);
+            c.save(); c.globalCompositeOperation = "screen"; for (let i = 0; i < 4; i++) { const x0 = W * (0.1 + i * 0.22); c.fillStyle = "rgba(235,238,250,.42)"; c.beginPath(); c.moveTo(x0, fy + 14); c.lineTo(x0 + 46, fy + 14); c.lineTo(x0 + 16, ty); c.lineTo(x0 - 70, ty); c.fill(); } c.restore();
             // ===== 中景：后桌与绿植（轻虚化）
             layer(0.9, () => {
                 c.fillStyle = "#8a6038"; c.fillRect(W * 0.3, fy + 22, W * 0.62, 6); c.fillStyle = "#a97d4c"; c.fillRect(W * 0.3, fy + 22, W * 0.62, 2); c.fillStyle = "#6e4a2a"; [0.34, 0.5, 0.64, 0.88].forEach(fx => c.fillRect(W * fx, fy + 28, 4, 26));
@@ -4508,6 +4505,7 @@
                 frond(W * 0.8, fy + 30, 120, -2.35, -0.25, "#4f9f64", "#2d7a4c", 22); frond(W * 0.8, fy + 30, 130, -1.9, 0.0, "#5aac6e", "#2d7a4c", 22); frond(W * 0.8, fy + 30, 124, -1.45, 0.3, "#4f9f64", "#2d7a4c", 22); frond(W * 0.8, fy + 30, 100, -0.95, 0.6, "#5aac6e", "#2d7a4c", 20); frond(W * 0.8, fy + 30, 100, -2.8, -0.5, "#4f9f64", "#2d7a4c", 20);
                 pot(W * 0.8, fy + 62, 26, 34, ["#fff", "#e9e4d9", "#d3cdc0"]);
             });
+            c.fillStyle = "rgba(30,25,45,.28)"; [[0.08, 30], [0.2, 40], [0.57, 34], [0.7, 32], [0.88, 56], [0.26, 36]].forEach(([fx, w]) => { c.beginPath(); c.ellipse(W * fx, fx === 0.26 ? fy + 58 : ty - 1, w / 2 + 8, 4, 0, 0, TAU); c.fill(); });
             // ===== 近景：左侧花丛、桌子、藤篮、右侧大花
             c.fillStyle = "#7a5230"; c.fillRect(W * 0.04, fy + 54, W * 0.46, 7); c.fillStyle = "#a8794a"; c.fillRect(W * 0.04, fy + 54, W * 0.46, 2.5); c.fillStyle = "#5d3d22"; [0.07, 0.46].forEach(fx => c.fillRect(W * fx, fy + 61, 4, ty - fy - 66));
             pot(W * 0.08, fy + 56, 26, 22, ["#d9b27a", "#e8c791", "#b88c55"]); bush(W * 0.08, fy + 34, 22, 14, 16); cluster(W * 0.08, fy + 32, 24, 17, ["#4c6fe0", "#6f8ff0", "#2f4fc0", "#93aaf8"], 40, 4.6);
@@ -4523,9 +4521,9 @@
             // 前景大叶
             for (let i = 0; i < 6; i++) leaf(W * 1.02, ty + 4, 96 + (i % 2) * 20, -2.65 + i * 0.22, 15, i % 2 ? "#2f7a4a" : "#3c8c55", "#1d5636");
             // 吊灯、吊挂植物、光
-            lamp(W * 0.12, 10, 0.95); lamp(W * 0.9, 4, 0.8);
-            for (let v = 0; v < 5; v++) { let vx = W * (0.0 + v * 0.045) + 6, vy = 0; for (let k = 0; k < 9; k++) { vy += 6 + rnd() * 3; vx += Math.sin(k * 0.8 + v) * 2; leaf(vx, vy, 10, 1.57 + (k % 2 ? 0.8 : -0.8), 3.4, "#5db070", "#2f7a4c"); } }
-            for (let v = 0; v < 5; v++) { let vx = W * (0.95 - v * 0.04), vy = 0; for (let k = 0; k < 8; k++) { vy += 6 + rnd() * 3; vx += Math.sin(k * 0.8 + v) * 2; leaf(vx, vy, 10, 1.57 + (k % 2 ? 0.8 : -0.8), 3.4, "#5db070", "#2f7a4c"); } }
+            lamp(W * 0.2, 6, 0.9); lamp(W * 0.82, 0, 0.75);
+            for (let v = 0; v < 3; v++) { let vx = W * (0.01 + v * 0.025), vy = 0; for (let k = 0; k < 8 + v * 2; k++) { vy += 6 + rnd() * 3; vx += Math.sin(k * 0.8 + v) * 2; leaf(vx, vy, 10, 1.57 + (k % 2 ? 0.8 : -0.8), 3.4, "#5db070", "#2f7a4c"); } }
+            for (let v = 0; v < 3; v++) { let vx = W * (0.99 - v * 0.025), vy = 0; for (let k = 0; k < 7 + v * 2; k++) { vy += 6 + rnd() * 3; vx += Math.sin(k * 0.8 + v) * 2; leaf(vx, vy, 10, 1.57 + (k % 2 ? 0.8 : -0.8), 3.4, "#5db070", "#2f7a4c"); } }
             c.globalCompositeOperation = "screen"; for (let i = 0; i < 12; i++) glow(rnd() * W, rnd() * ty * 0.9, 3 + rnd() * 6, "255,246,214", 0.7); c.globalCompositeOperation = "source-over";
             // 桌面
             c.fillStyle = grad(0, ty, 0, H, [[0, "#d9b98c"], [0.14, "#bf9462"], [1, "#8f6640"]]); c.fillRect(0, ty, W, H - ty);
@@ -4536,7 +4534,7 @@
         const lkSpr = {};
         function lkSprite(col) {
             if (lkSpr[col]) return lkSpr[col]; const S = 96, k = document.createElement("canvas"); k.width = k.height = S; const c = k.getContext("2d"); c.translate(S / 2, S / 2 + 3);
-            const R = 36, r = 23, v = []; for (let i = 0; i < 10; i++) { const a = -1.5708 + i * Math.PI / 5, rr = i % 2 ? r : R; v.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
+            const R = 40, r = 20, v = []; for (let i = 0; i < 10; i++) { const a = -1.5708 + i * Math.PI / 5, rr = i % 2 ? r : R; v.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
             const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], path = () => { c.beginPath(); const s0 = m(v[9], v[0]); c.moveTo(s0[0], s0[1]); for (let i = 0; i < 10; i++) { const e = m(v[i], v[(i + 1) % 10]); c.quadraticCurveTo(v[i][0] * 1.0, v[i][1] * 1.0, e[0], e[1]); } c.closePath(); };
             path(); c.fillStyle = col; c.fill();
             c.save(); path(); c.clip(); const g = c.createRadialGradient(-9, -12, 1, -4, -4, 34); g.addColorStop(0, "rgba(255,255,255,.5)"); g.addColorStop(0.6, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(-48, -48, 96, 96); const g2 = c.createLinearGradient(0, -10, 0, 36); g2.addColorStop(0, "rgba(0,0,0,0)"); g2.addColorStop(1, "rgba(90,40,0,.16)"); c.fillStyle = g2; c.fillRect(-48, -48, 96, 96); c.restore();
@@ -6601,7 +6599,7 @@ function pickOtherEmoji() { emojiPick("other_emoji_file", "his"); }
             const box = document.getElementById("mbList"); if (!box) return;
             const items = mbItems(), pend = diaryHasPending();
             let h = items.map(x => { const un = x.who === "his" && x.l.read === false, pre = mbPlain(x.l.content).slice(0, 40), pn = String(x.l.content).split("\f").length;
-                return `<div class="mb-card ${x.who}" onclick="mbOpen('${x.who}',${x.i})">${un ? '<div class="mb-un">未读</div>' : ""}<div class="mb-main"><div class="mb-env">${x.who === "me" ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>'}</div><div class="mb-tx"><div class="mb-who"><b class="mb-tag">${x.who === "me" ? "发件" : "收件"}</b>${x.who === "me" ? "我寄出的信" : "他的来信"}</div><div class="mb-pv">${escapeHtml(pre)}</div><div class="mb-tm">${escapeHtml(x.l.time || "")}${pn > 1 ? `<span class="mb-pn">${pn}页</span>` : ""}</div></div><button class="mb-rm" aria-label="删除" onclick="event.stopPropagation();mbDel('${x.who}',${x.i})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg></button></div></div>`; }).join("");
+                return `<div class="mb-card ${x.who}" onclick="mbOpen('${x.who}',${x.i})">${un ? '<div class="mb-un">未读</div>' : ""}<div class="mb-main"><div class="mb-env">${x.who === "me" ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3.5 10.5 12 16l8.5-5.5"/></svg>'}</div><div class="mb-tx"><div class="mb-who"><b class="mb-tag">${x.who === "me" ? "发件" : "收件"}</b>${x.who === "me" ? "我寄出的信" : "他的来信"}</div><div class="mb-pv">${escapeHtml(pre)}</div><div class="mb-tm">${escapeHtml(x.l.time || "")}${pn > 1 ? `<span class="mb-pn">${pn}页</span>` : ""}</div></div><button class="mb-rm" aria-label="删除" onclick="event.stopPropagation();mbDel('${x.who}',${x.i})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg></button></div></div>`; }).join("");
             const dv = document.getElementById("mbDivTxt"); if (dv) dv.innerText = "✉ 信箱 · 共 " + items.length + " 封";
             if (pend && !diaryMonthFilter) h += `<div class="mb-wait">✉ 信已经寄出，正在飞往${escapeHtml(mbWho("his"))}那里…</div>`;
             if (!h) h = `<div class="mb-empty">信箱还是空的<br>点右上角「写信」寄出第一封吧</div>`;
