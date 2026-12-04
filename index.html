@@ -992,6 +992,13 @@
         .mb-divider::before, .mb-divider::after { content: ""; flex: 1; border-top: 1.5px dashed var(--border); }
         .mb-card { position: relative; margin: 0 2px 10px; padding: 12px 14px; background: var(--panel); border: 1.5px solid color-mix(in srgb, var(--primary) 45%, transparent); color: var(--text-main); border-radius: 12px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
         .mb-card:active { transform: scale(.985); }
+        .mb-card.me { margin-left: 38px; margin-right: 2px; border-color: color-mix(in srgb, var(--text-sub) 35%, transparent); border-right: 4px solid color-mix(in srgb, var(--text-sub) 70%, transparent); border-radius: 14px 4px 14px 14px; }
+        .mb-card.me .mb-main { flex-direction: row-reverse; text-align: right; }
+        .mb-card.me .mb-rm { order: -1; }
+        .mb-card.his { margin-right: 38px; margin-left: 2px; background: color-mix(in srgb, var(--primary) 14%, var(--panel)); border-color: color-mix(in srgb, var(--primary) 65%, transparent); border-left: 4px solid var(--primary); border-radius: 4px 14px 14px 14px; }
+        .mb-tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 0 6px; margin-right: 6px; border-radius: 6px; line-height: 16px; background: color-mix(in srgb, var(--text-sub) 25%, transparent); color: var(--text-main); }
+        .mb-card.me .mb-tag { margin-right: 0; margin-left: 6px; order: 2; }
+        .mb-card.his .mb-tag { background: var(--primary); color: #fff; }
         .mb-card .mb-main { display: flex; gap: 12px; align-items: center; }
         .mb-card .mb-env { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.08); color: var(--text-sub); }
         .mb-card.his .mb-env { background: var(--primary-light); color: var(--primary); }
@@ -3502,7 +3509,7 @@
             const top = events.reduce((a, b) => (order[b.importance] > order[a.importance] ? b : a));
             return importanceColor(top.importance);
         }
-        const CAL_WEATHER = ["☀️","🌤️","☁️","🌧️","⛈️","❄️","🌫️"], CAL_MOOD = ["😊","🥰","😐","😔","😠","😫","🤒","🥳"];
+        const CAL_WEATHER = ["☀️","🌤️","☁️","🌧️","⛈️","❄️","🌫️","💨"], CAL_MOOD = ["😊","🥰","😐","😔","😠","😫","🤒","🥳"];
         function calTodayKey() { const n = new Date(); return calDateKey(n.getFullYear(), n.getMonth(), n.getDate()); }
         function calDayIcons(key) { const c = (db.calDays || {})[key] || {}; return (c.weather || "") + (c.mood === "😴" ? "😫" : (c.mood || "")); }
         window.calWeekOff = 0;
@@ -6594,7 +6601,7 @@ function pickOtherEmoji() { emojiPick("other_emoji_file", "his"); }
             const box = document.getElementById("mbList"); if (!box) return;
             const items = mbItems(), pend = diaryHasPending();
             let h = items.map(x => { const un = x.who === "his" && x.l.read === false, pre = mbPlain(x.l.content).slice(0, 40), pn = String(x.l.content).split("\f").length;
-                return `<div class="mb-card ${x.who}" onclick="mbOpen('${x.who}',${x.i})">${un ? '<div class="mb-un">未读</div>' : ""}<div class="mb-main"><div class="mb-env"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg></div><div class="mb-tx"><div class="mb-who">${x.who === "me" ? "我寄出的信" : "他的来信"}</div><div class="mb-pv">${escapeHtml(pre)}</div><div class="mb-tm">${escapeHtml(x.l.time || "")}${pn > 1 ? `<span class="mb-pn">${pn}页</span>` : ""}</div></div><button class="mb-rm" aria-label="删除" onclick="event.stopPropagation();mbDel('${x.who}',${x.i})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg></button></div></div>`; }).join("");
+                return `<div class="mb-card ${x.who}" onclick="mbOpen('${x.who}',${x.i})">${un ? '<div class="mb-un">未读</div>' : ""}<div class="mb-main"><div class="mb-env">${x.who === "me" ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>'}</div><div class="mb-tx"><div class="mb-who"><b class="mb-tag">${x.who === "me" ? "发件" : "收件"}</b>${x.who === "me" ? "我寄出的信" : "他的来信"}</div><div class="mb-pv">${escapeHtml(pre)}</div><div class="mb-tm">${escapeHtml(x.l.time || "")}${pn > 1 ? `<span class="mb-pn">${pn}页</span>` : ""}</div></div><button class="mb-rm" aria-label="删除" onclick="event.stopPropagation();mbDel('${x.who}',${x.i})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg></button></div></div>`; }).join("");
             const dv = document.getElementById("mbDivTxt"); if (dv) dv.innerText = "✉ 信箱 · 共 " + items.length + " 封";
             if (pend && !diaryMonthFilter) h += `<div class="mb-wait">✉ 信已经寄出，正在飞往${escapeHtml(mbWho("his"))}那里…</div>`;
             if (!h) h = `<div class="mb-empty">信箱还是空的<br>点右上角「写信」寄出第一封吧</div>`;
