@@ -4197,7 +4197,7 @@
 
             if (stored) { try { db = Object.assign(db, stored); } catch(e) {} }
             dbReady = true;
-            try { const last = +(localStorage.getItem("bakTs") || 0); if (!emptyish(stored) && Date.now() - last > 6 * 3600 * 1000) { localStorage.setItem("bakTs", String(Date.now())); idbSet(IDB_KEY + "_bak", stored); } } catch (e) { }
+            try { const last = +(localStorage.getItem("bakTs") || 0); if (!emptyish(stored) && Date.now() - last > 7 * 24 * 3600 * 1000) { localStorage.setItem("bakTs", String(Date.now())); idbSet(IDB_KEY + "_bak", stored); } } catch (e) { }
 
             if(!db.libLines) db.libLines = [];
             if(!db.nudgeList) db.nudgeList = ["摸了摸你的头", "顺了顺你的长发"];
