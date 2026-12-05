@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>亲爱的TA</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#423457">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="亲爱的TA">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" href="icon-192.png">
     <!-- 手写体字体改为页面加载完成后异步注入，避免因外部字体服务访问慢/被墙而拖慢或卡住首次打开 -->
     <style>
         :root {
@@ -1702,7 +1710,6 @@
                         <button class="btn btn-outline" onclick="exportDataBackup(true)">导出完整备份</button>
                         <button class="btn btn-outline" onclick="importDataBackup()">恢复备份</button>
                         <button class="btn btn-outline" onclick="showDataStatus()">数据状态</button>
-                        <button class="btn btn-outline" onclick="restoreAutoBackup()">恢复自动备份</button>
                     </div>
                     <div class="responsive-backup-row" style="margin-top:8px;">
                         <button class="btn btn-outline" onclick="exportSignalData()">导出信号数据</button>
@@ -4189,15 +4196,6 @@
             if (!readOk) { alert("读取手机里的数据失败了。为了保护数据，这次不会保存任何东西。请把其他打开着本页面的标签页/窗口都关掉，再刷新一次。"); return; }
 
             // 兼容旧版本：若 IndexedDB 里没有数据，但 localStorage 里有旧数据，则自动迁移一次
-            const sc0 = dbScore(stored);
-            try {
-                const meta = (await idbGetStrict(IDB_KEY + "_meta")) || {}; const bigger = Math.max(meta.best || 0, meta.bak || 0);
-                if (bigger - sc0 >= 15 && sc0 < bigger * 0.5) {
-                    const useKey = (meta.best || 0) >= (meta.bak || 0) ? "_best" : "_bak", cand = await idbGetStrict(IDB_KEY + useKey);
-                    if (cand && dbScore(cand) > sc0) { const n = o => `聊天${(o.chat || []).length}条、字卡${(o.cards || []).length}张、回忆${(o.memories || []).length}段、照片${(o.photos || []).length}张`;
-                        if (confirm(`发现一份比现在多得多的自动备份：\n备份里：${n(cand)}\n现在：${n(stored || {})}\n\n要恢复成备份吗？`)) { stored = cand; dbReady = true; await idbSet(IDB_KEY, cand); } }
-                }
-            } catch (e) { console.error("备份检查失败", e); }
             if (!stored) {
                 try {
                     const legacy = localStorage.getItem('star_chat_db_v5_freq');
@@ -4212,10 +4210,7 @@
 
             if (stored) { try { db = Object.assign(db, stored); } catch(e) {} }
             dbReady = true;
-            try { const last = +(localStorage.getItem("bakTs") || 0), sc = dbScore(stored); idbGetStrict(IDB_KEY + "_meta").then(async m => { m = m || {}; let ch = false;
-                if (sc >= 10 && sc > (m.best || 0) * 1.05) { await idbSet(IDB_KEY + "_best", stored); m.best = sc; ch = true; }
-                if (sc >= 10 && Date.now() - last > 7 * 24 * 3600 * 1000) { await idbSet(IDB_KEY + "_bak", stored); m.bak = sc; localStorage.setItem("bakTs", String(Date.now())); ch = true; }
-                if (ch) await idbSet(IDB_KEY + "_meta", m); }).catch(() => { }); } catch (e) { }
+            try { const last = +(localStorage.getItem("bakTs") || 0); if (dbScore(stored) >= 10 && Date.now() - last > 7 * 24 * 3600 * 1000) { localStorage.setItem("bakTs", String(Date.now())); idbSet(IDB_KEY + "_bak", stored); } } catch (e) { }
 
             if(!db.libLines) db.libLines = [];
             if(!db.nudgeList) db.nudgeList = ["摸了摸你的头", "顺了顺你的长发"];
@@ -4266,6 +4261,7 @@
             setupMissingQuoteAutomation();
             setupAutoMessageAutomation();
             requestPersistentStorage();
+            try { if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => { }); } catch (e) { }
             drawWheel();
             cycleMissingQuote(false);
         }
@@ -5628,15 +5624,6 @@
             fileInput.click();
         }
 
-        async function restoreAutoBackup() {
-            try {
-                const meta = (await idbGetStrict(IDB_KEY + "_meta")) || {}, list = [];
-                for (const k of ["_best", "_bak"]) { const o = await idbGetStrict(IDB_KEY + k); if (o) list.push([k, o]); }
-                if (!list.length) { alert("没有找到自动备份（自动备份是从上次更新之后才开始存的）"); return; }
-                list.sort((a, b) => dbScore(b[1]) - dbScore(a[1])); const o = list[0][1];
-                if (confirm(`找到自动备份：聊天${(o.chat || []).length}条、字卡${(o.cards || []).length}张、回忆${(o.memories || []).length}段、照片${(o.photos || []).length}张。\n恢复后会覆盖现在的数据，确定吗？`)) { dbReady = true; db = Object.assign(db, o); await saveDataImmediate(); await loadData(); alert("已恢复"); }
-            } catch (e) { alert("恢复失败：" + (e && e.message || e)); }
-        }
         async function showDataStatus() {
             let size = "?", est = "", per = "?", bak = "无";
             try { size = (JSON.stringify(db).length / 1048576).toFixed(1) + "MB"; } catch (e) { size = "统计失败"; }
