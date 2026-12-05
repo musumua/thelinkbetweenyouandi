@@ -1701,6 +1701,7 @@
                         <button class="btn btn-outline" onclick="exportDataBackup()">导出备份</button>
                         <button class="btn btn-outline" onclick="exportDataBackup(true)">导出完整备份</button>
                         <button class="btn btn-outline" onclick="importDataBackup()">恢复备份</button>
+                        <button class="btn btn-outline" onclick="showDataStatus()">数据状态</button>
                     </div>
                     <div class="responsive-backup-row" style="margin-top:8px;">
                         <button class="btn btn-outline" onclick="exportSignalData()">导出信号数据</button>
@@ -2043,6 +2044,13 @@
             } catch (err) { console.error("IndexedDB 读取失败:", err); return undefined; }
         }
 
+        let lastIdbError = "", lastSaveAt = 0, lastSaveOk = null;
+        function saveBanner(ok) {
+            lastSaveOk = ok; if (ok) lastSaveAt = Date.now(); let b = document.getElementById("saveFailBar");
+            if (ok) { if (b) b.remove(); return; }
+            if (!b) { b = document.createElement("div"); b.id = "saveFailBar"; b.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:99999;background:#c0392b;color:#fff;font-size:13px;padding:10px 14px;text-align:center;line-height:1.5"; document.body.appendChild(b); }
+            b.textContent = "⚠ 数据没能保存到手机里（" + (lastIdbError || "未知原因") + "）。现在先去 设置→导出备份，别刷新页面";
+        }
         let dbReady = false; // 本地数据读完之前，绝不允许把默认的空数据写回去（否则会把真数据盖掉）
         async function idbGetStrict(key) { const database = await idbOpen(); return await new Promise((resolve, reject) => { const tx = database.transaction(IDB_STORE, "readonly"), req = tx.objectStore(IDB_STORE).get(key); req.onsuccess = () => resolve(req.result); req.onerror = (e) => reject(e.target.error); }); }
         async function idbSet(key, value) {
@@ -2056,7 +2064,7 @@
                     req.onsuccess = () => resolve(true);
                     req.onerror = (e) => reject(e.target.error);
                 });
-            } catch (err) { console.error("IndexedDB 写入失败:", err); return false; }
+            } catch (err) { console.error("IndexedDB 写入失败:", err); lastIdbError = (err && (err.name + ": " + err.message)) || String(err); return false; }
         }
 
         async function idbClear() {
@@ -4256,13 +4264,13 @@
         function saveData() {
             if (idbSaveTimer) clearTimeout(idbSaveTimer);
             idbSaveTimer = setTimeout(() => {
-                idbSet(IDB_KEY, db);
+                idbSet(IDB_KEY, db).then(ok => { if (dbReady) saveBanner(ok); });
             }, 150);
         }
         // 需要确保数据已落盘时使用（例如导出备份、清空前）
         async function saveDataImmediate() {
             if (idbSaveTimer) { clearTimeout(idbSaveTimer); idbSaveTimer = null; }
-            await idbSet(IDB_KEY, db);
+            const ok = await idbSet(IDB_KEY, db); if (dbReady) saveBanner(ok); return ok;
         }
 
         const THEME_BUTTON_IDS = { 'dark': 'theme_dark', 'eye-care': 'theme_eye', 'dark-green': 'theme_darkgreen', 'light-green': 'theme_lightgreen', 'mono-dark': 'theme_monodark', 'mono-light': 'theme_monolight', 'candy-dark': 'theme_candydark', 'candy-light': 'theme_candylight' };
@@ -5610,6 +5618,13 @@
             fileInput.click();
         }
 
+        async function showDataStatus() {
+            let size = "?", est = "", per = "?", bak = "无";
+            try { size = (JSON.stringify(db).length / 1048576).toFixed(1) + "MB"; } catch (e) { size = "统计失败"; }
+            try { if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); est = `已用 ${(e.usage / 1048576).toFixed(0)}MB / 配额 ${(e.quota / 1048576).toFixed(0)}MB`; } if (navigator.storage && navigator.storage.persisted) per = (await navigator.storage.persisted()) ? "是" : "否（可能被系统清理）"; } catch (e) { }
+            try { const b = await idbGetStrict(IDB_KEY + "_bak"); if (b) bak = "有（" + new Date(+(localStorage.getItem("bakTs") || 0)).toLocaleString() + "）"; } catch (e) { }
+            alert(`聊天${(db.chat || []).length}条 · 字卡${(db.cards || []).length}张 · 回忆${(db.memories || []).length}段 · 照片${(db.photos || []).length}张\n数据大小：${size}\n${est}\n受保护存储：${per}\n自动备份：${bak}\n最近一次保存：${lastSaveOk === null ? "本次打开还没保存过" : lastSaveOk ? new Date(lastSaveAt).toLocaleTimeString() + " 成功" : "失败 " + lastIdbError}\n网址：${location.origin}${location.pathname}`);
+        }
         function importDataBackup() {
             const fileInput = document.createElement('input'); fileInput.type = 'file'; fileInput.accept = '.json';
             fileInput.onchange = (e) => {
@@ -10703,7 +10718,9 @@ treaty:条约`
 
         (function () { let H0 = window.innerHeight; const set = () => document.documentElement.style.setProperty("--home-h", H0 + "px"); set(); window.addEventListener("resize", () => { const h = window.innerHeight, ae = document.activeElement, typing = ae && (ae.tagName === "TEXTAREA" || ae.tagName === "INPUT"); if (!typing || h > H0) { H0 = h; set(); } }); })();
         const appBoot = () => {
-            loadData().then(() => { checkScheduleReminders(); checkLetterReply(); });
+            const ov = document.createElement("div"); ov.id = "bootLoad"; ov.style.cssText = "position:fixed;inset:0;z-index:100000;background:#111;color:#ddd;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;gap:10px;text-align:center;padding:30px"; ov.innerHTML = '<div id="bootTxt">正在读取你的数据…</div>'; document.body.appendChild(ov);
+            const slow = setTimeout(() => { const t = document.getElementById("bootTxt"); if (t) t.textContent = "数据比较大，还在读取…请先不要刷新或关闭页面"; }, 6000);
+            loadData().then(() => { clearTimeout(slow); if (dbReady) { ov.remove(); } else { const t = document.getElementById("bootTxt"); if (t) t.innerHTML = "读取数据失败了。你的数据没有被改动。<br><br><button style='padding:8px 18px' onclick='location.reload()'>重试</button>"; } checkScheduleReminders(); checkLetterReply(); });
             setInterval(checkLetterReply, 30000);
             renderHomeScreen();
             updateHomeClock();
