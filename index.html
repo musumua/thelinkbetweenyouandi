@@ -5600,7 +5600,7 @@
             }
         }
         function importSignalData() {
-            const fileInput = document.createElement('input'); fileInput.type = 'file'; fileInput.accept = '.json';
+            const fileInput = document.createElement('input'); fileInput.type = 'file'; fileInput.accept = '.json,application/json,text/plain,*/*'; fileInput.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(fileInput); window.__bkInput = fileInput; /* 必须挂在页面里：有的浏览器会在选文件期间回收没挂载的输入框，导致选完没反应 */
             fileInput.onchange = (e) => {
                 const file = e.target.files[0]; if (!file) return;
                 const reader = new FileReader();
@@ -5641,10 +5641,10 @@
             alert(`聊天${(db.chat || []).length}条 · 字卡${(db.cards || []).length}张 · 回忆${(db.memories || []).length}段 · 照片${(db.photos || []).length}张\n数据大小：${size}\n${est}\n受保护存储：${per}\n自动备份：${bak}\n最近一次保存：${lastSaveOk === null ? "本次打开还没保存过" : lastSaveOk ? new Date(lastSaveAt).toLocaleTimeString() + " 成功" : "失败 " + lastIdbError}\n网址：${location.origin}${location.pathname}`);
         }
         function importDataBackup() {
-            const fileInput = document.createElement('input'); fileInput.type = 'file'; fileInput.accept = '.json';
+            const fileInput = document.createElement('input'); fileInput.type = 'file'; fileInput.accept = '.json,application/json,text/plain,*/*'; fileInput.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(fileInput); window.__bkInput = fileInput; /* 必须挂在页面里：有的浏览器会在选文件期间回收没挂载的输入框，导致选完没反应 */
             fileInput.onchange = (e) => {
-                const file = e.target.files[0]; if (!file) return;
-                const reader = new FileReader();
+                const file = e.target.files[0]; if (!file) return; try { fileInput.remove(); } catch (er) { }
+                const reader = new FileReader(); reader.onerror = () => alert("读取这个文件失败了：" + (file.name || "")); if (!(file.size > 0)) { alert("这个文件是空的（0 字节）：" + file.name); return; }
                 reader.onload = async (evt) => {
                     try {
                         const parsed = JSON.parse(evt.target.result);
