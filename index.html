@@ -1710,6 +1710,7 @@
                         <button class="btn btn-outline" onclick="exportDataBackup(true)">导出完整备份</button>
                         <button class="btn btn-outline" onclick="importDataBackup()">恢复备份</button>
                         <button class="btn btn-outline" onclick="showDataStatus()">数据状态</button>
+                        <button class="btn btn-outline" onclick="toggleFullscreenMode()">全屏（藏网址栏）</button>
                     </div>
                     <div class="responsive-backup-row" style="margin-top:8px;">
                         <button class="btn btn-outline" onclick="exportSignalData()">导出信号数据</button>
@@ -5624,6 +5625,14 @@
             fileInput.click();
         }
 
+        function toggleFullscreenMode() {
+            try {
+                const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen, ex = document.exitFullscreen || document.webkitExitFullscreen;
+                if (document.fullscreenElement || document.webkitFullscreenElement) { ex && ex.call(document); return; }
+                if (!rq) { alert("这个浏览器不支持网页自己全屏。"); return; }
+                const r = rq.call(el); if (r && r.catch) r.catch(() => alert("这个浏览器拒绝了全屏。"));
+            } catch (e) { alert("全屏失败：" + (e && e.message || e)); }
+        }
         async function showDataStatus() {
             let size = "?", est = "", per = "?", bak = "无";
             try { size = (JSON.stringify(db).length / 1048576).toFixed(1) + "MB"; } catch (e) { size = "统计失败"; }
