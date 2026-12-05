@@ -4892,7 +4892,7 @@
             return words.join(" ");
         }
         function hasFreeWords() { return Object.values(db.freeWords || {}).reduce((n, a) => n + a.length, 0) >= 2; }
-        let recentCardTexts = [], replyRunning = false;
+        let recentCardTexts = [], replyRunning = false, replyStamp = 0;
         function triggerRandomStarAction(manual) {
             initAudio();
             if (Math.random() * 100 < (db.freq.callPct === undefined ? 3 : db.freq.callPct)) { triggerIncomingCallMock(); return; }
@@ -5292,6 +5292,8 @@
         }
         // 回复：我发消息后，等「回复前等待」秒，他回「气泡数」条。我连发的都算同一轮，不会多回。
         function scheduleReply() {
+            if (db.replyDue && (Date.now() > db.replyDue + 60000 || db.replyDue > Date.now() + 15 * 60000)) db.replyDue = 0; // 过期或离谱的旧排期作废
+            if (replyRunning && Date.now() - replyStamp > 90000) replyRunning = false;
             if (db.replyDue) return; // 这一轮已经排上了，新发的并进来
             const f = db.freq, a = Math.max(0, parseFloat(f.replyMin) || 1), b = Math.max(a, parseFloat(f.replyMax) || 5);
             const wait = (a + Math.random() * (b - a)) * 1000;
@@ -5300,6 +5302,7 @@
             setTimeout(() => { const t = document.getElementById("typing"); if (t && db.replyDue && !replyRunning) t.style.display = "flex"; }, Math.max(0, wait - 1300));
         }
         function runReply() {
+            if (replyRunning && Date.now() - replyStamp > 90000) replyRunning = false; // 上一轮卡住超过90秒就强制放行，免得一直不回
             if (!db.replyDue || replyRunning || Date.now() < db.replyDue) return;
             db.replyDue = 0; replyRunning = true; saveData();
             const finish = () => { replyRunning = false; };
@@ -5318,8 +5321,9 @@
         }
         // 他连发 total 个气泡。pro=true 是他主动发的（每个气泡都带 ★），false 是回复（不带）。第一个气泡会按概率换成拍一拍/表情包/自由造句
         function sendBurst(total, pro, done) {
-            let i = 0; const typing = document.getElementById("typing"), startLen = db.chat.length;
-            const step = () => {
+            let i = 0; const typing = document.getElementById("typing"), startLen = db.chat.length; replyStamp = Date.now();
+            const step = () => { try { stepInner(); } catch (e) { console.error("burst step failed", e); if (typing) typing.style.display = "none"; if (done) done(); } };
+            const stepInner = () => {
                 if (typing) typing.style.display = "none";
                 let b = null; const fr = db.freq, np = (fr.nudgePct === undefined ? 5 : fr.nudgePct) / 100, ep = (fr.emojiPct === undefined ? 8 : fr.emojiPct) / 100, fp = (fr.freePct === undefined ? 8 : fr.freePct) / 100, r0 = Math.random();
                 if (i === 0 && r0 < np && (db.nudgeList || []).length) { const nt = `${db.other.name}${db.nudgeList[Math.floor(Math.random() * db.nudgeList.length)]}`; hisBubbleNow({ type: "system", text: nt, isNudge: true }); notifyIncomingOtherMessage(nt); }
