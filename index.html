@@ -174,7 +174,7 @@
         .msg-foot.other-foot { justify-content: flex-start; }
         .msg-img { max-width: 200px; max-height: 200px; border-radius: 12px; display: block; margin-top: 2px; }
         .reply-quote-block { display:block; position:relative; padding:0 0 0 12px; margin:0 0 8px; border-left:0; background:none; color:inherit; font-size:12px; line-height:1.45; text-align:left; white-space:normal; }
-        .reply-quote-block::before { content:""; position:absolute; left:0; top:1px; bottom:1px; width:4px; border-radius:4px; background:color-mix(in srgb, currentColor 45%, transparent); }
+        .reply-quote-block::before { content:""; position:absolute; left:0; top:1px; bottom:1px; width:3px; border-radius:3px; background:currentColor; opacity:.4; }
         .reply-quote-block .rq-i { display:block; max-width:64px; max-height:64px; border-radius:6px; margin-top:3px; opacity:.92; }
         .reply-quote-block .rq-a { font-weight:700; font-size:11px; opacity:.6; margin-bottom:1px; } .reply-quote-block .rq-t { opacity:.7; white-space:pre-wrap; word-break:break-word; max-width:100%; }
 
@@ -202,7 +202,7 @@
         #divZoom { position:fixed; inset:0; z-index:4000; background:rgba(10,10,16,.86); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; }
         #divZoom .zc { position:relative; border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,.6); } #divZoom .zt { color:#fff; font-size:17px; font-weight:bold; margin-top:14px; } #divZoom .zk { color:#d8d8e4; font-size:13px; margin-top:4px; text-align:center; max-width:340px; line-height:1.5; } #divZoom .zh { color:#9a9ab0; font-size:11px; margin-top:10px; }
         .ccard { min-width:200px; max-width:260px; font-size:13px; line-height:1.55; text-align:left; } .ccard .cc-sec + .cc-sec { margin-top:8px; padding-top:7px; border-top:1px dashed rgba(127,127,127,.45); } .ccard .cc-h { font-size:11.5px; font-weight:bold; opacity:.75; margin-bottom:3px; letter-spacing:.04em; }
-        .ccard .cc-q { font-weight:600; font-size:14px; white-space:pre-wrap; } .ccard.ask { min-width:0; max-width:260px; } .ccard.ask .cc-qbox { padding:0; color:inherit; } .ccard.ask .cc-q { font-size:15px; font-weight:700; line-height:1.5; } .ccard.ask .cc-opts { display:flex; flex-direction:column; gap:6px; margin-top:10px; } .ccard.ask .cc-opt { display:flex; align-items:baseline; gap:8px; padding:6px 12px 6px 10px; border-left:3px solid var(--primary); border-radius:3px 12px 12px 3px; background:color-mix(in srgb,var(--primary) 16%,transparent); font-size:14px; line-height:1.45; } .ccard.ask .cc-opt b { font-size:12px; font-weight:800; opacity:.6; flex:none; border:none; width:auto; height:auto; background:none; } .ccard .cc-strip { display:flex; gap:6px; flex-wrap:wrap; } .ccard .cc-c { text-align:center; font-size:10px; opacity:.9; width:54px; } .ccard .cc-c .cc-f { position:relative; width:54px; height:81px; margin-bottom:2px; cursor:pointer; } .ccard .cc-body { white-space:pre-wrap; font-size:12.5px; max-height:220px; overflow-y:auto; }
+        .ccard .cc-q { font-weight:600; font-size:14px; white-space:pre-wrap; } .ccard.ask { min-width:0; max-width:260px; } .ccard.ask .cc-qbox { padding:0; color:inherit; } .ccard.ask .cc-q { font-size:15px; font-weight:700; line-height:1.5; } .ccard.ask .cc-opts { display:flex; flex-direction:column; gap:6px; margin-top:10px; } .ccard.ask .cc-opt { display:flex; align-items:baseline; gap:8px; padding:6px 12px 6px 10px; border-left:3px solid var(--primary); border-radius:3px 12px 12px 3px; background:rgba(163,144,197,.16); background:color-mix(in srgb,var(--primary) 16%,transparent); font-size:14px; line-height:1.45; } .ccard.ask .cc-opt b { font-size:12px; font-weight:800; opacity:.6; flex:none; border:none; width:auto; height:auto; background:none; } .ccard .cc-strip { display:flex; gap:6px; flex-wrap:wrap; } .ccard .cc-c { text-align:center; font-size:10px; opacity:.9; width:54px; } .ccard .cc-c .cc-f { position:relative; width:54px; height:81px; margin-bottom:2px; cursor:pointer; } .ccard .cc-body { white-space:pre-wrap; font-size:12.5px; max-height:220px; overflow-y:auto; }
         .cardx { position:absolute; perspective:600px; z-index:2; } .cardx .cin { position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .55s; } .cardx.flip .cin { transform:rotateY(180deg); }
         .cardx .cb, .cardx .cf { position:absolute; inset:0; border-radius:8px; backface-visibility:hidden; -webkit-backface-visibility:hidden; box-sizing:border-box; } .cb, .div-deck .dk { background:repeating-linear-gradient(45deg, var(--primary) 0 3px, transparent 3px 7px), var(--bg); border:2px solid var(--primary); border-radius:8px; box-sizing:border-box; }
         .cardx .cb { background:repeating-linear-gradient(45deg, var(--primary) 0 3px, transparent 3px 7px), var(--bg); border:2px solid var(--primary); }
@@ -1017,10 +1017,10 @@
         .mb-send { align-self: flex-end; padding: 9px 22px; border-radius: 20px; border: none; background: #c8453d; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
         .mb-divider { display: flex; align-items: center; gap: 10px; padding: 8px 18px 4px; color: var(--text-sub); font-size: 12px; letter-spacing: 2px; flex-shrink: 0; }
         .mb-divider::before, .mb-divider::after { content: ""; flex: 1; border-top: 1.5px dashed var(--border); }
-        .mb-card { position: relative; margin: 0 2px 10px; padding: 12px 14px; background: var(--panel); border: 1.5px solid color-mix(in srgb, var(--primary) 45%, transparent); color: var(--text-main); border-radius: 12px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+        .mb-card { position: relative; margin: 0 2px 10px; padding: 12px 14px; background: var(--panel); border: 1.5px solid rgba(163,144,197,.45); border: 1.5px solid color-mix(in srgb, var(--primary) 45%, transparent); color: var(--text-main); border-radius: 12px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
         .mb-card:active { transform: scale(.985); }
-        .mb-card.his { background: color-mix(in srgb, var(--primary) 16%, var(--panel)); border-color: color-mix(in srgb, var(--primary) 70%, transparent); }
-        .mb-tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 0 6px; margin-right: 6px; border-radius: 6px; line-height: 16px; background: color-mix(in srgb, var(--text-sub) 25%, transparent); color: var(--text-main); }
+        .mb-card.his { background: var(--panel); background-image: linear-gradient(rgba(163,144,197,.18), rgba(163,144,197,.18)); border-color: rgba(163,144,197,.7); }
+        .mb-tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 0 6px; margin-right: 6px; border-radius: 6px; line-height: 16px; background: rgba(150,150,150,.28); background: color-mix(in srgb, var(--text-sub) 25%, transparent); color: var(--text-main); }
         .mb-card.his .mb-tag { background: var(--primary); color: #fff; }
         .mb-card .mb-main { display: flex; gap: 12px; align-items: center; }
         .mb-card .mb-env { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.08); color: var(--text-sub); }
@@ -4518,7 +4518,7 @@
         const LK = { raf: 0, st: [], n: 0, gx: 0, still: 99, cv: null, wake: null, shake: null };
         const lkRnd = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
         function lkGarden(c, W, H, ty) {
-            // 温室：远虚近实的多层叶丛 + 绣球花团 + 斜射阳光
+            // 温室（按参考图构图）：玻璃钢框墙、中央棕榈、花桌、地上花盆、石板地面与阳光
             const rnd = lkRnd(31), TAU = 6.2832, main = c, canBlur = typeof c.filter === "string";
             const grad = (x0, y0, x1, y1, st) => { const g = c.createLinearGradient(x0, y0, x1, y1); st.forEach(([o, col]) => g.addColorStop(o, col)); return g; };
             const layer = (px, fn) => { if (!canBlur || !px) { fn(); return; } const off = document.createElement("canvas"); off.width = main.canvas.width; off.height = main.canvas.height; const oc = off.getContext("2d"); oc.setTransform(main.getTransform()); const sv = c; c = oc; try { fn(); } finally { c = sv; } main.save(); main.setTransform(1, 0, 0, 1, 0, 0); main.filter = `blur(${px * (main.canvas.width / W)}px)`; main.drawImage(off, 0, 0); main.restore(); };
@@ -4529,42 +4529,53 @@
             const GR = [["#79c37f", "#3f8a55"], ["#5aa86a", "#2c7048"], ["#9ad48a", "#4f9a60"], ["#4d9a5e", "#256a42"]];
             const pot = (x, y, w, h, col) => { c.fillStyle = col[1]; c.beginPath(); c.moveTo(x - w / 2, y - h); c.lineTo(x + w / 2, y - h); c.lineTo(x + w * 0.4, y); c.lineTo(x - w * 0.4, y); c.closePath(); c.fill(); c.fillStyle = col[0]; c.beginPath(); c.moveTo(x - w / 2, y - h); c.lineTo(x - w * 0.1, y - h); c.lineTo(x - w * 0.14, y); c.lineTo(x - w * 0.4, y); c.closePath(); c.fill(); c.fillStyle = col[2]; c.fillRect(x - w / 2 - 1, y - h, w + 2, Math.max(3, h * 0.13)); };
             const wick = (x, y, w, h) => { c.fillStyle = grad(x - w / 2, 0, x + w / 2, 0, [[0, "#d1a96f"], [0.5, "#efcf98"], [1, "#b18650"]]); c.beginPath(); c.moveTo(x - w / 2, y - h); c.lineTo(x + w / 2, y - h); c.lineTo(x + w * 0.46, y); c.lineTo(x - w * 0.46, y); c.closePath(); c.fill(); c.strokeStyle = "rgba(120,80,35,.4)"; c.lineWidth = 1; for (let i = 1; i < h / 7; i++) { c.beginPath(); c.moveTo(x - w / 2, y - h + i * 7); c.lineTo(x + w / 2, y - h + i * 7); c.stroke(); } };
-            const fy = ty * 0.55;
-            // ---- 远：天光、楼影、玻璃框
-            layer(7, () => {
-                c.fillStyle = grad(0, 0, 0, ty, [[0, "#fbfdf4"], [0.5, "#e6f2dc"], [1, "#bcd8a8"]]); c.fillRect(0, 0, W, ty + 4);
-                c.fillStyle = "rgba(170,195,205,.55)"; [[0.02, 0.5, 0.1], [0.13, 0.7, 0.09], [0.26, 0.45, 0.12], [0.6, 0.65, 0.1], [0.72, 0.8, 0.1], [0.86, 0.5, 0.12]].forEach(([fx, hh, ww]) => c.fillRect(W * fx, fy - fy * hh * 0.9, W * ww, fy * hh));
-                for (let i = 0; i < 26; i++) { c.fillStyle = `rgba(${95 + rnd() * 40 | 0},${165 + rnd() * 40 | 0},${105 + rnd() * 30 | 0},.7)`; c.beginPath(); c.arc(rnd() * W, fy * (0.35 + rnd() * 0.6), 20 + rnd() * 28, 0, TAU); c.fill(); }
-                c.strokeStyle = "rgba(50,70,64,.45)"; c.lineWidth = 5; for (let q = 1; q < 4; q++) { c.beginPath(); c.moveTo(W * q / 4, 0); c.lineTo(W * q / 4, fy + 20); c.stroke(); } c.beginPath(); c.moveTo(0, fy * 0.42); c.lineTo(W, fy * 0.42); c.stroke();
-                c.fillStyle = "rgba(255,255,255,.7)"; c.fillRect(W * 0.2, 0, W * 0.6, fy * 0.5);
+            const frond = (x, y, len, ang, bend, c1, c2, lw) => { const N = 14; let px = x, py = y; for (let i = 1; i <= N; i++) { const t = i / N, a = ang + bend * t * t, sx = px + Math.cos(a) * len / N, sy = py + Math.sin(a) * len / N; c.strokeStyle = c2; c.lineWidth = 1.5; c.beginPath(); c.moveTo(px, py); c.lineTo(sx, sy); c.stroke(); const ll = (lw || 17) * Math.sin(Math.PI * Math.min(1, t * 0.85 + 0.15)) + 3; leaf(sx, sy, ll, a - 1.1, 2.4, c1, c2, false); leaf(sx, sy, ll, a + 1.1, 2.4, c1, c2, false); px = sx; py = sy; } };
+            const lamp = (x, len, sc) => { c.strokeStyle = "#202226"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, len); c.stroke(); const g = c.createRadialGradient(x, len + 26 * sc, 0, x, len + 26 * sc, 80 * sc); g.addColorStop(0, "rgba(255,238,190,.5)"); g.addColorStop(1, "rgba(255,238,190,0)"); c.fillStyle = g; c.fillRect(x - 80 * sc, len - 30, 160 * sc, 140 * sc); c.fillStyle = "#26282c"; c.beginPath(); c.ellipse(x, len + 18 * sc, 30 * sc, 20 * sc, 0, Math.PI, 0); c.fill(); c.fillStyle = "#3c3f45"; c.beginPath(); c.ellipse(x - 9 * sc, len + 8 * sc, 11 * sc, 4.5 * sc, -0.3, 0, TAU); c.fill(); c.fillStyle = "#fff5d2"; c.beginPath(); c.ellipse(x, len + 19 * sc, 20 * sc, 3.5 * sc, 0, 0, TAU); c.fill(); };
+            const table = (x0, x1, y) => { c.fillStyle = "#7a5230"; c.fillRect(x0, y, x1 - x0, 7); c.fillStyle = "#a8794a"; c.fillRect(x0, y, x1 - x0, 2.5); c.fillStyle = "#5d3d22"; [x0 + 6, x1 - 10].forEach(lx => c.fillRect(lx, y + 7, 4, ty - y - 8)); };
+            const fy = ty * 0.52;
+            // ---- 远：玻璃钢框墙（虚化）
+            layer(5, () => {
+                c.fillStyle = grad(0, 0, 0, fy + 30, [[0, "#f4f9f6"], [1, "#cde0dc"]]); c.fillRect(0, 0, W, ty + 4);
+                c.fillStyle = "rgba(150,175,190,.6)"; [[0.0, 0.5, 0.12], [0.1, 0.75, 0.1], [0.22, 0.55, 0.12], [0.36, 0.4, 0.1], [0.5, 0.6, 0.12], [0.66, 0.8, 0.1], [0.78, 0.5, 0.12], [0.9, 0.7, 0.12]].forEach(([fx, hh, ww]) => c.fillRect(W * fx, fy + 20 - fy * hh, W * ww, fy * hh));
+                for (let i = 0; i < 22; i++) { c.fillStyle = `rgba(${90 + rnd() * 40 | 0},${160 + rnd() * 40 | 0},${105 + rnd() * 30 | 0},.8)`; c.beginPath(); c.arc(rnd() * W, fy * (0.5 + rnd() * 0.5), 18 + rnd() * 24, 0, TAU); c.fill(); }
+                c.fillStyle = "rgba(255,255,255,.8)"; c.fillRect(W * 0.62, 0, W * 0.3, fy * 0.7);
+                c.strokeStyle = "rgba(30,38,40,.75)"; c.lineWidth = 4; for (let q = 0; q <= 4; q++) { const x = Math.min(W - 2, Math.max(2, W * q / 4 + (q % 2 ? -6 : 4))); c.beginPath(); c.moveTo(x, 0); c.lineTo(x, fy + 24); c.stroke(); } [fy * 0.38, fy * 0.72].forEach(y => { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); });
             });
-            // ---- 中远：后排叶丛、白色花团
-            layer(3.2, () => {
-                foliage(W * 0.5, fy + 14, W * 0.58, 26, 130, 30, GR);
-                [[0.18, ["#ffffff", "#f3f6ff", "#dfe7fb"]], [0.42, ["#f9e3ea", "#ffffff", "#f1c7d6"]], [0.7, ["#dfe8ff", "#b6c7f6", "#fff"]], [0.9, ["#f6efc0", "#fff7d8", "#fff"]]].forEach(([fx, cl]) => florets(W * fx, fy + 8, 30, 20, cl, 70, 3.8));
-                for (let i = 0; i < 9; i++) leaf(W * 0.78, fy + 40, 100 + rnd() * 30, -2.8 + i * 0.3, 14, "#4f9f64", "#2a7449", true);
+            // ---- 地面：蓝灰石板 + 阳光斑
+            c.fillStyle = grad(0, fy + 24, 0, ty, [[0, "#7c7a8e"], [1, "#5b5a70"]]); c.fillRect(0, fy + 24, W, ty - fy);
+            c.save(); c.globalCompositeOperation = "screen"; for (let i = 0; i < 4; i++) { const x0 = W * (0.05 + i * 0.25); c.fillStyle = "rgba(235,240,252,.4)"; c.beginPath(); c.moveTo(x0, fy + 30); c.lineTo(x0 + 50, fy + 30); c.lineTo(x0 + 20, ty); c.lineTo(x0 - 80, ty); c.fill(); } c.restore();
+            // ---- 中远：树篱、棕榈、后排花桌
+            layer(2.6, () => {
+                foliage(W * 0.5, fy + 22, W * 0.6, 20, 120, 28, GR);
+                table(W * 0.5, W * 0.96, fy + 40);
+                [[0.58, ["#fff", "#eef2ff", "#d9e2fb"]], [0.72, ["#f6e6a6", "#e9c870", "#fff2c8"]], [0.88, ["#cfd9fa", "#a9b9f2", "#fff"]]].forEach(([fx, cl]) => { foliage(W * fx, fy + 28, 14, 7, 8, 16, GR); florets(W * fx, fy + 26, 15, 11, cl, 24, 3.8); });
+                [[-2.45, -0.3, 120], [-2.0, -0.05, 128], [-1.55, 0.25, 124], [-1.1, 0.5, 112], [-2.85, -0.5, 100], [-0.7, 0.7, 96]].forEach(([an, bd, ln]) => frond(W * 0.78, fy + 60, ln, an, bd, "#4f9f64", "#2a7449", 21));
+                pot(W * 0.78, fy + 94, 24, 32, ["#fff", "#e9e4d9", "#d3cdc0"]);
             });
-            // ---- 中：左右大花团、藤篮、花盆
-            layer(1.1, () => {
-                c.fillStyle = "rgba(30,25,45,.22)"; [[0.15, 52], [0.5, 44], [0.64, 40], [0.86, 60]].forEach(([fx, w]) => { c.beginPath(); c.ellipse(W * fx, ty - 1, w / 2 + 8, 4, 0, 0, TAU); c.fill(); });
-                foliage(W * 0.15, ty - 70, 44, 26, 34, 30, GR); florets(W * 0.15, ty - 78, 40, 28, ["#4f6fe0", "#7f9af2", "#2f4fc0", "#9db2f8", "#6b84e8"], 150, 4.6); pot(W * 0.15, ty - 2, 44, 36, ["#f1ece2", "#e3ddd0", "#cfc8b9"]);
-                foliage(W * 0.88, ty - 74, 46, 26, 36, 30, GR); florets(W * 0.88, ty - 84, 44, 30, ["#a98be6", "#c9b3f4", "#8467d0", "#e3d6fa", "#f6a8c4"], 160, 4.6); wick(W * 0.88, ty - 2, 48, 36);
-                wick(W * 0.5, ty - 2, 26, 50); foliage(W * 0.5, ty - 58, 14, 8, 8, 18, GR); florets(W * 0.5, ty - 60, 16, 12, ["#ef7a98", "#f7a2b8", "#d9557a", "#ffd0dc"], 28, 4.2);
-                wick(W * 0.66, ty - 2, 24, 40); foliage(W * 0.66, ty - 48, 13, 8, 8, 16, GR); florets(W * 0.66, ty - 50, 14, 10, ["#f7d56a", "#fbe8a2", "#ffffff"], 26, 4);
-                pot(W * 0.3, ty - 2, 24, 22, ["#e28b64", "#f0aa84", "#c4744f"]); foliage(W * 0.3, ty - 36, 12, 10, 12, 16, GR); florets(W * 0.3, ty - 34, 14, 10, ["#f29bb6", "#f9c4d4", "#ffffff"], 26, 3.8);
+            // ---- 中：左桌花团、藤篮、右侧大花
+            layer(0.9, () => {
+                c.fillStyle = "rgba(30,25,45,.24)"; [[0.5, 40], [0.64, 36], [0.2, 40], [0.9, 60]].forEach(([fx, w]) => { c.beginPath(); c.ellipse(W * fx, ty - 1, w / 2 + 8, 4, 0, 0, TAU); c.fill(); });
+                table(W * 0.0, W * 0.46, fy + 66);
+                foliage(W * 0.08, fy + 40, 22, 14, 20, 28, GR); florets(W * 0.08, fy + 38, 26, 20, ["#4f6fe0", "#7f9af2", "#2f4fc0", "#9db2f8", "#6b84e8"], 90, 4.4); pot(W * 0.08, fy + 70, 26, 22, ["#d9b27a", "#e8c791", "#b88c55"]);
+                foliage(W * 0.26, fy + 38, 26, 14, 22, 28, GR); florets(W * 0.26, fy + 36, 30, 22, ["#f6d4de", "#fbe7ee", "#e8b6c6", "#ffffff"], 100, 4.4); pot(W * 0.26, fy + 70, 30, 24, ["#9a9fa9", "#b4b8c1", "#80858f"]);
+                c.fillStyle = "rgba(225,238,238,.75)"; c.fillRect(W * 0.38 - 7, fy + 54, 14, 13); c.fillStyle = "rgba(255,255,255,.8)"; c.fillRect(W * 0.38 - 7, fy + 54, 14, 2);
+                wick(W * 0.56, ty - 4, 28, 70); foliage(W * 0.56, ty - 82, 14, 8, 8, 18, GR); florets(W * 0.56, ty - 84, 17, 12, ["#ef7a98", "#f7a2b8", "#d9557a", "#ffd0dc"], 28, 4.2);
+                wick(W * 0.69, ty - 3, 26, 56); foliage(W * 0.69, ty - 66, 14, 8, 8, 16, GR); florets(W * 0.69, ty - 68, 16, 12, ["#a066d8", "#c392ee", "#7a40b8", "#e0c0f6"], 26, 4.2);
+                pot(W * 0.2, ty - 3, 34, 52, ["#ebe6dc", "#f8f5ef", "#cfc9bb"]); foliage(W * 0.2, ty - 60, 22, 10, 16, 24, GR); florets(W * 0.2, ty - 62, 26, 16, ["#8f7ad8", "#b09af0", "#6e58c0", "#d7caf8"], 60, 4.4);
+                foliage(W * 0.9, ty - 52, 34, 14, 26, 28, GR); florets(W * 0.9, ty - 58, 40, 24, ["#8fa4f2", "#b7c4f8", "#6f84e2", "#ffffff", "#d1d9fb"], 110, 4.2); pot(W * 0.9, ty - 2, 52, 36, ["#e6e1d6", "#f6f3ec", "#cfc9bb"]);
             });
-            // ---- 近：清晰大叶、藤蔓
-            for (let i = 0; i < 8; i++) leaf(-8, ty * 0.3 + i * 4, 90 + (i % 3) * 14, 0.2 + i * 0.22, 15, "#6bbf78", "#2b7a4b", true);
-            for (let i = 0; i < 8; i++) leaf(W + 8, ty * 0.25 + i * 4, 92 + (i % 3) * 14, Math.PI - 0.2 - i * 0.2, 15, "#6bbf78", "#2b7a4b", true);
-            for (let i = 0; i < 8; i++) leaf(W + 10, ty + 4, 100 + (i % 2) * 22, -2.7 + i * 0.2, 17, i % 2 ? "#3a8a52" : "#4c9e62", "#1d5a3a", true);
-            for (let i = 0; i < 6; i++) leaf(-10, ty + 4, 86 + (i % 2) * 18, -0.45 - i * 0.22, 15, i % 2 ? "#3a8a52" : "#4c9e62", "#1d5a3a", true);
-            // ---- 光：斜射阳光、光斑、暖色调
+            // ---- 地上散放的小花盆与花瓣（清晰）
+            [[0.05, 22, 20, ["#d98a63", "#eeaa84", "#bf7350"]], [0.34, 18, 16, ["#d98a63", "#eeaa84", "#bf7350"]], [0.8, 20, 18, ["#f4f0e8", "#fffdf8", "#d9d3c6"]], [0.97, 20, 18, ["#d98a63", "#eeaa84", "#bf7350"]]].forEach(([fx, w, h, col]) => { pot(W * fx, ty - 1, w, h, col); c.fillStyle = "#4a5a3a"; c.fillRect(W * fx - w * 0.45, ty - h - 1, w * 0.9, 2.5); for (let k = 0; k < 4; k++) leaf(W * fx, ty - h - 1, 11 + rnd() * 5, -1.57 + (k - 1.5) * 0.55, 3.4, "#7bd08a", "#3f9a5c", false); });
+            for (let i = 0; i < 16; i++) { c.fillStyle = "rgba(245,150,175,.85)"; c.beginPath(); c.ellipse(W * (0.25 + rnd() * 0.55), ty - 10 + rnd() * 9, 2.6, 1.4, rnd() * 3, 0, TAU); c.fill(); }
+            // ---- 吊灯、顶部垂叶
+            lamp(W * 0.17, 8, 0.95); lamp(W * 0.93, 0, 0.7);
+            for (let v = 0; v < 3; v++) { let vx = W * (0.99 - v * 0.03), vy = 0; for (let k = 0; k < 6 + v * 2; k++) { vy += 6 + rnd() * 3; vx += Math.sin(k * 0.8 + v) * 2; leaf(vx, vy, 10, 1.57 + (k % 2 ? 0.8 : -0.8), 3.4, "#5db070", "#2f7a4c", false); } }
+            // ---- 光
             c.globalCompositeOperation = "screen";
-            for (let i = 0; i < 4; i++) { const x0 = W * (0.15 + i * 0.25); c.fillStyle = grad(x0, 0, x0 - 90, ty, [[0, "rgba(255,246,208,.55)"], [1, "rgba(255,246,208,0)"]]); c.beginPath(); c.moveTo(x0, 0); c.lineTo(x0 + 40, 0); c.lineTo(x0 - 60, ty); c.lineTo(x0 - 140, ty); c.fill(); }
-            const hg = c.createRadialGradient(W * 0.9, -10, 0, W * 0.9, -10, W * 0.8); hg.addColorStop(0, "rgba(255,238,185,.8)"); hg.addColorStop(1, "rgba(255,238,185,0)"); c.fillStyle = hg; c.fillRect(0, 0, W, ty);
-            for (let i = 0; i < 18; i++) { const x = rnd() * W, y = rnd() * ty * 0.85, r = 1.5 + rnd() * 3.5; c.fillStyle = "rgba(255,248,220,.7)"; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+            for (let i = 0; i < 4; i++) { const x0 = W * (0.5 + i * 0.12); c.fillStyle = grad(x0, 0, x0 - 130, ty, [[0, "rgba(255,248,222,.5)"], [1, "rgba(255,248,222,0)"]]); c.beginPath(); c.moveTo(x0, 0); c.lineTo(x0 + 28, 0); c.lineTo(x0 - 110, ty); c.lineTo(x0 - 180, ty); c.fill(); }
+            for (let i = 0; i < 14; i++) { c.fillStyle = "rgba(255,248,220,.65)"; c.beginPath(); c.arc(rnd() * W, rnd() * ty * 0.85, 1.4 + rnd() * 3, 0, TAU); c.fill(); }
             c.globalCompositeOperation = "source-over";
-            // ---- 木桌
+            // ---- 木桌面（罐子放的地方）
             c.fillStyle = grad(0, ty, 0, H, [[0, "#ecd2a8"], [0.14, "#d2a874"], [1, "#a97f52"]]); c.fillRect(0, ty, W, H - ty);
             c.strokeStyle = "rgba(100,65,30,.14)"; c.lineWidth = 1; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(0, ty + 8 + i * 8); c.bezierCurveTo(W * 0.3, ty + 5 + i * 8, W * 0.6, ty + 11 + i * 8, W, ty + 7 + i * 8); c.stroke(); }
             c.fillStyle = "rgba(255,246,228,.8)"; c.fillRect(0, ty, W, 2);
