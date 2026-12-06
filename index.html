@@ -594,7 +594,7 @@
 
         .home-master-track { display: flex; width: 500%; height: 100%; flex: 1; min-height: 0; transition: transform 0.3s cubic-bezier(.2,.8,.3,1); touch-action: pan-y; }
         .home-master-page { width: 20%; flex-shrink: 0; box-sizing: border-box; display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; }
-        .home-pages { display: grid; grid-template-columns: repeat(4, 1fr); row-gap: 26px; column-gap: 12px; padding: 0 22px 26px 22px; box-sizing: border-box; position: relative; z-index: 1; flex-shrink: 0; margin-top: auto; align-content: start; }
+        .home-pages { display: grid; grid-template-columns: repeat(4, 1fr); row-gap: 20px; column-gap: 12px; padding: 0 20px 20px 20px; box-sizing: border-box; position: relative; z-index: 1; flex-shrink: 0; margin-top: auto; align-content: start; }
         .home-page-dots { flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 6px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); position: relative; z-index: 1; }
 
         /* ==================== 🆕 首页第二页：日历 / 便利贴 / 心愿贴 ==================== */
@@ -869,7 +869,7 @@
         .icon-lifted { z-index: 20; }
         .icon-lifted .app-icon-glyph { transform: scale(1.15); box-shadow: 0 10px 24px rgba(0,0,0,0.45); transition: transform 0.15s, box-shadow 0.15s; }
         .icon-lifted .app-icon-label { opacity: 0.6; }
-        .app-icon-glyph { width: 60px; height: 60px; border-radius: 19px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255,255,255,.22), inset 0 -8px 14px rgba(0,0,0,.08); transition: transform 0.12s ease; position: relative; }
+        .app-icon-glyph { width: 58px; height: 58px; border-radius: 16px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-md); transition: transform 0.12s ease; position: relative; }
         .app-icon-badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: rgba(255,255,255,0.92); color: #4A3D5A; font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.35); border: 1px solid rgba(0,0,0,0.06); z-index: 2; }
         [data-theme="dark-green"] .app-icon-badge, [data-theme="light-green"] .app-icon-badge { color: #24402D; }
         .in-app-notif-banner { position: fixed; top: -120px; left: 12px; right: 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 12px 16px; box-shadow: var(--shadow-lg); z-index: 5000; transition: top 0.35s cubic-bezier(.34,1.3,.64,1); cursor: pointer; display: flex; align-items: center; gap: 10px; touch-action: none; }
@@ -1252,7 +1252,7 @@
         <div class="app-page-header">
             <button class="pyq-back-pure-symbol" onclick="closeLuckyPage()"></button>
             <div class="app-page-title">幸运🍀</div>
-            <button class="btn" style="padding:6px 14px;font-size:13px" onclick="luckyCompose()">写短笺</button>
+            <div style="display:flex;gap:8px"><button class="btn btn-outline" style="padding:6px 12px;font-size:13px" onclick="luckyBgMenu()">背景</button><button class="btn" style="padding:6px 14px;font-size:13px" onclick="luckyCompose()">写短笺</button></div>
         </div>
         <div id="luckyBody" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:30px"></div>
     </div>
@@ -4589,15 +4589,24 @@
             return lkSpr[col] = k;
         }
         const LK_PAL = ["#ffcf3d", "#ff9fb8", "#8fc4ff", "#bba2ff", "#8fe0ae", "#ffae5c", "#ff8a80"];
+        let LK_BG = null;
+        function luckyLoadBg() { return idbGet("lucky_bg").then(d => { if (!d) { LK_BG = null; return; } return new Promise(res => { const im = new Image(); im.onload = () => { LK_BG = im; res(); }; im.onerror = () => { LK_BG = null; res(); }; im.src = d; }); }).catch(() => { }); }
+        function luckyBgMenu() {
+            if (LK_BG && confirm("要恢复成默认的花房背景吗？\n（点“取消”可以改选一张新图）")) { LK_BG = null; idbSet("lucky_bg", null); renderLucky(); return; }
+            const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.style.cssText = "position:fixed;left:-9999px;opacity:0"; document.body.appendChild(inp);
+            inp.onchange = async () => { const f = inp.files[0]; try { inp.remove(); } catch (e) { } if (!f) return; try { const d = await compressImageFile(f, 1400, 0.9, true); if (!d || !/^data:image/.test(d)) { alert("这张图片读不出来，换一张 JPG/PNG 试试"); return; } await idbSet("lucky_bg", d); await luckyLoadBg(); renderLucky(); } catch (e) { alert("设置背景失败：" + (e && e.message || e)); } };
+            inp.click();
+        }
         function luckyScene(cv, n, lines) {
             const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth || 340, H = cv.clientHeight || 400; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
             const mk = () => { const k = document.createElement("canvas"); k.width = cv.width; k.height = cv.height; const x = k.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); return [k, x]; };
             const [bgC, b] = mk(), [fgC, f] = mk(), c = cv.getContext("2d"), cx = W / 2, ty = H - 62;
             const jw = Math.min(190, W * 0.56), jh = 226, jx = cx - jw / 2, jb = ty + 26, jt = jb - jh, neckW = jw * 0.56, nx = cx - neckW / 2, rad = 30;
             const body = (x) => { x.beginPath(); x.moveTo(nx, jt + 22); x.lineTo(nx, jt + 36); x.bezierCurveTo(nx - 4, jt + 46, jx, jt + 44, jx, jt + 82); x.lineTo(jx, jb - rad); x.quadraticCurveTo(jx, jb, jx + rad, jb); x.lineTo(jx + jw - rad, jb); x.quadraticCurveTo(jx + jw, jb, jx + jw, jb - rad); x.lineTo(jx + jw, jt + 82); x.bezierCurveTo(jx + jw, jt + 44, nx + neckW + 4, jt + 46, nx + neckW, jt + 36); x.lineTo(nx + neckW, jt + 22); x.closePath(); };
-            lkGarden(b, W, H, ty);
-            if (typeof b.filter === "string") { const tmp = document.createElement("canvas"); tmp.width = bgC.width; tmp.height = bgC.height; tmp.getContext("2d").drawImage(bgC, 0, 0); b.save(); b.setTransform(1, 0, 0, 1, 0, 0); b.filter = "blur(" + (0.7 * dpr) + "px)"; b.drawImage(tmp, 0, 0); b.restore(); }
-            b.save(); b.fillStyle = "rgba(255,226,180,.10)"; b.fillRect(0, 0, W, H); b.restore();
+            if (LK_BG) { const iw = LK_BG.naturalWidth || LK_BG.width, ih = LK_BG.naturalHeight || LK_BG.height, k = Math.max(W / iw, H / ih); b.drawImage(LK_BG, (W - iw * k) / 2, (H - ih * k) / 2, iw * k, ih * k); }
+            else lkGarden(b, W, H, ty);
+            if (!LK_BG && typeof b.filter === "string") { const tmp = document.createElement("canvas"); tmp.width = bgC.width; tmp.height = bgC.height; tmp.getContext("2d").drawImage(bgC, 0, 0); b.save(); b.setTransform(1, 0, 0, 1, 0, 0); b.filter = "blur(" + (0.7 * dpr) + "px)"; b.drawImage(tmp, 0, 0); b.restore(); }
+            if (!LK_BG) { b.save(); b.fillStyle = "rgba(255,226,180,.10)"; b.fillRect(0, 0, W, H); b.restore(); }
             // 接触阴影
             let sg = b.createRadialGradient(cx, jb, 2, cx, jb, jw * 0.5); sg.addColorStop(0, "rgba(90,55,20,.42)"); sg.addColorStop(0.6, "rgba(90,55,20,.16)"); sg.addColorStop(1, "rgba(90,55,20,0)"); b.save(); b.translate(0, jb); b.scale(1, 0.11); b.translate(0, -jb); b.fillStyle = sg; b.beginPath(); b.arc(cx, jb, jw * 0.5, 0, 6.283); b.fill(); b.restore();
             b.save(); body(b); b.clip(); let g = b.createLinearGradient(jx, 0, jx + jw, 0); g.addColorStop(0, "rgba(210,235,235,.30)"); g.addColorStop(0.5, "rgba(235,248,246,.10)"); g.addColorStop(1, "rgba(200,225,225,.26)"); b.fillStyle = g; b.fillRect(jx, jt, jw, jh); b.restore();
@@ -4647,7 +4656,7 @@
             });
         })();
 
-        function openLuckyPage() { if (!db.lucky) db.lucky = []; renderLucky(); document.getElementById("luckyFullPage").classList.add("open"); }
+        function openLuckyPage() { if (!db.lucky) db.lucky = []; luckyLoadBg().then(() => { if (document.getElementById("luckyFullPage").classList.contains("open")) renderLucky(); }); renderLucky(); document.getElementById("luckyFullPage").classList.add("open"); }
         function closeLuckyPage() { document.getElementById("luckyFullPage").classList.remove("open"); }
         function renderLucky() {
             const box = document.getElementById("luckyBody"); if (!box) return; const L = (db.lucky || []).slice().sort((a, b) => b.t - a.t), n = L.length;
