@@ -1252,7 +1252,7 @@
         <div class="app-page-header">
             <button class="pyq-back-pure-symbol" onclick="closeLuckyPage()"></button>
             <div class="app-page-title">幸运🍀</div>
-            <div style="display:flex;gap:8px"><button class="btn btn-outline" style="padding:6px 12px;font-size:13px" onclick="luckyBgMenu()">背景</button><button class="btn" style="padding:6px 14px;font-size:13px" onclick="luckyCompose()">写短笺</button></div>
+            <button class="btn" style="padding:6px 14px;font-size:13px" onclick="luckyCompose()">写短笺</button>
         </div>
         <div id="luckyBody" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:30px"></div>
     </div>
@@ -3883,6 +3883,10 @@
 
         // ---- 首页整页左右滑动翻页（含顶部内容与图标区）----
         let currentHomePage = 2;
+        (function homeScrollLock() { // 首页是横向滑动的轨道，不允许浏览器自己把外层横向滚走（输入框聚焦、手势回弹等都可能触发）
+            const lock = () => { document.querySelectorAll(".home-master, .home-master-track, #homeMasterTrack").forEach(e => { if (e.parentElement && e.parentElement.scrollLeft) e.parentElement.scrollLeft = 0; }); if (document.scrollingElement && document.scrollingElement.scrollLeft) document.scrollingElement.scrollLeft = 0; };
+            document.addEventListener("scroll", lock, true);
+        })();
         function goToHomePage(idx) {
             currentHomePage = idx;
             const track = document.getElementById("homeMasterTrack");
@@ -4534,7 +4538,7 @@
             const table = (x0, x1, y) => { c.fillStyle = "#c8a572"; [x0 + 8, x1 - 12].forEach(lx => c.fillRect(lx, y + 12, 4, ty - y - 12)); c.fillStyle = "#f3e2c0"; c.fillRect(x0, y, x1 - x0, 4); c.fillStyle = "#dfc193"; c.fillRect(x0, y + 4, x1 - x0, 7); c.fillStyle = "#c9a874"; c.fillRect(x0, y + 11, x1 - x0, 2); c.fillStyle = "rgba(255,255,255,.5)"; c.fillRect(x0, y, x1 - x0, 1); };
             const fy = ty * 0.52;
             // ---- 远：玻璃钢框墙（虚化）
-            layer(5, () => {
+            layer(2, () => {
                 c.fillStyle = grad(0, 0, 0, fy + 30, [[0, "#f4f9f6"], [1, "#cde0dc"]]); c.fillRect(0, 0, W, ty + 4);
                 c.fillStyle = "rgba(150,175,190,.6)"; [[0.0, 0.5, 0.12], [0.1, 0.75, 0.1], [0.22, 0.55, 0.12], [0.36, 0.4, 0.1], [0.5, 0.6, 0.12], [0.66, 0.8, 0.1], [0.78, 0.5, 0.12], [0.9, 0.7, 0.12]].forEach(([fx, hh, ww]) => c.fillRect(W * fx, fy + 20 - fy * hh, W * ww, fy * hh));
                 for (let i = 0; i < 22; i++) { c.fillStyle = `rgba(${90 + rnd() * 40 | 0},${160 + rnd() * 40 | 0},${105 + rnd() * 30 | 0},.8)`; c.beginPath(); c.arc(rnd() * W, fy * (0.5 + rnd() * 0.5), 18 + rnd() * 24, 0, TAU); c.fill(); }
@@ -4543,9 +4547,8 @@
             });
             // ---- 地面：蓝灰石板 + 阳光斑
             c.fillStyle = grad(0, fy + 24, 0, ty, [[0, "#7c7a8e"], [1, "#5b5a70"]]); c.fillRect(0, fy + 24, W, ty - fy);
-            c.save(); c.globalCompositeOperation = "screen"; if (canBlur) c.filter = "blur(6px)"; for (let i = 0; i < 4; i++) { const x0 = W * (0.05 + i * 0.25); c.fillStyle = "rgba(235,240,252,.3)"; c.beginPath(); c.moveTo(x0, fy + 30); c.lineTo(x0 + 50, fy + 30); c.lineTo(x0 + 20, ty); c.lineTo(x0 - 80, ty); c.fill(); } c.restore();
             // ---- 中远：树篱、棕榈、后排花桌
-            layer(2.6, () => {
+            layer(0.6, () => {
                 foliage(W * 0.5, fy + 22, W * 0.6, 20, 120, 28, GR);
                 table(W * 0.5, W * 0.96, fy + 40);
                 [[0.58, ["#fff", "#eef2ff", "#d9e2fb"]], [0.72, ["#f6e6a6", "#e9c870", "#fff2c8"]], [0.88, ["#cfd9fa", "#a9b9f2", "#fff"]]].forEach(([fx, cl]) => { foliage(W * fx, fy + 28, 14, 7, 8, 16, GR); florets(W * fx, fy + 26, 15, 11, cl, 24, 3.8); });
@@ -4553,7 +4556,7 @@
                 pot(W * 0.78, fy + 94, 24, 32, ["#fff", "#e9e4d9", "#d3cdc0"]);
             });
             // ---- 中：左桌花团、藤篮、右侧大花
-            layer(0.9, () => {
+            layer(0, () => {
                 c.fillStyle = "rgba(30,25,45,.24)"; [[0.5, 40], [0.64, 36], [0.2, 40], [0.9, 60]].forEach(([fx, w]) => { c.beginPath(); c.ellipse(W * fx, ty - 1, w / 2 + 8, 4, 0, 0, TAU); c.fill(); });
                 table(W * 0.0, W * 0.46, fy + 66);
                 foliage(W * 0.08, fy + 40, 22, 14, 20, 28, GR); florets(W * 0.08, fy + 38, 26, 20, ["#4f6fe0", "#7f9af2", "#2f4fc0", "#9db2f8", "#6b84e8"], 90, 4.4); pot(W * 0.08, fy + 70, 26, 22, ["#d9b27a", "#e8c791", "#b88c55"]);
@@ -4566,17 +4569,14 @@
             });
             // ---- 吊灯、顶部垂叶
             lamp(W * 0.17, 8, 0.95); lamp(W * 0.93, 0, 0.7);
-            // ---- 光
-            c.globalCompositeOperation = "screen"; if (canBlur) c.filter = "blur(7px)";
-            for (let i = 0; i < 4; i++) { const x0 = W * (0.5 + i * 0.12); c.fillStyle = grad(x0, 0, x0 - 130, ty, [[0, "rgba(255,248,222,.5)"], [1, "rgba(255,248,222,0)"]]); c.beginPath(); c.moveTo(x0, 0); c.lineTo(x0 + 28, 0); c.lineTo(x0 - 110, ty); c.lineTo(x0 - 180, ty); c.fill(); }
-            c.filter = "none"; c.globalCompositeOperation = "source-over";
+            // ---- 光：只有一个方向的暖色天光（右上），不再有光束和光斑
+            c.save(); c.globalCompositeOperation = "screen"; { const lg = c.createRadialGradient(W * 0.88, -20, 0, W * 0.88, -20, W * 0.95); lg.addColorStop(0, "rgba(255,240,200,.55)"); lg.addColorStop(1, "rgba(255,240,200,0)"); c.fillStyle = lg; c.fillRect(0, 0, W, ty); } c.restore();
             // ---- 原木桌面：台面（浅）+ 前沿厚度（略深），带细木纹和窗光反射
             const fe = H - 16;
-            c.fillStyle = grad(0, ty, 0, fe, [[0, "#f6e8c8"], [1, "#ebd1a0"]]); c.fillRect(0, ty, W, fe - ty);
-            c.strokeStyle = "rgba(150,105,55,.13)"; c.lineWidth = 1; for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(0, ty + 6 + i * 6); c.bezierCurveTo(W * 0.3, ty + 3 + i * 6, W * 0.65, ty + 10 + i * 6, W, ty + 5 + i * 6); c.stroke(); }
-            c.save(); c.filter = canBlur ? "blur(10px)" : "none"; c.fillStyle = "rgba(255,255,255,.55)"; c.beginPath(); c.ellipse(W * 0.3, ty + 14, 70, 7, -0.05, 0, TAU); c.fill(); c.beginPath(); c.ellipse(W * 0.78, ty + 20, 50, 5, 0, 0, TAU); c.fill(); c.restore();
-            c.fillStyle = grad(0, fe, 0, H, [[0, "#d9b987"], [1, "#c29a64"]]); c.fillRect(0, fe, W, 16);
-            c.fillStyle = "rgba(255,255,255,.65)"; c.fillRect(0, ty, W, 1.5); c.fillStyle = "rgba(255,248,230,.7)"; c.fillRect(0, fe, W, 1.5);
+            c.fillStyle = grad(0, ty, 0, fe, [[0, "#dcb67e"], [1, "#cda46c"]]); c.fillRect(0, ty, W, fe - ty);
+            c.strokeStyle = "rgba(110,70,30,.14)"; c.lineWidth = 1; for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(0, ty + 6 + i * 6); c.bezierCurveTo(W * 0.3, ty + 3 + i * 6, W * 0.65, ty + 10 + i * 6, W, ty + 5 + i * 6); c.stroke(); }
+            c.fillStyle = grad(0, fe, 0, H, [[0, "#b88d55"], [1, "#a47a46"]]); c.fillRect(0, fe, W, 16);
+            c.fillStyle = "rgba(255,240,205,.45)"; c.fillRect(0, ty, W, 1); c.fillStyle = "rgba(255,235,195,.35)"; c.fillRect(0, fe, W, 1);
             const hz = c.createRadialGradient(W * 0.5, 62, 0, W * 0.5, 62, 150); hz.addColorStop(0, "rgba(255,255,255,.7)"); hz.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = hz; c.fillRect(0, 0, W, 220);
         }
         const lkSpr = {};
@@ -4589,14 +4589,7 @@
             return lkSpr[col] = k;
         }
         const LK_PAL = ["#ffcf3d", "#ff9fb8", "#8fc4ff", "#bba2ff", "#8fe0ae", "#ffae5c", "#ff8a80"];
-        let LK_BG = null;
-        function luckyLoadBg() { return idbGet("lucky_bg").then(d => { if (!d) { LK_BG = null; return; } return new Promise(res => { const im = new Image(); im.onload = () => { LK_BG = im; res(); }; im.onerror = () => { LK_BG = null; res(); }; im.src = d; }); }).catch(() => { }); }
-        function luckyBgMenu() {
-            if (LK_BG && confirm("要恢复成默认的花房背景吗？\n（点“取消”可以改选一张新图）")) { LK_BG = null; idbSet("lucky_bg", null); renderLucky(); return; }
-            const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.style.cssText = "position:fixed;left:-9999px;opacity:0"; document.body.appendChild(inp);
-            inp.onchange = async () => { const f = inp.files[0]; try { inp.remove(); } catch (e) { } if (!f) return; try { const d = await compressImageFile(f, 1400, 0.9, true); if (!d || !/^data:image/.test(d)) { alert("这张图片读不出来，换一张 JPG/PNG 试试"); return; } await idbSet("lucky_bg", d); await luckyLoadBg(); renderLucky(); } catch (e) { alert("设置背景失败：" + (e && e.message || e)); } };
-            inp.click();
-        }
+        const LK_BG = null;
         function luckyScene(cv, n, lines) {
             const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth || 340, H = cv.clientHeight || 400; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
             const mk = () => { const k = document.createElement("canvas"); k.width = cv.width; k.height = cv.height; const x = k.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); return [k, x]; };
@@ -4605,16 +4598,17 @@
             const body = (x) => { x.beginPath(); x.moveTo(nx, jt + 22); x.lineTo(nx, jt + 36); x.bezierCurveTo(nx - 4, jt + 46, jx, jt + 44, jx, jt + 82); x.lineTo(jx, jb - rad); x.quadraticCurveTo(jx, jb, jx + rad, jb); x.lineTo(jx + jw - rad, jb); x.quadraticCurveTo(jx + jw, jb, jx + jw, jb - rad); x.lineTo(jx + jw, jt + 82); x.bezierCurveTo(jx + jw, jt + 44, nx + neckW + 4, jt + 46, nx + neckW, jt + 36); x.lineTo(nx + neckW, jt + 22); x.closePath(); };
             if (LK_BG) { const iw = LK_BG.naturalWidth || LK_BG.width, ih = LK_BG.naturalHeight || LK_BG.height, k = Math.max(W / iw, H / ih); b.drawImage(LK_BG, (W - iw * k) / 2, (H - ih * k) / 2, iw * k, ih * k); }
             else lkGarden(b, W, H, ty);
-            if (!LK_BG && typeof b.filter === "string") { const tmp = document.createElement("canvas"); tmp.width = bgC.width; tmp.height = bgC.height; tmp.getContext("2d").drawImage(bgC, 0, 0); b.save(); b.setTransform(1, 0, 0, 1, 0, 0); b.filter = "blur(" + (0.7 * dpr) + "px)"; b.drawImage(tmp, 0, 0); b.restore(); }
-            if (!LK_BG) { b.save(); b.fillStyle = "rgba(255,226,180,.10)"; b.fillRect(0, 0, W, H); b.restore(); }
+            if (false) { const tmp = document.createElement("canvas"); tmp.width = bgC.width; tmp.height = bgC.height; tmp.getContext("2d").drawImage(bgC, 0, 0); b.save(); b.setTransform(1, 0, 0, 1, 0, 0); b.filter = "blur(" + (0.7 * dpr) + "px)"; b.drawImage(tmp, 0, 0); b.restore(); }
             // 接触阴影
-            let sg = b.createRadialGradient(cx, jb, 2, cx, jb, jw * 0.5); sg.addColorStop(0, "rgba(90,55,20,.42)"); sg.addColorStop(0.6, "rgba(90,55,20,.16)"); sg.addColorStop(1, "rgba(90,55,20,0)"); b.save(); b.translate(0, jb); b.scale(1, 0.11); b.translate(0, -jb); b.fillStyle = sg; b.beginPath(); b.arc(cx, jb, jw * 0.5, 0, 6.283); b.fill(); b.restore();
+            let sg = b.createRadialGradient(cx, jb, 2, cx, jb, jw * 0.5); sg.addColorStop(0, "rgba(60,35,10,.38)"); sg.addColorStop(0.7, "rgba(60,35,10,.12)"); sg.addColorStop(1, "rgba(90,55,20,0)"); b.save(); b.translate(0, jb); b.scale(1, 0.11); b.translate(0, -jb); b.fillStyle = sg; b.beginPath(); b.arc(cx, jb, jw * 0.5, 0, 6.283); b.fill(); b.restore();
             b.save(); body(b); b.clip(); let g = b.createLinearGradient(jx, 0, jx + jw, 0); g.addColorStop(0, "rgba(210,235,235,.30)"); g.addColorStop(0.5, "rgba(235,248,246,.10)"); g.addColorStop(1, "rgba(200,225,225,.26)"); b.fillStyle = g; b.fillRect(jx, jt, jw, jh); b.restore();
             // 前景玻璃层：边缘反光、高光、瓶口（敞开，没有塞子）、文字
             f.save(); body(f); f.clip(); g = f.createLinearGradient(jx, 0, jx + jw, 0); g.addColorStop(0, "rgba(255,255,255,.55)"); g.addColorStop(0.09, "rgba(255,255,255,.08)"); g.addColorStop(0.5, "rgba(255,255,255,0)"); g.addColorStop(0.9, "rgba(255,255,255,.06)"); g.addColorStop(1, "rgba(255,255,255,.4)"); f.fillStyle = g; f.fillRect(jx, jt, jw, jh);
                         g = f.createLinearGradient(jx + 10, 0, jx + 22, 0); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.5, "rgba(255,255,255,.4)"); g.addColorStop(1, "rgba(255,255,255,0)"); f.fillStyle = g; f.fillRect(jx + 10, jt + 54, 12, jh * 0.55); f.fillStyle = "rgba(255,255,255,.25)"; f.fillRect(jx + jw - 20, jt + 70, 3, 44); f.restore();
-            body(f); f.strokeStyle = "rgba(255,255,255,.75)"; f.lineWidth = 1.8; f.stroke(); f.strokeStyle = "rgba(70,100,96,.55)"; f.lineWidth = 1.3; f.stroke();
-            f.strokeStyle = "rgba(255,255,255,.85)"; f.lineWidth = 2.4; f.beginPath(); f.ellipse(cx, jt + 22, neckW / 2 + 1, 5, 0, 0, 6.283); f.stroke(); f.strokeStyle = "rgba(70,100,100,.4)"; f.lineWidth = 0.8; f.stroke();
+            f.save(); body(f); f.clip(); f.lineJoin = "round"; body(f); f.strokeStyle = "rgba(170,215,208,.34)"; f.lineWidth = 11; f.stroke(); body(f); f.strokeStyle = "rgba(255,255,255,.28)"; f.lineWidth = 5; f.stroke();
+            g = f.createLinearGradient(0, jb - 12, 0, jb); g.addColorStop(0, "rgba(190,226,220,.30)"); g.addColorStop(1, "rgba(150,200,194,.55)"); f.fillStyle = g; f.fillRect(jx, jb - 12, jw, 12); f.fillStyle = "rgba(255,255,255,.55)"; f.fillRect(jx + 8, jb - 12, jw - 16, 1.2); f.restore();
+            body(f); f.strokeStyle = "rgba(255,255,255,.7)"; f.lineWidth = 1.6; f.stroke(); f.strokeStyle = "rgba(60,95,90,.6)"; f.lineWidth = 1.1; f.stroke();
+            f.strokeStyle = "rgba(190,226,220,.55)"; f.lineWidth = 4.5; f.beginPath(); f.ellipse(cx, jt + 22, neckW / 2 + 1, 5.5, 0, 0, 6.283); f.stroke(); f.strokeStyle = "rgba(255,255,255,.85)"; f.lineWidth = 1.6; f.stroke(); f.strokeStyle = "rgba(60,95,90,.5)"; f.lineWidth = 0.8; f.beginPath(); f.ellipse(cx, jt + 22, neckW / 2 - 3, 3.6, 0, 0, 6.283); f.stroke();
             if (lines) { const hz = f.createRadialGradient(cx, 62, 0, cx, 62, 150); hz.addColorStop(0, "rgba(255,255,255,.82)"); hz.addColorStop(0.6, "rgba(255,255,255,.5)"); hz.addColorStop(1, "rgba(255,255,255,0)"); f.fillStyle = hz; f.fillRect(0, 0, W, 200); f.textAlign = "center"; f.textBaseline = "middle"; const T = (t, y, font, col, mw) => { f.font = font; f.fillStyle = col; f.fillText(t, cx, y, mw); };
                 T("幸运星", 24, "600 12px -apple-system,sans-serif", "#4c6a58", W - 30); T(String(n), 54, "700 38px -apple-system,sans-serif", "#d98f12", W - 30); lines.forEach((t, i) => T(t, 86 + i * 18, "12px -apple-system,sans-serif", "#3f5a4a", W - 24)); }
             // 星星：物理状态跨刷新保留；数量变多时从瓶口上方落进去
@@ -4656,7 +4650,7 @@
             });
         })();
 
-        function openLuckyPage() { if (!db.lucky) db.lucky = []; luckyLoadBg().then(() => { if (document.getElementById("luckyFullPage").classList.contains("open")) renderLucky(); }); renderLucky(); document.getElementById("luckyFullPage").classList.add("open"); }
+        function openLuckyPage() { if (!db.lucky) db.lucky = []; renderLucky(); document.getElementById("luckyFullPage").classList.add("open"); }
         function closeLuckyPage() { document.getElementById("luckyFullPage").classList.remove("open"); }
         function renderLucky() {
             const box = document.getElementById("luckyBody"); if (!box) return; const L = (db.lucky || []).slice().sort((a, b) => b.t - a.t), n = L.length;
