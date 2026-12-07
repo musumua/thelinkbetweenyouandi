@@ -124,12 +124,12 @@
         .看板-info .status { font-size: 11px; color: var(--text-sub); }
         .avatar { width: 40px; height: 40px; border-radius: 50%; background: #E1E1E6; object-fit: cover; border: 1.5px solid #FFF; box-shadow: var(--shadow-sm); }
 
-        .call-banner-bar { position: fixed; top: 62px; left: 50%; width: 46%; min-width: 148px; max-width: 190px; transform: translateX(-50%); background: rgba(30, 24, 42, 0.95); border: 1px solid var(--primary); border-radius: 14px; padding: 6px 8px; display: none; align-items: center; justify-content: space-between; box-shadow: var(--shadow-md); z-index: 1600; animation: slideDown 0.3s ease; cursor: grab; touch-action: none; }
+        .call-banner-bar { position: fixed; top: 62px; left: 0; right: 0; margin: 0 auto; width: 46%; min-width: 148px; max-width: 190px; background: rgba(30, 24, 42, 0.95); border: 1px solid var(--primary); border-radius: 14px; padding: 6px 8px; display: none; align-items: center; justify-content: space-between; box-shadow: var(--shadow-md); z-index: 1600; cursor: grab; touch-action: none; }
         .call-banner-bar:active { cursor: grabbing; }
         .call-banner-bar.dragging { transition: none; }
         @keyframes slideDown { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         .call-banner-left { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
-        .call-banner-dot { width: 8px; height: 8px; background: #60CD9B; border-radius: 50%; animation: blink 1s infinite; flex-shrink: 0; }
+        .call-banner-dot { width: 8px; height: 8px; background: #60CD9B; border-radius: 50%; flex-shrink: 0; }
         @keyframes blink { 50% { opacity: 0.4; } }
         .call-banner-text { font-size: 10px; color: #FFF; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .btn-banner-hangup { width: 22px; height: 22px; padding: 0; background: #CC5A5A; border: none; border-radius: 50%; color: #FFF; cursor: pointer; flex-shrink: 0; margin-left: 4px; display: flex; align-items: center; justify-content: center; }
@@ -3883,10 +3883,6 @@
 
         // ---- 首页整页左右滑动翻页（含顶部内容与图标区）----
         let currentHomePage = 2;
-        (function homeScrollLock() { // 首页是横向滑动的轨道，不允许浏览器自己把外层横向滚走（输入框聚焦、手势回弹等都可能触发）
-            const lock = () => { document.querySelectorAll(".home-master, .home-master-track, #homeMasterTrack").forEach(e => { if (e.parentElement && e.parentElement.scrollLeft) e.parentElement.scrollLeft = 0; }); if (document.scrollingElement && document.scrollingElement.scrollLeft) document.scrollingElement.scrollLeft = 0; };
-            document.addEventListener("scroll", lock, true);
-        })();
         function goToHomePage(idx) {
             currentHomePage = idx;
             const track = document.getElementById("homeMasterTrack");
@@ -4785,7 +4781,7 @@
                 startX = point.clientX; startY = point.clientY;
                 startLeft = rect.left; startTop = rect.top;
                 bar.style.left = startLeft + "px"; bar.style.top = startTop + "px";
-                bar.style.transform = "none"; bar.style.right = "auto";
+                bar.style.margin = "0"; bar.style.right = "auto";
             };
             const onMove = (e) => {
                 if (!dragging) return;
@@ -4877,7 +4873,7 @@
             if (!callStartTimestamp) return;
             callTotalSeconds = Math.floor((Date.now() - callStartTimestamp) / 1000);
             const el = document.getElementById("callBannerInfo");
-            if (el) el.innerText = `${callCurrentType} ${formatCallDuration(callTotalSeconds)}`;
+            if (el) { const tx = `${callCurrentType} ${formatCallDuration(callTotalSeconds)}`; if (el.textContent !== tx) el.textContent = tx; }
         }
         function startCallTimer() {
             callTotalSeconds = 0;
