@@ -372,8 +372,7 @@
         .universal-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; display: flex; z-index: 1005; background: rgba(0, 0, 0, 0.55); opacity: 0; pointer-events: none; transition: opacity 0.22s ease; }
         .universal-modal.open { opacity: 1; pointer-events: auto; }
         .large-modal-box { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 90vw; max-width: 500px; height: 75vh; max-height: 650px; background: var(--modal-bg); border-radius: 24px; padding: 20px; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); border: 1px solid var(--border); overflow-y: auto; -webkit-overflow-scrolling: touch; }
-        .modal-box { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.9); width: 90vw; max-width: 500px; height: auto; max-height: 90vh; background: var(--modal-bg); border-radius: 24px; padding: 20px; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); border: 1px solid var(--border); overflow-y: auto; transition: transform 0.22s ease; }
-        .universal-modal.open .modal-box { transform: translate(-50%, -50%) scale(1); }
+        .modal-box { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 90vw; max-width: 500px; height: auto; max-height: 90vh; background: var(--modal-bg); border-radius: 24px; padding: 20px; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); border: 1px solid var(--border); overflow-y: auto; }
 
         h2 { font-size: 17px; font-weight: 600; margin-bottom: 14px; color: var(--text-main); text-align: center;}
         h3 { font-size: 14px; font-weight: 600; margin: 12px 0 8px 0; color: var(--text-main); }
