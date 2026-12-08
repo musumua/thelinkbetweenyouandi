@@ -200,7 +200,7 @@
         #divStage.bk-tr .tc, #divStage.bk-tr .div-fan .fc { background: radial-gradient(circle at 50% 50%, #e8cd86 0 9%, transparent 10%), repeating-conic-gradient(from 0deg at 50% 50%, #26336f 0 10deg, #1b2556 10deg 20deg); border:1.5px solid #d9b86a; box-shadow: inset 0 0 0 2px #1b2556, inset 0 0 0 3px #d9b86a, 0 1px 2px rgba(0,0,0,.3); }
         #divStage.bk-ln .tc, #divStage.bk-ln .div-fan .fc { background: repeating-linear-gradient(45deg, rgba(150,60,50,.55) 0 1px, transparent 1px 5px), repeating-linear-gradient(-45deg, rgba(150,60,50,.55) 0 1px, transparent 1px 5px), #f1e4c3; border:1.5px solid #8a3d34; box-shadow: inset 0 0 0 2px #f1e4c3, inset 0 0 0 3px #8a3d34, 0 1px 2px rgba(0,0,0,.3); }
         #divZoom { position:fixed; inset:0; z-index:4000; background:rgba(10,10,16,.86); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; }
-        #divZoom .zc { position:relative; border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,.6); } #divZoom .zt { color:#fff; font-size:17px; font-weight:bold; margin-top:14px; } #divZoom .zk { color:#d8d8e4; font-size:13px; margin-top:4px; text-align:center; max-width:340px; line-height:1.5; } #divZoom .zh { color:#9a9ab0; font-size:11px; margin-top:10px; }
+        #divZoom .zc { position:relative; border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,.6); } #divZoom .zt { color:#fff; font-size:17px; font-weight:bold; margin-top:14px; } #divZoom .zk { color:#d8d8e4; font-size:13px; margin-top:4px; text-align:center; max-width:340px; line-height:1.5; } #divZoom .znote { width:min(340px,86vw); height:92px; margin-top:10px; box-sizing:border-box; padding:9px 11px; border-radius:10px; border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.08); color:#f1f1f7; font-size:13px; line-height:1.55; font-family:inherit; resize:none; outline:none; } #divZoom .znote::placeholder { color:#8e8ea6; } #divZoom .zh { color:#9a9ab0; font-size:11px; margin-top:10px; }
         .ccard { min-width:200px; max-width:260px; font-size:13px; line-height:1.55; text-align:left; } .ccard .cc-sec + .cc-sec { margin-top:8px; padding-top:7px; border-top:1px dashed rgba(127,127,127,.45); } .ccard .cc-h { font-size:11.5px; font-weight:bold; opacity:.75; margin-bottom:3px; letter-spacing:.04em; }
         .ccard .cc-q { font-weight:600; font-size:14px; white-space:pre-wrap; } .ccard.ask { min-width:0; max-width:260px; } .ccard.ask .cc-qbox { padding:0; color:inherit; } .ccard.ask .cc-q { font-size:15px; font-weight:700; line-height:1.5; } .ccard.ask .cc-opts { display:flex; flex-direction:column; gap:6px; margin-top:10px; } .ccard.ask .cc-opt { display:flex; align-items:baseline; gap:8px; padding:6px 12px 6px 10px; border-left:3px solid var(--primary); border-radius:3px 12px 12px 3px; background:rgba(163,144,197,.16); background:color-mix(in srgb,var(--primary) 16%,transparent); font-size:14px; line-height:1.45; } .ccard.ask .cc-opt b { font-size:12px; font-weight:800; opacity:.6; flex:none; border:none; width:auto; height:auto; background:none; } .ccard .cc-strip { display:flex; gap:6px; flex-wrap:wrap; } .ccard .cc-c { text-align:center; font-size:10px; opacity:.9; width:54px; } .ccard .cc-c .cc-f { position:relative; width:54px; height:81px; margin-bottom:2px; cursor:pointer; } .ccard .cc-body { white-space:pre-wrap; font-size:12.5px; max-height:220px; overflow-y:auto; }
         .cardx { position:absolute; perspective:600px; z-index:2; } .cardx .cin { position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .55s; } .cardx.flip .cin { transform:rotateY(180deg); }
@@ -1599,7 +1599,7 @@
                     <div class="stats-hour-axis"><span>0</span><span>6</span><span>12</span><span>18</span><span>23</span></div>
                 </div>
                 <div class="stats-section">
-                    <div class="stats-section-title" id="statsWordTitle">高频词TOP10</div>
+                    <div class="stats-section-title" id="statsWordTitle">高频词TOP20</div>
                     <div class="stats-word-list" id="statsWordList"></div>
                 </div>
             </div>
@@ -4540,7 +4540,6 @@
             // ---- 远：玻璃钢框墙（虚化）
             layer(1.4, () => {
                 c.fillStyle = grad(0, 0, 0, fy + 30, [[0, "#d9ebf2"], [0.55, "#fdf1d6"], [1, "#f6e3bf"]]); c.fillRect(0, 0, W, ty + 4);
-                for (let i = 0; i < 16; i++) { c.fillStyle = `rgba(${170 + rnd() * 20 | 0},${195 + rnd() * 15 | 0},${150 + rnd() * 20 | 0},.5)`; c.beginPath(); c.ellipse(rnd() * W, fy * (0.62 + rnd() * 0.3), 22 + rnd() * 26, 14 + rnd() * 14, 0, 0, TAU); c.fill(); }
                 const fr = (fn) => { c.strokeStyle = "rgba(168,138,100,.55)"; c.lineWidth = 6; fn(); c.strokeStyle = "rgba(255,252,244,.98)"; c.lineWidth = 4; fn(); };
                 fr(() => { for (let q = 0; q <= 4; q++) { const x = Math.min(W - 2, Math.max(2, W * q / 4 + (q % 2 ? -6 : 4))); c.beginPath(); c.moveTo(x, 0); c.lineTo(x, fy + 24); c.stroke(); } [fy * 0.38, fy * 0.72].forEach(y => { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }); });
             });
@@ -4554,6 +4553,9 @@
                 [[-2.3, -0.3, 78], [-1.75, 0.05, 84], [-1.2, 0.3, 76], [-2.75, -0.45, 64]].forEach(([an, bd, ln]) => frond(W * 0.78, fy + 66, ln, an, bd, "#5aa86e", "#2f7a4e", 16));
                 pot(W * 0.78, fy + 94, 24, 32, ["#fff", "#e9e4d9", "#d3cdc0"]);
                 [[0.52, ["#ffd23f", "#ffb02e", "#fff3b0"]], [0.65, ["#ffffff", "#fff3b0"]], [0.94, ["#ffe27a", "#ffc23f", "#fff0b0"]]].forEach(([fx, pc]) => { foliage(W * fx, fy + 36, 9, 5, 5, 12, GR); daisies(W * fx, fy + 33, 9, 6, 6, 4.2, pc, "#a8651f"); pot(W * fx, fy + 44, 14, 12, ["#e3a06c", "#f0b886", "#c27c48"]); });
+                [[0.72, "sp", ["#7a5ad0", "#a38af0", "#c9b8f8"]], [0.97, "fl", ["#ff8fa6", "#ffc2cf", "#f2637f"]]].forEach(([fx, k, cl]) => { if (k === "sp") { spike(W * fx - 3, fy + 40, 22, cl, 7); spike(W * fx + 3, fy + 40, 17, cl, 6); } else { foliage(W * fx, fy + 36, 8, 5, 5, 11, GR); florets(W * fx, fy + 34, 9, 7, cl, 14, 3.4); } pot(W * fx, fy + 44, 13, 12, ["#e3a06c", "#f0b886", "#c27c48"]); });
+                c.fillStyle = "#ead6b0"; c.fillRect(0, fy + 2, W, 4); c.fillStyle = "rgba(120,80,40,.18)"; c.fillRect(0, fy + 6, W, 2);
+                [[0.04, "fl", ["#ff8a6b", "#ffb199", "#ffd6c4"]], [0.11, "dz", ["#ffd23f", "#ffb02e", "#fff3b0"]], [0.19, "sp", ["#6b4fc0", "#8f74e0", "#b7a3f2"]], [0.27, "fl", ["#f6d4de", "#fbe7ee", "#e8b6c6", "#ffffff"]], [0.72, "dz", ["#ffffff", "#fff3b0"]], [0.79, "fl", ["#8fa4f2", "#b7c4f8", "#d1d9fb"]], [0.86, "sp", ["#ff8fa6", "#ffc2cf", "#f2637f"]], [0.93, "fl", ["#ffd23f", "#ffb02e", "#ff9a3c"]]].forEach(([fx, k, cl]) => { const x = W * fx; if (k === "sp") { spike(x - 3, fy + 2, 24, cl, 8); spike(x + 3, fy + 2, 18, cl, 6); } else if (k === "dz") { foliage(x, fy - 2, 8, 4, 4, 10, GR); daisies(x, fy - 8, 8, 5, 6, 4.2, cl, "#a8651f"); } else { foliage(x, fy - 2, 8, 4, 5, 10, GR); florets(x, fy - 8, 9, 7, cl, 14, 3.4); } pot(x, fy + 2, 13, 11, ["#e3a06c", "#f0b886", "#c27c48"]); });
                 rosette(W * 0.84, fy + 36, 11, "#9fd1b0", "#7fb894"); pot(W * 0.84, fy + 44, 14, 9, ["#f4efe6", "#fffaf0", "#d8d0c0"]);
             });
             // ---- 中：左桌花团、藤篮、右侧大花
@@ -4561,6 +4563,7 @@
                 c.fillStyle = "rgba(30,25,45,.24)"; [[0.5, 40], [0.64, 36], [0.2, 40], [0.9, 60]].forEach(([fx, w]) => { c.beginPath(); c.ellipse(W * fx, ty - 1, w / 2 + 8, 4, 0, 0, TAU); c.fill(); });
                 table(W * 0.0, W * 0.46, fy + 66);
                 foliage(W * 0.17, fy + 46, 12, 6, 7, 16, GR); daisies(W * 0.17, fy + 44, 14, 9, 8, 5.2, ["#ffd23f", "#ffb02e", "#fff3b0", "#ffffff"], "#a8651f"); pot(W * 0.17, fy + 66, 18, 14, ["#e3a06c", "#f0b886", "#c27c48"]);
+                [[0.025, ["#ffd23f", "#ffb02e", "#fff3b0"]], [0.125, ["#ffffff", "#ffe3ee"]]].forEach(([fx, pc]) => { daisies(W * fx, fy + 50, 7, 5, 4, 4, pc, "#a8651f"); pot(W * fx, fy + 66, 12, 10, ["#e3a06c", "#f0b886", "#c27c48"]); });
                 rosette(W * 0.35, fy + 56, 9, "#f4a3b8", "#e57a98"); pot(W * 0.35, fy + 66, 12, 9, ["#f4efe6", "#fffaf0", "#d8d0c0"]);
                 foliage(W * 0.08, fy + 40, 22, 14, 20, 28, GR); florets(W * 0.08, fy + 38, 26, 20, ["#4f6fe0", "#7f9af2", "#2f4fc0", "#9db2f8", "#6b84e8"], 90, 4.4); pot(W * 0.08, fy + 70, 26, 22, ["#d9b27a", "#e8c791", "#b88c55"]);
                 foliage(W * 0.26, fy + 38, 26, 14, 22, 28, GR); florets(W * 0.26, fy + 36, 30, 22, ["#f6d4de", "#fbe7ee", "#e8b6c6", "#ffffff"], 100, 4.4); pot(W * 0.26, fy + 70, 30, 24, ["#9a9fa9", "#b4b8c1", "#80858f"]);
@@ -4569,8 +4572,6 @@
                 wick(W * 0.69, ty - 3, 26, 56); foliage(W * 0.69, ty - 66, 14, 8, 8, 16, GR); florets(W * 0.69, ty - 68, 16, 12, ["#a066d8", "#c392ee", "#7a40b8", "#e0c0f6"], 26, 4.2);
                 pot(W * 0.2, ty - 3, 34, 52, ["#ebe6dc", "#f8f5ef", "#cfc9bb"]); foliage(W * 0.2, ty - 60, 22, 10, 16, 24, GR); florets(W * 0.2, ty - 62, 26, 16, ["#8f7ad8", "#b09af0", "#6e58c0", "#d7caf8"], 60, 4.4);
                 [[0.04, 56, ["#6b4fc0", "#8f74e0", "#b7a3f2"]], [0.075, 44, ["#7a5ad0", "#a38af0"]], [0.115, 50, ["#6b4fc0", "#9a80ea"]]].forEach(([fx, h, cl]) => spike(W * fx, ty - 18, h, cl, 11)); pot(W * 0.075, ty - 3, 40, 22, ["#e3a06c", "#f0b886", "#c27c48"]);
-                pot(W * 0.8, ty - 3, 22, 24, ["#e3a06c", "#f0b886", "#c27c48"]); foliage(W * 0.8, ty - 28, 10, 5, 6, 14, GR); florets(W * 0.8, ty - 30, 11, 8, ["#ffd23f", "#ffb02e", "#fff3b0", "#ff9a3c"], 20, 3.6);
-                pot(W * 0.985, ty - 3, 22, 30, ["#ebe6dc", "#f8f5ef", "#cfc9bb"]); florets(W * 0.985, ty - 38, 12, 9, ["#f6a6bd", "#ffd0dc", "#e8809c"], 22, 3.8);
                 foliage(W * 0.9, ty - 52, 34, 14, 26, 28, GR); florets(W * 0.9, ty - 58, 40, 24, ["#8fa4f2", "#b7c4f8", "#6f84e2", "#ffffff", "#d1d9fb"], 110, 4.2); pot(W * 0.9, ty - 2, 52, 36, ["#e6e1d6", "#f6f3ec", "#cfc9bb"]);
             });
             // ---- 吊灯、顶部垂叶
@@ -4578,8 +4579,7 @@
             // ---- 光：只有一个方向的暖色天光（右上），不再有光束和光斑
             c.save(); c.globalCompositeOperation = "screen"; { const lg = c.createRadialGradient(W * 0.88, -20, 0, W * 0.88, -20, W * 0.95); lg.addColorStop(0, "rgba(255,240,200,.55)"); lg.addColorStop(1, "rgba(255,240,200,0)"); c.fillStyle = lg; c.fillRect(0, 0, W, ty); } c.restore();
             // ---- 柔和阳光：右上斜射的宽光带 + 空气中的细小浮尘
-            layer(5, () => { c.save(); c.globalCompositeOperation = "screen"; [[0.42, 0.2, 0.34], [0.68, 0.26, 0.3], [0.95, 0.2, 0.26]].forEach(([x0, wd, al]) => { const gx = W * x0, gw = W * wd, g = c.createLinearGradient(gx, 0, gx - W * 0.28, ty); g.addColorStop(0, `rgba(255,236,185,${al})`); g.addColorStop(1, "rgba(255,236,185,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx + gw, 0); c.lineTo(gx + gw - W * 0.46, ty); c.lineTo(gx - W * 0.4, ty); c.closePath(); c.fill(); }); c.restore(); });
-            c.save(); c.globalCompositeOperation = "screen"; for (let i = 0; i < 60; i++) { const px = W * (0.1 + rnd() * 0.9), py = ty * (0.08 + rnd() * 0.85), r = 1.1 + rnd() * 2, a = 0.55 + rnd() * 0.4, g = c.createRadialGradient(px, py, 0, px, py, r * 3); g.addColorStop(0, `rgba(255,244,214,${a})`); g.addColorStop(0.35, `rgba(255,240,200,${a * 0.5})`); g.addColorStop(1, "rgba(255,240,200,0)"); c.fillStyle = g; c.beginPath(); c.arc(px, py, r * 3, 0, TAU); c.fill(); } c.restore();
+            layer(6, () => { c.save(); c.globalCompositeOperation = "screen"; [[0.0, 0.2, 0.3, 1], [0.2, 0.15, 0.2, 1], [0.72, 0.2, 0.3, -1], [0.92, 0.16, 0.22, -1]].forEach(([x0, wd, al, dr]) => { const gx = W * x0, gw = W * wd, sh = dr * W * 0.42, g = c.createLinearGradient(gx, 0, gx + sh, ty); g.addColorStop(0, `rgba(255,236,185,${al})`); g.addColorStop(1, "rgba(255,236,185,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx + gw, 0); c.lineTo(gx + gw + sh, ty); c.lineTo(gx + sh, ty); c.closePath(); c.fill(); }); c.restore(); });
             // ---- 原木桌面：台面（浅）+ 前沿厚度（略深），带细木纹和窗光反射
             const fe = H - 16;
             c.fillStyle = grad(0, ty, 0, fe, [[0, "#dcb67e"], [1, "#cda46c"]]); c.fillRect(0, ty, W, fe - ty);
@@ -4642,10 +4642,12 @@
                 for (let it = 0; it < 3; it++) for (let i = 0; i < st.length; i++) { const a = st[i]; if (a.hold > 0) continue; for (let j = i + 1; j < st.length; j++) { const q = st[j]; if (q.hold > 0) continue; const dx = q.x - a.x, dy = q.y - a.y, m = (a.r + q.r) * 0.76; if (dx * dx + dy * dy < m * m) { const d = Math.sqrt(dx * dx + dy * dy) || 0.01, nx2 = dx / d, ny2 = dy / d, p = (m - d) * 0.45; a.x -= nx2 * p; a.y -= ny2 * p; q.x += nx2 * p; q.y += ny2 * p; const rvx = q.vx - a.vx, rvy = q.vy - a.vy, vn = rvx * nx2 + rvy * ny2; if (vn < 0) { const jn = -vn * (vn < -1.4 ? 0.7 : 0.52); a.vx -= nx2 * jn; a.vy -= ny2 * jn; q.vx += nx2 * jn; q.vy += ny2 * jn; const tx = rvx - vn * nx2, ty2 = rvy - vn * ny2, tl = Math.hypot(tx, ty2) || 1, jt2 = Math.min(tl * 0.8, jn * 1.1 + 0.03); a.vx += tx / tl * jt2; a.vy += ty2 / tl * jt2; q.vx -= tx / tl * jt2; q.vy -= ty2 / tl * jt2; } } } }
                 LK.still = ke / Math.max(1, st.length) < 0.012 && Math.abs(gxv) < 0.05 ? LK.still + 1 : 0; };
             if (LK.pre) { const pre = LK.pre; LK.pre = 0; for (let i = 0; i < pre; i++) step(); st.forEach(s => { s.vx = s.vy = s.vr = 0; }); }
+            const dust = []; for (let i = 0; i < 38; i++) dust.push({ x: Math.random() * W, y: Math.random() * (jb - 10), r: 0.5 + Math.random() * 1.1, vx: (Math.random() - 0.5) * 0.12, vy: -0.03 - Math.random() * 0.07, ph: Math.random() * 6.28, sp: 0.4 + Math.random() * 0.9, a: 0.3 + Math.random() * 0.35 });
+            let dustT = 0; const drawDust = () => { const now = performance.now(), dt = Math.min(50, now - (dustT || now)); dustT = now; c.save(); c.fillStyle = "#fff6dc"; dust.forEach(d => { d.x += d.vx * dt / 16 + Math.sin(now / 1000 * d.sp + d.ph) * 0.12; d.y += d.vy * dt / 16; if (d.y < -4) { d.y = jb - 10; d.x = Math.random() * W; } if (d.x < -4) d.x = W + 3; if (d.x > W + 4) d.x = -3; c.globalAlpha = d.a * (0.55 + 0.45 * Math.sin(now / 1400 * d.sp + d.ph)); c.beginPath(); c.arc(d.x, d.y, d.r, 0, 6.2832); c.fill(); }); c.restore(); };
             const draw = () => { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); c.drawImage(bgC, 0, 0, W, H); c.save(); body(c); c.rect(0, 0, W, jt + 22); c.clip();
-                st.forEach(s => { if (s.hold > 0) return; const sp = lkSprite(s.col), k = s.r / 34; c.save(); c.translate(s.x, s.y); c.rotate(s.rot); c.drawImage(sp, -48 * k, -48 * k, 96 * k, 96 * k); c.restore(); }); c.restore(); c.drawImage(fgC, 0, 0, W, H); };
+                st.forEach(s => { if (s.hold > 0) return; const sp = lkSprite(s.col), k = s.r / 34; c.save(); c.translate(s.x, s.y); c.rotate(s.rot); c.drawImage(sp, -48 * k, -48 * k, 96 * k, 96 * k); c.restore(); }); c.restore(); c.drawImage(fgC, 0, 0, W, H); drawDust(); };
             cancelAnimationFrame(LK.raf); LK.cv = cv;
-            const loop = () => { LK.raf = 0; if (!cv.isConnected || !cv.offsetParent) return; if (phys) step(); draw(); if (LK.still < 60) LK.raf = requestAnimationFrame(loop); };
+            const loop = () => { LK.raf = 0; if (!cv.isConnected || !cv.offsetParent) return; if (phys) step(); draw(); LK.raf = requestAnimationFrame(loop); };
             LK.wake = () => { LK.still = 0; if (!LK.raf) LK.raf = requestAnimationFrame(loop); };
             LK.shake = (ax, ay) => { const m = Math.hypot(ax, ay); if (m < 3) return; const k = (m - 3) / m; LK.ax = Math.max(-40, Math.min(40, (LK.ax || 0) + ax * k)); LK.ay = Math.max(-40, Math.min(40, (LK.ay || 0) + ay * k)); LK.wake(); };
             cv.onclick = () => { try { if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === "function") DeviceMotionEvent.requestPermission().catch(() => { }); } catch (e) { } LK.ay = (LK.ay || 0) + 12; LK.ax = (LK.ax || 0) + (Math.random() - .5) * 10; LK.wake(); };
@@ -5751,7 +5753,7 @@
             db.chat.forEach(m => {
                 if (m.me === false && m.text && !m.type) m.text.split("\n").forEach(l => { l = l.trim(); if (l) freq[l] = (freq[l] || 0) + 1; });
             });
-            return Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 10);
+            return Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 20);
         }
         function renderStatsPage() {
             // 总联络数：所有真实往来的气泡（排除系统提示/写信提示等）
@@ -5771,9 +5773,9 @@
             const chartBox = document.getElementById("statsHourChart");
             if (chartBox) chartBox.innerHTML = hourCounts.map(c => `<div class="stats-hour-bar" style="height:${Math.max(2, (c / maxHourCount) * 100)}%" title="${c}条"></div>`).join("");
 
-            // 他的高频词 TOP10
+            // 他的高频词 TOP20
             const titleEl = document.getElementById("statsWordTitle");
-            if (titleEl) titleEl.innerText = `高频词TOP10`;
+            if (titleEl) titleEl.innerText = `高频词TOP20`;
             const words = getOtherWordFrequency();
             const listBox = document.getElementById("statsWordList");
             if (!listBox) return;
@@ -7249,7 +7251,7 @@ function pickOtherEmoji() { emojiPick("other_emoji_file", "his"); }
         function divReadSpread() {
             const s = divS, name = (s.tab === "tarot" ? "塔罗 " : "雷诺曼 ") + s.sp.n, find = /找|丢|寻|失|不见|遗失|落在|放哪|在哪/.test((document.getElementById("divQ") || {}).value || ""); let txt = "";
             if (s.tab === "tarot") {
-                txt = s.cards.map(c => `【${c.label || "这张牌"}】${c.data[0]}（${c.rev ? "逆位" : "正位"}）\n关键词：${c.rev ? c.data[2] : c.data[1]}\n解读：${tarotDetail(c.idx, c.rev)}` + `\n寻物：${tarotLoc(c.idx)}（${c.rev ? "逆位：东西较难找回，或已不在原处" : "正位：东西多半还在，按线索去找"}）`).join("\n\n");
+                txt = s.cards.map(c => `【${c.label || "这张牌"}】${c.data[0]}（${c.rev ? "逆位" : "正位"}）\n关键词：${c.rev ? c.data[2] : c.data[1]}\n解读：${tarotDetail(c.idx, c.rev)}` + (tarotNoteGet(c.idx, c.rev) ? `\n我的理解：${tarotNoteGet(c.idx, c.rev)}` : "") + `\n寻物：${tarotLoc(c.idx)}（${c.rev ? "逆位：东西较难找回，或已不在原处" : "正位：东西多半还在，按线索去找"}）`).join("\n\n");
                 const sm = tarotSummary(s.cards); if (sm) txt += "\n\n" + sm; if (find) txt += "\n\n" + tarotFindSummary(s.cards);
             } else if (s.sp.id === "l36") {
                 const rows = [0, 1, 2, 3].map(r => s.cards.slice(r * 9, r * 9 + 9).map(c => c.data[0]).join(" ")); txt = rows.join("\n");
@@ -7473,13 +7475,15 @@ function cardFaceInner(tab, idx, rev, w) {
             const pc = LENO_PC[idx], red = /[♥♦]/.test(pc);
             return `<div class="lf${red ? " rd" : ""}"><div class="li">${pc.replace(/(.)$/, "<br>$1")}</div><div class="li li2">${pc.replace(/(.)$/, "<br>$1")}</div><div class="le" style="${rev ? "" : ""}">${LENO_EMO[idx]}</div><div class="ln">${LENO[idx][0]}</div><div class="lnn">${idx + 1}</div></div>`;
         }
+        function tarotNoteGet(idx, rev) { return (db.tarotNotes && db.tarotNotes[idx + "_" + (rev ? 1 : 0)]) || ""; }
+        function tarotNoteSave(idx, rev, v) { if (!db.tarotNotes) db.tarotNotes = {}; const k = idx + "_" + (rev ? 1 : 0); if (v.trim()) db.tarotNotes[k] = v; else delete db.tarotNotes[k]; saveData(); }
         function divZoomCard(tab, idx, rev, label) {
             let z = document.getElementById("divZoom"); if (z) z.remove();
             z = document.createElement("div"); z.id = "divZoom"; z.onclick = () => z.remove();
-            const cw = Math.min(300, Math.floor(window.innerWidth * 0.74)), ch = Math.round(cw * (tab === "tarot" ? 1.7 : 1.42));
+            const cw = Math.min(tab === "tarot" ? 190 : 300, Math.floor(window.innerWidth * (tab === "tarot" ? 0.5 : 0.74))), ch = Math.round(cw * (tab === "tarot" ? 1.7 : 1.42));
             const data = tab === "tarot" ? TAROT[idx] : LENO[idx], nm = tab === "tarot" ? tarotName(idx) : data[0] + "（" + (idx + 1) + "）";
             const kw = tab === "tarot" ? (rev ? data[2] : data[1]) : data[1];
-            z.innerHTML = `<div class="zc cf${tab === "tarot" ? " has-img" : ""}" style="width:${cw}px;height:${ch}px;font-size:${Math.round(cw / 11)}px;background:${tab === "tarot" ? "#efe3c4" : "transparent"}">${cardFaceInner(tab, idx, rev, 500)}</div><div class="zt">${label ? label + "　" : ""}${nm}${tab === "tarot" ? (rev ? "（逆位）" : "（正位）") : ""}</div><div class="zh">点任意处关闭</div>`;
+            z.innerHTML = `<div class="zc cf${tab === "tarot" ? " has-img" : ""}" style="width:${cw}px;height:${ch}px;font-size:${Math.round(cw / 11)}px;background:${tab === "tarot" ? "#efe3c4" : "transparent"}">${cardFaceInner(tab, idx, rev, 500)}</div><div class="zt">${label ? label + "　" : ""}${nm}${tab === "tarot" ? (rev ? "（逆位）" : "（正位）") : ""}</div>${tab === "tarot" ? `<div class="zk">${escapeHtml(kw)}</div><textarea id="tarotNoteBox" class="znote" placeholder="写下你自己对这张牌（${rev ? "逆位" : "正位"}）的理解…" onclick="event.stopPropagation()" oninput="tarotNoteSave(${idx},${rev ? 1 : 0},this.value)">${escapeHtml(tarotNoteGet(idx, rev))}</textarea>` : ""}<div class="zh">点空白处关闭</div>`;
             document.body.appendChild(z);
         }
         function chatCardHtml(c) {
