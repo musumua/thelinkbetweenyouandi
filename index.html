@@ -4532,48 +4532,61 @@
             const frond = (x, y, len, ang, bend, c1, c2, lw) => { const N = 14; let px = x, py = y; for (let i = 1; i <= N; i++) { const t = i / N, a = ang + bend * t * t, sx = px + Math.cos(a) * len / N, sy = py + Math.sin(a) * len / N; c.strokeStyle = c2; c.lineWidth = 1.5; c.beginPath(); c.moveTo(px, py); c.lineTo(sx, sy); c.stroke(); const ll = (lw || 17) * Math.sin(Math.PI * Math.min(1, t * 0.85 + 0.15)) + 3; leaf(sx, sy, ll, a - 1.1, 2.4, c1, c2, false); leaf(sx, sy, ll, a + 1.1, 2.4, c1, c2, false); px = sx; py = sy; } };
             const lamp = (x, len, sc) => { c.strokeStyle = "#202226"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, len); c.stroke(); const g = c.createRadialGradient(x, len + 26 * sc, 0, x, len + 26 * sc, 80 * sc); g.addColorStop(0, "rgba(255,238,190,.5)"); g.addColorStop(1, "rgba(255,238,190,0)"); c.fillStyle = g; c.fillRect(x - 80 * sc, len - 30, 160 * sc, 140 * sc); c.fillStyle = "#26282c"; c.beginPath(); c.ellipse(x, len + 18 * sc, 30 * sc, 20 * sc, 0, Math.PI, 0); c.fill(); c.fillStyle = "#3c3f45"; c.beginPath(); c.ellipse(x - 9 * sc, len + 8 * sc, 11 * sc, 4.5 * sc, -0.3, 0, TAU); c.fill(); c.fillStyle = "#fff5d2"; c.beginPath(); c.ellipse(x, len + 19 * sc, 20 * sc, 3.5 * sc, 0, 0, TAU); c.fill(); };
             const table = (x0, x1, y) => { c.fillStyle = "#c8a572"; [x0 + 8, x1 - 12].forEach(lx => c.fillRect(lx, y + 12, 4, ty - y - 12)); c.fillStyle = "#f3e2c0"; c.fillRect(x0, y, x1 - x0, 4); c.fillStyle = "#dfc193"; c.fillRect(x0, y + 4, x1 - x0, 7); c.fillStyle = "#c9a874"; c.fillRect(x0, y + 11, x1 - x0, 2); c.fillStyle = "rgba(255,255,255,.5)"; c.fillRect(x0, y, x1 - x0, 1); };
+            const spike = (x, yb, h, cols, n) => { c.strokeStyle = "#5b9f68"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, yb); c.lineTo(x, yb - h); c.stroke(); for (let i = 0; i < n; i++) { const t = i / n, y = yb - h * (0.35 + 0.65 * t), r = 3.6 * (1 - t * 0.45); [-1, 1].forEach(sd => { c.fillStyle = pick(cols); c.beginPath(); c.arc(x + sd * (1 - t) * 2.8, y + rnd() * 2, r, 0, TAU); c.fill(); }); } };
+            const daisy = (x, y, r, pc, cc) => { for (let k = 0; k < 10; k++) { const a = k * TAU / 10; c.fillStyle = pc; c.beginPath(); c.ellipse(x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62, r * 0.5, r * 0.22, a, 0, TAU); c.fill(); } c.fillStyle = cc; c.beginPath(); c.arc(x, y, r * 0.34, 0, TAU); c.fill(); };
+            const daisies = (x, y, rx, ry, n, r, pc, cc) => { for (let i = 0; i < n; i++) { const a = rnd() * TAU, d = Math.sqrt(rnd()); daisy(x + Math.cos(a) * rx * d, y + Math.sin(a) * ry * d, r * (0.8 + rnd() * 0.4), pick(pc), cc); } };
+            const rosette = (x, y, r, c1, c2) => { for (let k = 0; k < 3; k++) { const rr = r * (1 - k * 0.3), n = 8 - k * 2; for (let i = 0; i < n; i++) { const a = i * TAU / n + k * 0.4; c.fillStyle = k % 2 ? c2 : c1; c.beginPath(); c.ellipse(x + Math.cos(a) * rr * 0.5, y + Math.sin(a) * rr * 0.32, rr * 0.5, rr * 0.2, a, 0, TAU); c.fill(); } } };
             const fy = ty * 0.52;
             // ---- 远：玻璃钢框墙（虚化）
-            layer(2, () => {
-                c.fillStyle = grad(0, 0, 0, fy + 30, [[0, "#fffcf5"], [1, "#f6ecd8"]]); c.fillRect(0, 0, W, ty + 4);
-                c.fillStyle = "rgba(255,250,238,.7)"; [[0.0, 0.5, 0.12], [0.1, 0.75, 0.1], [0.22, 0.55, 0.12], [0.36, 0.4, 0.1], [0.5, 0.6, 0.12], [0.66, 0.8, 0.1], [0.78, 0.5, 0.12], [0.9, 0.7, 0.12]].forEach(([fx, hh, ww]) => c.fillRect(W * fx, fy + 20 - fy * hh, W * ww, fy * hh));
-                for (let i = 0; i < 0; i++) { c.fillStyle = `rgba(${90 + rnd() * 40 | 0},${160 + rnd() * 40 | 0},${105 + rnd() * 30 | 0},.8)`; c.beginPath(); c.arc(rnd() * W, fy * (0.5 + rnd() * 0.5), 18 + rnd() * 24, 0, TAU); c.fill(); }
-                c.fillStyle = "rgba(255,255,255,.8)"; c.fillRect(W * 0.62, 0, W * 0.3, fy * 0.7);
-                c.strokeStyle = "rgba(255,252,244,.95)"; c.lineWidth = 4; for (let q = 0; q <= 4; q++) { const x = Math.min(W - 2, Math.max(2, W * q / 4 + (q % 2 ? -6 : 4))); c.beginPath(); c.moveTo(x, 0); c.lineTo(x, fy + 24); c.stroke(); } [fy * 0.38, fy * 0.72].forEach(y => { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); });
+            layer(1.4, () => {
+                c.fillStyle = grad(0, 0, 0, fy + 30, [[0, "#d9ebf2"], [0.55, "#fdf1d6"], [1, "#f6e3bf"]]); c.fillRect(0, 0, W, ty + 4);
+                for (let i = 0; i < 16; i++) { c.fillStyle = `rgba(${170 + rnd() * 20 | 0},${195 + rnd() * 15 | 0},${150 + rnd() * 20 | 0},.5)`; c.beginPath(); c.ellipse(rnd() * W, fy * (0.62 + rnd() * 0.3), 22 + rnd() * 26, 14 + rnd() * 14, 0, 0, TAU); c.fill(); }
+                const fr = (fn) => { c.strokeStyle = "rgba(168,138,100,.55)"; c.lineWidth = 6; fn(); c.strokeStyle = "rgba(255,252,244,.98)"; c.lineWidth = 4; fn(); };
+                fr(() => { for (let q = 0; q <= 4; q++) { const x = Math.min(W - 2, Math.max(2, W * q / 4 + (q % 2 ? -6 : 4))); c.beginPath(); c.moveTo(x, 0); c.lineTo(x, fy + 24); c.stroke(); } [fy * 0.38, fy * 0.72].forEach(y => { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }); });
             });
             // ---- 地面：蓝灰石板 + 阳光斑
             c.fillStyle = grad(0, fy + 24, 0, ty, [[0, "#eadcc4"], [1, "#d2bd9c"]]); c.fillRect(0, fy + 24, W, ty - fy);
             // ---- 中远：树篱、棕榈、后排花桌
             layer(0.6, () => {
-                foliage(W * 0.5, fy + 22, W * 0.6, 20, 120, 28, GR);
+                foliage(W * 0.5, fy + 34, W * 0.55, 8, 46, 20, GR);
                 table(W * 0.5, W * 0.96, fy + 40);
                 [[0.58, ["#fff", "#eef2ff", "#d9e2fb"]], [0.72, ["#f6e6a6", "#e9c870", "#fff2c8"]], [0.88, ["#cfd9fa", "#a9b9f2", "#fff"]]].forEach(([fx, cl]) => { foliage(W * fx, fy + 28, 14, 7, 8, 16, GR); florets(W * fx, fy + 26, 15, 11, cl, 24, 3.8); });
-                [[-2.45, -0.3, 120], [-2.0, -0.05, 128], [-1.55, 0.25, 124], [-1.1, 0.5, 112], [-2.85, -0.5, 100], [-0.7, 0.7, 96]].forEach(([an, bd, ln]) => frond(W * 0.78, fy + 60, ln, an, bd, "#4f9f64", "#2a7449", 21));
+                [[-2.3, -0.3, 78], [-1.75, 0.05, 84], [-1.2, 0.3, 76], [-2.75, -0.45, 64]].forEach(([an, bd, ln]) => frond(W * 0.78, fy + 66, ln, an, bd, "#5aa86e", "#2f7a4e", 16));
                 pot(W * 0.78, fy + 94, 24, 32, ["#fff", "#e9e4d9", "#d3cdc0"]);
+                [[0.52, ["#ffd23f", "#ffb02e", "#fff3b0"]], [0.65, ["#ffffff", "#fff3b0"]], [0.94, ["#ffe27a", "#ffc23f", "#fff0b0"]]].forEach(([fx, pc]) => { foliage(W * fx, fy + 36, 9, 5, 5, 12, GR); daisies(W * fx, fy + 33, 9, 6, 6, 4.2, pc, "#a8651f"); pot(W * fx, fy + 44, 14, 12, ["#e3a06c", "#f0b886", "#c27c48"]); });
+                rosette(W * 0.84, fy + 36, 11, "#9fd1b0", "#7fb894"); pot(W * 0.84, fy + 44, 14, 9, ["#f4efe6", "#fffaf0", "#d8d0c0"]);
             });
             // ---- 中：左桌花团、藤篮、右侧大花
             layer(0, () => {
                 c.fillStyle = "rgba(30,25,45,.24)"; [[0.5, 40], [0.64, 36], [0.2, 40], [0.9, 60]].forEach(([fx, w]) => { c.beginPath(); c.ellipse(W * fx, ty - 1, w / 2 + 8, 4, 0, 0, TAU); c.fill(); });
                 table(W * 0.0, W * 0.46, fy + 66);
+                foliage(W * 0.17, fy + 46, 12, 6, 7, 16, GR); daisies(W * 0.17, fy + 44, 14, 9, 8, 5.2, ["#ffd23f", "#ffb02e", "#fff3b0", "#ffffff"], "#a8651f"); pot(W * 0.17, fy + 66, 18, 14, ["#e3a06c", "#f0b886", "#c27c48"]);
+                rosette(W * 0.35, fy + 56, 9, "#f4a3b8", "#e57a98"); pot(W * 0.35, fy + 66, 12, 9, ["#f4efe6", "#fffaf0", "#d8d0c0"]);
                 foliage(W * 0.08, fy + 40, 22, 14, 20, 28, GR); florets(W * 0.08, fy + 38, 26, 20, ["#4f6fe0", "#7f9af2", "#2f4fc0", "#9db2f8", "#6b84e8"], 90, 4.4); pot(W * 0.08, fy + 70, 26, 22, ["#d9b27a", "#e8c791", "#b88c55"]);
                 foliage(W * 0.26, fy + 38, 26, 14, 22, 28, GR); florets(W * 0.26, fy + 36, 30, 22, ["#f6d4de", "#fbe7ee", "#e8b6c6", "#ffffff"], 100, 4.4); pot(W * 0.26, fy + 70, 30, 24, ["#9a9fa9", "#b4b8c1", "#80858f"]);
                 c.fillStyle = "rgba(225,238,238,.75)"; c.fillRect(W * 0.38 - 7, fy + 54, 14, 13); c.fillStyle = "rgba(255,255,255,.8)"; c.fillRect(W * 0.38 - 7, fy + 54, 14, 2);
                 wick(W * 0.56, ty - 4, 28, 70); foliage(W * 0.56, ty - 82, 14, 8, 8, 18, GR); florets(W * 0.56, ty - 84, 17, 12, ["#ef7a98", "#f7a2b8", "#d9557a", "#ffd0dc"], 28, 4.2);
                 wick(W * 0.69, ty - 3, 26, 56); foliage(W * 0.69, ty - 66, 14, 8, 8, 16, GR); florets(W * 0.69, ty - 68, 16, 12, ["#a066d8", "#c392ee", "#7a40b8", "#e0c0f6"], 26, 4.2);
                 pot(W * 0.2, ty - 3, 34, 52, ["#ebe6dc", "#f8f5ef", "#cfc9bb"]); foliage(W * 0.2, ty - 60, 22, 10, 16, 24, GR); florets(W * 0.2, ty - 62, 26, 16, ["#8f7ad8", "#b09af0", "#6e58c0", "#d7caf8"], 60, 4.4);
+                [[0.04, 56, ["#6b4fc0", "#8f74e0", "#b7a3f2"]], [0.075, 44, ["#7a5ad0", "#a38af0"]], [0.115, 50, ["#6b4fc0", "#9a80ea"]]].forEach(([fx, h, cl]) => spike(W * fx, ty - 18, h, cl, 11)); pot(W * 0.075, ty - 3, 40, 22, ["#e3a06c", "#f0b886", "#c27c48"]);
+                pot(W * 0.8, ty - 3, 22, 24, ["#e3a06c", "#f0b886", "#c27c48"]); foliage(W * 0.8, ty - 28, 10, 5, 6, 14, GR); florets(W * 0.8, ty - 30, 11, 8, ["#ffd23f", "#ffb02e", "#fff3b0", "#ff9a3c"], 20, 3.6);
+                pot(W * 0.985, ty - 3, 22, 30, ["#ebe6dc", "#f8f5ef", "#cfc9bb"]); florets(W * 0.985, ty - 38, 12, 9, ["#f6a6bd", "#ffd0dc", "#e8809c"], 22, 3.8);
                 foliage(W * 0.9, ty - 52, 34, 14, 26, 28, GR); florets(W * 0.9, ty - 58, 40, 24, ["#8fa4f2", "#b7c4f8", "#6f84e2", "#ffffff", "#d1d9fb"], 110, 4.2); pot(W * 0.9, ty - 2, 52, 36, ["#e6e1d6", "#f6f3ec", "#cfc9bb"]);
             });
             // ---- 吊灯、顶部垂叶
             lamp(W * 0.17, 8, 0.95); lamp(W * 0.93, 0, 0.7);
             // ---- 光：只有一个方向的暖色天光（右上），不再有光束和光斑
             c.save(); c.globalCompositeOperation = "screen"; { const lg = c.createRadialGradient(W * 0.88, -20, 0, W * 0.88, -20, W * 0.95); lg.addColorStop(0, "rgba(255,240,200,.55)"); lg.addColorStop(1, "rgba(255,240,200,0)"); c.fillStyle = lg; c.fillRect(0, 0, W, ty); } c.restore();
+            // ---- 柔和阳光：右上斜射的宽光带 + 空气中的细小浮尘
+            layer(5, () => { c.save(); c.globalCompositeOperation = "screen"; [[0.42, 0.2, 0.34], [0.68, 0.26, 0.3], [0.95, 0.2, 0.26]].forEach(([x0, wd, al]) => { const gx = W * x0, gw = W * wd, g = c.createLinearGradient(gx, 0, gx - W * 0.28, ty); g.addColorStop(0, `rgba(255,236,185,${al})`); g.addColorStop(1, "rgba(255,236,185,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx + gw, 0); c.lineTo(gx + gw - W * 0.46, ty); c.lineTo(gx - W * 0.4, ty); c.closePath(); c.fill(); }); c.restore(); });
+            c.save(); c.globalCompositeOperation = "screen"; for (let i = 0; i < 60; i++) { const px = W * (0.1 + rnd() * 0.9), py = ty * (0.08 + rnd() * 0.85), r = 1.1 + rnd() * 2, a = 0.55 + rnd() * 0.4, g = c.createRadialGradient(px, py, 0, px, py, r * 3); g.addColorStop(0, `rgba(255,244,214,${a})`); g.addColorStop(0.35, `rgba(255,240,200,${a * 0.5})`); g.addColorStop(1, "rgba(255,240,200,0)"); c.fillStyle = g; c.beginPath(); c.arc(px, py, r * 3, 0, TAU); c.fill(); } c.restore();
             // ---- 原木桌面：台面（浅）+ 前沿厚度（略深），带细木纹和窗光反射
             const fe = H - 16;
             c.fillStyle = grad(0, ty, 0, fe, [[0, "#dcb67e"], [1, "#cda46c"]]); c.fillRect(0, ty, W, fe - ty);
             c.strokeStyle = "rgba(110,70,30,.14)"; c.lineWidth = 1; for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(0, ty + 6 + i * 6); c.bezierCurveTo(W * 0.3, ty + 3 + i * 6, W * 0.65, ty + 10 + i * 6, W, ty + 5 + i * 6); c.stroke(); }
             c.fillStyle = grad(0, fe, 0, H, [[0, "#b88d55"], [1, "#a47a46"]]); c.fillRect(0, fe, W, 16);
             c.fillStyle = "rgba(255,240,205,.45)"; c.fillRect(0, ty, W, 1); c.fillStyle = "rgba(255,235,195,.35)"; c.fillRect(0, fe, W, 1);
-            const hz = c.createRadialGradient(W * 0.5, 62, 0, W * 0.5, 62, 150); hz.addColorStop(0, "rgba(255,255,255,.7)"); hz.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = hz; c.fillRect(0, 0, W, 220);
+            const hz = c.createRadialGradient(W * 0.5, 62, 0, W * 0.5, 62, 150); hz.addColorStop(0, "rgba(255,255,255,.3)"); hz.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = hz; c.fillRect(0, 0, W, 220);
         }
         const lkSpr = {};
         function lkSprite(col) {
