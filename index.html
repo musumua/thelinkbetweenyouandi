@@ -124,10 +124,10 @@
         .看板-info .status { font-size: 11px; color: var(--text-sub); }
         .avatar { width: 40px; height: 40px; border-radius: 50%; background: #E1E1E6; object-fit: cover; border: 1.5px solid #FFF; box-shadow: var(--shadow-sm); }
 
-        .call-banner-bar { position: fixed; top: 62px; left: 0; right: 0; margin: 0 auto; width: 46%; min-width: 148px; max-width: 190px; background: rgba(30, 24, 42, 0.95); border: 1px solid var(--primary); border-radius: 14px; padding: 6px 8px; display: none; align-items: center; justify-content: space-between; box-shadow: var(--shadow-md); z-index: 1600; animation: slideDown 0.3s ease; cursor: grab; touch-action: none; -webkit-transform: translateZ(0); transform: translateZ(0); will-change: transform; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+        .call-banner-bar { position: fixed; top: 62px; left: 0; right: 0; margin: 0 auto; width: 46%; min-width: 148px; max-width: 190px; background: rgba(30, 24, 42, 0.95); border: 1px solid var(--primary); border-radius: 14px; padding: 6px 8px; display: none; align-items: center; justify-content: space-between; box-shadow: var(--shadow-md); z-index: 1600; animation: slideDown 0.3s ease; cursor: grab; touch-action: none; }
         .call-banner-bar:active { cursor: grabbing; }
         .call-banner-bar.dragging { transition: none; }
-        @keyframes slideDown { from { transform: translate3d(0,-20px,0); opacity: 0; } to { transform: translate3d(0,0,0); opacity: 1; } }
+        @keyframes slideDown { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         .call-banner-left { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
         .call-banner-dot { width: 8px; height: 8px; background: #60CD9B; border-radius: 50%; animation: blink 1s infinite; flex-shrink: 0; }
         @keyframes blink { 50% { opacity: 0.4; } }
