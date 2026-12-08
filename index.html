@@ -4535,14 +4535,14 @@
             const fy = ty * 0.52;
             // ---- 远：玻璃钢框墙（虚化）
             layer(2, () => {
-                c.fillStyle = grad(0, 0, 0, fy + 30, [[0, "#f4f9f6"], [1, "#cde0dc"]]); c.fillRect(0, 0, W, ty + 4);
-                c.fillStyle = "rgba(150,175,190,.6)"; [[0.0, 0.5, 0.12], [0.1, 0.75, 0.1], [0.22, 0.55, 0.12], [0.36, 0.4, 0.1], [0.5, 0.6, 0.12], [0.66, 0.8, 0.1], [0.78, 0.5, 0.12], [0.9, 0.7, 0.12]].forEach(([fx, hh, ww]) => c.fillRect(W * fx, fy + 20 - fy * hh, W * ww, fy * hh));
-                for (let i = 0; i < 22; i++) { c.fillStyle = `rgba(${90 + rnd() * 40 | 0},${160 + rnd() * 40 | 0},${105 + rnd() * 30 | 0},.8)`; c.beginPath(); c.arc(rnd() * W, fy * (0.5 + rnd() * 0.5), 18 + rnd() * 24, 0, TAU); c.fill(); }
+                c.fillStyle = grad(0, 0, 0, fy + 30, [[0, "#fffcf5"], [1, "#f6ecd8"]]); c.fillRect(0, 0, W, ty + 4);
+                c.fillStyle = "rgba(255,250,238,.7)"; [[0.0, 0.5, 0.12], [0.1, 0.75, 0.1], [0.22, 0.55, 0.12], [0.36, 0.4, 0.1], [0.5, 0.6, 0.12], [0.66, 0.8, 0.1], [0.78, 0.5, 0.12], [0.9, 0.7, 0.12]].forEach(([fx, hh, ww]) => c.fillRect(W * fx, fy + 20 - fy * hh, W * ww, fy * hh));
+                for (let i = 0; i < 0; i++) { c.fillStyle = `rgba(${90 + rnd() * 40 | 0},${160 + rnd() * 40 | 0},${105 + rnd() * 30 | 0},.8)`; c.beginPath(); c.arc(rnd() * W, fy * (0.5 + rnd() * 0.5), 18 + rnd() * 24, 0, TAU); c.fill(); }
                 c.fillStyle = "rgba(255,255,255,.8)"; c.fillRect(W * 0.62, 0, W * 0.3, fy * 0.7);
-                c.strokeStyle = "rgba(30,38,40,.75)"; c.lineWidth = 4; for (let q = 0; q <= 4; q++) { const x = Math.min(W - 2, Math.max(2, W * q / 4 + (q % 2 ? -6 : 4))); c.beginPath(); c.moveTo(x, 0); c.lineTo(x, fy + 24); c.stroke(); } [fy * 0.38, fy * 0.72].forEach(y => { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); });
+                c.strokeStyle = "rgba(255,252,244,.95)"; c.lineWidth = 4; for (let q = 0; q <= 4; q++) { const x = Math.min(W - 2, Math.max(2, W * q / 4 + (q % 2 ? -6 : 4))); c.beginPath(); c.moveTo(x, 0); c.lineTo(x, fy + 24); c.stroke(); } [fy * 0.38, fy * 0.72].forEach(y => { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); });
             });
             // ---- 地面：蓝灰石板 + 阳光斑
-            c.fillStyle = grad(0, fy + 24, 0, ty, [[0, "#7c7a8e"], [1, "#5b5a70"]]); c.fillRect(0, fy + 24, W, ty - fy);
+            c.fillStyle = grad(0, fy + 24, 0, ty, [[0, "#eadcc4"], [1, "#d2bd9c"]]); c.fillRect(0, fy + 24, W, ty - fy);
             // ---- 中远：树篱、棕榈、后排花桌
             layer(0.6, () => {
                 foliage(W * 0.5, fy + 22, W * 0.6, 20, 120, 28, GR);
