@@ -644,7 +644,7 @@
         .pet-hint { text-align:center; font-size:11px; color:var(--text-sub); margin:4px 0 2px; }
         .pet-tools { display:flex; gap:8px; padding:10px 20px; } .pet-tools button { flex:1; border:1px solid var(--border); background:var(--panel); color:var(--text-main); border-radius:12px; padding:10px 0; font-size:13px; }
         .pet-food img { width:48px; height:48px; image-rendering:pixelated; display:block; margin:0 auto 2px; }
-        #petEditPage, #petEditPage * { touch-action: pan-x pan-y; } body.lp-nosel, body.lp-nosel * { -webkit-user-select:none !important; user-select:none !important; -webkit-touch-callout:none !important; } 
+        #petEditPage, #petEditPage * { touch-action: pan-x pan-y; } #pyqFullPage .pyq-item, #pyqFullPage .pyq-item * { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; } body.lp-nosel, body.lp-nosel * { -webkit-user-select:none !important; user-select:none !important; -webkit-touch-callout:none !important; } 
         #compOv { position:fixed; inset:0; z-index:2500; display:none; flex-direction:column; background:#10101c; color:#fff; overflow:hidden; }
         #compOv.open { display:flex; }
         #compBg { position:absolute; inset:0; background-size:cover; background-position:center; }
@@ -4549,7 +4549,7 @@
             const fy = ty * 0.52;
             // ---- 远：玻璃钢框墙（虚化）
             layer(1.4, () => {
-                c.fillStyle = grad(0, 0, 0, fy + 30, [[0, "#74b8f2"], [0.55, "#a6d8f8"], [1, "#e3f3fd"]]); c.fillRect(0, 0, W, ty + 4);
+                c.fillStyle = grad(0, 0, 0, fy + 30, [[0, "#8ecbf7"], [0.5, "#c9e8fb"], [1, "#fbfeff"]]); c.fillRect(0, 0, W, ty + 4);
                 const fr = (fn) => { c.strokeStyle = "rgba(168,138,100,.55)"; c.lineWidth = 6; fn(); c.strokeStyle = "rgba(255,252,244,.98)"; c.lineWidth = 4; fn(); };
                 fr(() => { for (let q = 0; q <= 4; q++) { const x = Math.min(W - 2, Math.max(2, W * q / 4 + (q % 2 ? -6 : 4))); c.beginPath(); c.moveTo(x, 0); c.lineTo(x, fy + 24); c.stroke(); } [fy * 0.38, fy * 0.72].forEach(y => { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }); });
             });
@@ -4568,19 +4568,34 @@
                 hs.sort((a, b) => a[2] - b[2]).forEach(([sx, hx, hy]) => { if (kind === "spB") spike(hx, hy + 20, 22, ["#6f84e2", "#8fa4f2", "#b7c4f8"], 8); else headAt(kind, hx, hy, cols); }); };
             const bush = (x, ys, rx, ry, kind, n, cols) => { for (let i = 0; i < 12; i++) { const a = rnd() * TAU, d = Math.sqrt(rnd()); c.fillStyle = pick(["#3f8a55", "#4f9a60", "#5aa86e"]); c.beginPath(); c.arc(x + Math.cos(a) * rx * d, ys - ry + Math.sin(a) * ry * d, 5 + rnd() * 3, 0, TAU); c.fill(); } for (let i = 0; i < n; i++) { const a = rnd() * TAU, d = Math.sqrt(rnd()) * 0.9, hx = x + Math.cos(a) * rx * d, hy = ys - ry + Math.sin(a) * ry * d - 1; if (kind === "peony") peonyf(hx, hy, 7 + rnd() * 1.5, cols); else headAt(kind, hx, hy, cols); } };
             layer(1.2, () => {
-                const sy = fy + 16, order = ["daisy", "tulipR", "spB", "poppy", "cosmos", "spY", "tulipY", "pans", "rose", "spP", "daisyY", "sun", "tulipP", "spR", "cosmosW", "poppyO"];
-                c.fillStyle = "#c9a36c"; c.fillRect(0, sy - 3, W, 14); c.fillStyle = "#5a3b26"; c.fillRect(0, sy - 3, W, 5);
-                const items = []; let oi = 0; for (let x = 8; x < W; x += 15 + rnd() * 5) { const k = order[oi++ % order.length], sp = k[0] === "s" && k[1] === "p"; items.push({ x, k, h: k === "sun" ? 40 + rnd() * 8 : sp ? 38 + rnd() * 18 : 16 + rnd() * 24 }); }
-                items.sort((a, b) => b.h - a.h).forEach(o => { const hx = o.x + (rnd() - 0.5) * 6, hy = sy - o.h; c.strokeStyle = "#4f9a60"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(o.x, sy); c.quadraticCurveTo(o.x + (hx - o.x) * 0.3, sy - o.h * 0.5, hx, hy); c.stroke(); stemLeaf(o.x, sy, o.h, 1); stemLeaf(o.x, sy, o.h * 0.6, -1);
-                    if (o.k === "spB") spike(hx, hy + o.h * 0.55, o.h * 0.55, ["#6f84e2", "#8fa4f2", "#b7c4f8"], 9); else if (o.k === "spP") spike(hx, hy + o.h * 0.55, o.h * 0.55, ["#7a5ad0", "#a38af0", "#c9b8f8"], 9); else if (o.k === "spR") spike(hx, hy + o.h * 0.55, o.h * 0.55, ["#f2637f", "#ff8fa6", "#ffc2cf"], 9); else if (o.k === "spY") spike(hx, hy + o.h * 0.55, o.h * 0.55, ["#ffb02e", "#ffd23f", "#ff9a3c"], 9); else headAt(o.k, hx, hy, []); });
+                const sy = fy + 18, GL = ["#4f9a60", "#5aa86e", "#3f8a55"];
+                c.fillStyle = "#c9a36c"; c.fillRect(0, sy - 3, W, 14); c.fillStyle = "#4a3020"; c.fillRect(0, sy - 3, W, 5);
+                const basal = (x, n, h) => { for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i / (n - 1) - 0.5) * 2.2; c.fillStyle = pick(GL); c.beginPath(); c.ellipse(x + Math.cos(a) * h * 0.5, sy - 2 + Math.sin(a) * h * 0.5, h * 0.55, 2.6, a, 0, TAU); c.fill(); } };
+                const P = W / 8;
+                // 1 蓝绣球：圆圆一大团
+                { const x = P * 0.5; basal(x, 6, 12); foliage(x, sy - 8, 14, 7, 6, 14, GR); florets(x, sy - 15, 15, 11, ["#4f6fe0", "#7f9af2", "#9db2f8", "#6b84e8"], 34, 3.8); }
+                // 2 飞燕草：几根粗壮高穗
+                { const x = P * 1.5; basal(x, 5, 12); [[-6, 58], [0, 68], [6, 52]].forEach(([o, h]) => { c.strokeStyle = "#4f9a60"; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x + o, sy); c.lineTo(x + o, sy - h * 0.6); c.stroke(); spike(x + o, sy - h * 0.15, h * 0.85, ["#5a74d8", "#7f9af2", "#aebdf8"], 11); }); }
+                // 3 向日葵：粗茎大叶，两朵
+                { const x = P * 2.5; [[-5, 62], [6, 50]].forEach(([o, h]) => { c.strokeStyle = "#4f8f4f"; c.lineWidth = 3; c.beginPath(); c.moveTo(x + o, sy); c.lineTo(x + o, sy - h); c.stroke(); for (let q = 1; q <= 3; q++) { c.fillStyle = pick(GL); c.beginPath(); c.ellipse(x + o + (q % 2 ? 6 : -6), sy - h * q / 4.2, 6.5, 3, q % 2 ? -0.5 : 0.5, 0, TAU); c.fill(); } sunf(x + o, sy - h - 2, 8.5); }); }
+                // 4 红玫瑰灌木
+                { const x = P * 3.5; basal(x, 4, 10); bush(x, sy, 14, 14, "rose", 7, []); }
+                // 5 薰衣草：细密的一丛
+                { const x = P * 4.5; basal(x, 7, 14); for (let i = 0; i < 11; i++) { const o = (i - 5) * 2.4 + (rnd() - 0.5) * 2, h = 34 + rnd() * 14; c.strokeStyle = "#7fa27a"; c.lineWidth = 1.1; c.beginPath(); c.moveTo(x + o, sy); c.lineTo(x + o * 1.5, sy - h); c.stroke(); c.fillStyle = pick(["#8f6fd0", "#a38af0", "#7a5ad0"]); for (let q = 0; q < 5; q++) { c.beginPath(); c.ellipse(x + o * 1.5, sy - h + q * 2.6, 1.9, 2.4, 0, 0, TAU); c.fill(); } } }
+                // 6 白色小雏菊丛
+                { const x = P * 5.5; basal(x, 5, 12); bush(x, sy, 14, 11, "daisy", 11, []); }
+                // 7 粉牡丹
+                { const x = P * 6.5; basal(x, 5, 12); bush(x, sy, 13, 12, "peony", 5, ["#ffc2d1", "#ff9fb7", "#fff0f4"]); }
+                // 8 金鱼草(黄橙)＋罂粟
+                { const x = P * 7.5; basal(x, 5, 12); [[-6, 46], [0, 56], [6, 42]].forEach(([o, h]) => { c.strokeStyle = "#4f9a60"; c.lineWidth = 2; c.beginPath(); c.moveTo(x + o, sy); c.lineTo(x + o, sy - h * 0.5); c.stroke(); spike(x + o, sy - h * 0.1, h * 0.8, ["#ffb02e", "#ffd23f", "#ff9a3c"], 9); }); }
                 c.fillStyle = "#d9b27a"; c.fillRect(0, sy + 2, W, 9); c.fillStyle = "#ecd2a2"; c.fillRect(0, sy + 2, W, 2); c.fillStyle = "rgba(120,80,40,.25)"; c.fillRect(0, sy + 9, W, 2);
             });
             // ---- 中远：树篱、棕榈、后排花桌
             layer(0.6, () => {
                 table(W * 0.5, W * 0.96, fy + 40);
-                pot(W * 0.665, fy + 40, 17, 14, ["#e3a06c", "#f0b886", "#c27c48"]); grow(W * 0.665, fy + 27, 9, 3, 34, "sun", []);
+                pot(W * 0.7, fy + 40, 18, 14, ["#e3a06c", "#f0b886", "#c27c48"]); grow(W * 0.7, fy + 27, 10, 3, 40, "sun", []);
                 pot(W * 0.945, fy + 40, 17, 13, ["#efe9dd", "#fbf8f1", "#d3cdbf"]); bush(W * 0.945, fy + 28, 10, 9, "rose", 6, []);
-                [[0.58, ["#fff", "#eef2ff", "#d9e2fb"]], [0.72, ["#f6e6a6", "#e9c870", "#fff2c8"]], [0.88, ["#cfd9fa", "#a9b9f2", "#fff"]]].forEach(([fx, cl]) => { foliage(W * fx, fy + 28, 14, 7, 8, 16, GR); florets(W * fx, fy + 26, 15, 11, cl, 24, 3.8); pot(W * fx, fy + 40, 20, 14, ["#e8c791", "#f1d9ad", "#c9a064"]); });
+                [[0.58, ["#fff", "#eef2ff", "#d9e2fb"]], [0.72, ["#f6e6a6", "#e9c870", "#fff2c8"]], [0.88, ["#cfd9fa", "#a9b9f2", "#fff"]]].forEach(([fx, cl]) => { foliage(W * fx, fy + 28, 14, 7, 8, 16, GR); florets(W * fx, fy + 26, 15, 11, cl, 24, 3.8); pot(W * fx, fy + 41, 26, 17, ["#e8c791", "#f1d9ad", "#c9a064"]); });
                 [[-2.3, -0.3, 78], [-1.75, 0.05, 84], [-1.2, 0.3, 76], [-2.75, -0.45, 64]].forEach(([an, bd, ln]) => frond(W * 0.78, fy + 66, ln, an, bd, "#5aa86e", "#2f7a4e", 16));
                 pot(W * 0.78, fy + 94, 24, 32, ["#fff", "#e9e4d9", "#d3cdc0"]);
             });
@@ -4588,12 +4603,12 @@
             layer(0, () => {
                 c.fillStyle = "rgba(30,25,45,.24)"; [[0.5, 40], [0.64, 36], [0.2, 40], [0.9, 60]].forEach(([fx, w]) => { c.beginPath(); c.ellipse(W * fx, ty - 1, w / 2 + 8, 4, 0, 0, TAU); c.fill(); });
                 table(W * 0.0, W * 0.46, fy + 66);
-                pot(W * 0.172, fy + 70, 20, 18, ["#efe9dd", "#fbf8f1", "#d3cdbf"]); bush(W * 0.172, fy + 52, 13, 11, "peony", 5, ["#ffc2d1", "#ff9fb7", "#fff0f4"]);
-                foliage(W * 0.08, fy + 40, 22, 14, 20, 28, GR); florets(W * 0.08, fy + 38, 26, 20, ["#4f6fe0", "#7f9af2", "#2f4fc0", "#9db2f8", "#6b84e8"], 90, 4.4); pot(W * 0.08, fy + 70, 26, 22, ["#d9b27a", "#e8c791", "#b88c55"]);
-                foliage(W * 0.26, fy + 38, 26, 14, 22, 28, GR); florets(W * 0.26, fy + 36, 30, 22, ["#f6d4de", "#fbe7ee", "#e8b6c6", "#ffffff"], 100, 4.4); pot(W * 0.26, fy + 70, 30, 24, ["#9a9fa9", "#b4b8c1", "#80858f"]);
+                
+                foliage(W * 0.065, fy + 42, 18, 12, 16, 24, GR); florets(W * 0.065, fy + 40, 20, 16, ["#4f6fe0", "#7f9af2", "#2f4fc0", "#9db2f8", "#6b84e8"], 90, 4.4); pot(W * 0.065, fy + 70, 22, 20, ["#d9b27a", "#e8c791", "#b88c55"]);
+                foliage(W * 0.17, fy + 42, 18, 12, 16, 24, GR); florets(W * 0.17, fy + 40, 20, 16, ["#f6d4de", "#fbe7ee", "#e8b6c6", "#ffffff"], 100, 4.4); pot(W * 0.17, fy + 70, 24, 22, ["#9a9fa9", "#b4b8c1", "#80858f"]);
                 c.fillStyle = "rgba(225,238,238,.75)"; c.fillRect(W * 0.38 - 7, fy + 54, 14, 13); c.fillStyle = "rgba(255,255,255,.8)"; c.fillRect(W * 0.38 - 7, fy + 54, 14, 2);
-                wick(W * 0.56, ty - 4, 28, 70); grow(W * 0.56, ty - 70, 18, 7, 40, "tulipP", []); grow(W * 0.56 - 5, ty - 70, 14, 3, 30, "tulipY", []);
-                wick(W * 0.69, ty - 3, 26, 56); grow(W * 0.69, ty - 56, 16, 5, 34, "cosmos", []); grow(W * 0.69 + 3, ty - 56, 12, 3, 26, "poppy", []);
+                pot(W * 0.56, ty - 2, 34, 26, ["#e3a06c", "#f0b886", "#c27c48"]); bush(W * 0.56, ty - 22, 18, 20, "daisy", 16, []);
+                pot(W * 0.69, ty - 2, 32, 24, ["#efe9dd", "#fbf8f1", "#d3cdbf"]); bush(W * 0.69, ty - 20, 17, 18, "rose", 12, []);
                 pot(W * 0.2, ty - 3, 34, 52, ["#ebe6dc", "#f8f5ef", "#cfc9bb"]); foliage(W * 0.2, ty - 60, 22, 10, 16, 24, GR); florets(W * 0.2, ty - 62, 26, 16, ["#8f7ad8", "#b09af0", "#6e58c0", "#d7caf8"], 60, 4.4);
                 [[0.04, 56, ["#6b4fc0", "#8f74e0", "#b7a3f2"]], [0.075, 44, ["#7a5ad0", "#a38af0"]], [0.115, 50, ["#6b4fc0", "#9a80ea"]]].forEach(([fx, h, cl]) => spike(W * fx, ty - 18, h, cl, 11)); pot(W * 0.075, ty - 3, 40, 22, ["#e3a06c", "#f0b886", "#c27c48"]);
                 foliage(W * 0.9, ty - 52, 34, 14, 26, 28, GR); florets(W * 0.9, ty - 58, 40, 24, ["#8fa4f2", "#b7c4f8", "#6f84e2", "#ffffff", "#d1d9fb"], 110, 4.2); pot(W * 0.9, ty - 2, 52, 36, ["#e6e1d6", "#f6f3ec", "#cfc9bb"]);
@@ -4603,7 +4618,6 @@
             // ---- 光：只有一个方向的暖色天光（右上），不再有光束和光斑
             c.save(); c.globalCompositeOperation = "screen"; { const lg = c.createRadialGradient(W * 0.88, -20, 0, W * 0.88, -20, W * 0.95); lg.addColorStop(0, "rgba(255,240,200,.55)"); lg.addColorStop(1, "rgba(255,240,200,0)"); c.fillStyle = lg; c.fillRect(0, 0, W, ty); } c.restore();
             // ---- 柔和阳光：右上斜射的宽光带 + 空气中的细小浮尘
-            layer(9, () => { c.save(); c.globalCompositeOperation = "screen"; [[0.0, 0.34, 0.22, 1], [0.66, 0.34, 0.22, -1]].forEach(([x0, wd, al, dr]) => { const gx = W * x0, gw = W * wd, sh = dr * W * 0.5, g = c.createLinearGradient(gx, 0, gx + sh, ty); g.addColorStop(0, `rgba(255,243,214,${al})`); g.addColorStop(1, "rgba(255,243,214,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx + gw, 0); c.lineTo(gx + gw + sh, ty); c.lineTo(gx + sh, ty); c.closePath(); c.fill(); }); [[0, 0], [W, 0]].forEach(([gx, gy]) => { const g = c.createRadialGradient(gx, gy, 0, gx, gy, W * 0.75); g.addColorStop(0, "rgba(255,240,200,.45)"); g.addColorStop(1, "rgba(255,240,200,0)"); c.fillStyle = g; c.fillRect(0, 0, W, ty); }); c.restore(); });
             // ---- 原木桌面：台面（浅）+ 前沿厚度（略深），带细木纹和窗光反射
             const fe = H - 16;
             c.fillStyle = grad(0, ty, 0, fe, [[0, "#dcb67e"], [1, "#cda46c"]]); c.fillRect(0, ty, W, fe - ty);
@@ -6528,6 +6542,8 @@
             });
         }
         // 通用长按删除手势（用于表情包等无需多选的场景）
+        document.addEventListener("selectstart", e => { let t = e.target; if (t && t.nodeType === 3) t = t.parentElement; if (t && t.closest && t.closest("#pyqFullPage") && !t.closest("input,textarea,[contenteditable]")) e.preventDefault(); }, true);
+        document.addEventListener("contextmenu", e => { const t = e.target; if (t && t.closest && t.closest("#pyqFullPage .pyq-item") && !t.closest("input,textarea")) e.preventDefault(); }, true);
         function attachLongPressDelete(el, onDelete) {
             let pressTimer = null, moved = false, startX = 0, startY = 0, fired = false;
             const clear = () => { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } };
@@ -10806,8 +10822,9 @@ treaty:条约`
         (function () { let H0 = window.innerHeight; const set = () => document.documentElement.style.setProperty("--home-h", H0 + "px"); set(); window.addEventListener("resize", () => { const h = window.innerHeight, ae = document.activeElement, typing = ae && (ae.tagName === "TEXTAREA" || ae.tagName === "INPUT"); if (!typing || h > H0) { H0 = h; set(); } }); })();
         const appBoot = () => {
             const ov = document.createElement("div"); ov.id = "bootLoad"; ov.style.cssText = "position:fixed;inset:0;z-index:100000;background:#111;color:#ddd;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;gap:10px;text-align:center;padding:30px"; ov.innerHTML = '<div id="bootTxt">正在读取你的数据…</div>'; document.body.appendChild(ov);
+            ov.style.transition = "none"; ov.firstChild && (ov.firstChild.style.opacity = "0"); const showT = setTimeout(() => { if (ov.firstChild) ov.firstChild.style.opacity = "1"; }, 1200);
             const slow = setTimeout(() => { const t = document.getElementById("bootTxt"); if (t) t.textContent = "数据比较大，还在读取…请先不要刷新或关闭页面"; }, 6000);
-            loadData().then(() => { clearTimeout(slow); if (dbReady) { ov.remove(); } else { const t = document.getElementById("bootTxt"); if (t) t.innerHTML = "读取数据失败了。你的数据没有被改动。<br><br><button style='padding:8px 18px' onclick='location.reload()'>重试</button>"; } checkScheduleReminders(); checkLetterReply(); });
+            loadData().then(() => { clearTimeout(slow); clearTimeout(showT); if (dbReady) { ov.remove(); } else { const t = document.getElementById("bootTxt"); if (t) { t.style.opacity = "1"; t.innerHTML = "读取数据失败了。你的数据没有被改动。<br><br><button style='padding:8px 18px' onclick='location.reload()'>重试</button>"; } } checkScheduleReminders(); checkLetterReply(); });
             setInterval(checkLetterReply, 30000);
             renderHomeScreen();
             updateHomeClock();
