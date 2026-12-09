@@ -644,7 +644,7 @@
         .pet-hint { text-align:center; font-size:11px; color:var(--text-sub); margin:4px 0 2px; }
         .pet-tools { display:flex; gap:8px; padding:10px 20px; } .pet-tools button { flex:1; border:1px solid var(--border); background:var(--panel); color:var(--text-main); border-radius:12px; padding:10px 0; font-size:13px; }
         .pet-food img { width:48px; height:48px; image-rendering:pixelated; display:block; margin:0 auto 2px; }
-        #petEditPage, #petEditPage * { touch-action: pan-x pan-y; } #pyqFullPage *:not(input):not(textarea) { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; } body.lp-nosel, body.lp-nosel * { -webkit-user-select:none !important; user-select:none !important; -webkit-touch-callout:none !important; } 
+        #petEditPage, #petEditPage * { touch-action: pan-x pan-y; } body.lp-nosel, body.lp-nosel * { -webkit-user-select:none !important; user-select:none !important; -webkit-touch-callout:none !important; } 
         #compOv { position:fixed; inset:0; z-index:2500; display:none; flex-direction:column; background:#10101c; color:#fff; overflow:hidden; }
         #compOv.open { display:flex; }
         #compBg { position:absolute; inset:0; background-size:cover; background-position:center; }
@@ -3208,7 +3208,7 @@
         function petTick() {
             const p = db.pet; if (!p) return; const now = Date.now(); let dt = (now - p.lastTs) / 60000; if (dt <= 0) return; dt = Math.min(dt, 600); p.lastTs = now;
             { const hk = p.sleeping ? 0.3 : 1; p.full = Math.max(0, p.full - dt * 0.22 * hk); p.water = Math.max(0, p.water - dt * 0.3 * hk); }
-            if (p.sleeping) { p.energy = Math.min(100, p.energy + dt * 1.1); if (p.energy >= 100) p.sleeping = false; } else p.energy = Math.max(0, p.energy - dt * 0.1);
+            if (p.sleeping) { p.energy = Math.min(100, p.energy + dt * 1.1); if (p.energy >= 100) p.sleeping = false; { const t10 = new Date(now); t10.setHours(10, 0, 0, 0); if (p.sleeping && now >= t10.getTime() && (p.sleepTs || 0) < t10.getTime()) { p.sleeping = false; p.energy = Math.max(p.energy, 70); } } } else p.energy = Math.max(0, p.energy - dt * 0.1);
             if (p.digest > 0) { p.digest -= dt; if (p.digest <= 0) { p.digest = 0; p.poops = Math.min(4, p.poops + 1); } }
             // 会变脏、会生病：身上的脏污随时间和便便累积；太脏/太饿/太渴/便便多了就可能生病
             p.dirt = Math.min(100, (p.dirt || 0) + dt * (p.sleeping ? 0.004 : 0.015) + p.poops * dt * 0.006);
@@ -3237,7 +3237,7 @@
         function petPlay() { const p = db.pet; petTick(); if (p.sleeping) { petMsg("它在睡觉"); return; } if (p.energy < 15) { petMsg("太累了，哄它睡吧"); return; } if (p.sick) { petMsg("生病了，先治疗吧"); return; } p.energy -= 10; p.mood = Math.min(100, p.mood + 14); p.dirt = Math.min(100, (p.dirt || 0) + 1.5); p.full = Math.max(0, p.full - 4); p.water = Math.max(0, p.water - 4); petAnim = { kind: "happy", until: Date.now() + 2200 }; saveData(); petBars(); petMsg("好开心！"); }
         function petBath() { const p = db.pet; petTick(); if (p.sleeping) { petMsg("它在睡觉"); return; } if ((p.dirt || 0) < 25) { petMsg("身上很干净呢"); return; } p.dirt = 0; p.mood = Math.min(100, p.mood + 8); petAnim = { kind: "bath", until: Date.now() + 3200 }; saveData(); petBars(); petMsg("洗香香～"); }
         function petHeal() { const p = db.pet; petTick(); if (p.sleeping) { petMsg("它在睡觉"); return; } if (!p.sick) { petMsg("没有生病，不用吃药"); return; } p.sick = false; p.mood = Math.min(100, p.mood + 6); p.energy = Math.max(0, p.energy - 5); petAnim = { kind: "heal", until: Date.now() + 2400 }; saveData(); petBars(); petMsg("吃了药，好多了"); }
-        function petSleep() { const p = db.pet; petTick(); p.sleeping = !p.sleeping; petAnim = { kind: "", until: 0 }; saveData(); petBars(); petMsg(p.sleeping ? "晚安，zZ…" : "睡醒啦"); }
+        function petSleep() { const p = db.pet; petTick(); p.sleeping = !p.sleeping; if (p.sleeping) p.sleepTs = Date.now(); petAnim = { kind: "", until: 0 }; saveData(); petBars(); petMsg(p.sleeping ? "晚安，zZ…" : "睡醒啦"); }
         function petSetScene(id) { db.pet.scene = id; saveData(); petBars(); }
         function petNextScene() { const i = PET_SCENES.findIndex(s => s.id === db.pet.scene); petSetScene(PET_SCENES[(i + 1) % PET_SCENES.length].id); petMsg("场景：" + PET_SCENES.find(s => s.id === db.pet.scene).n); }
         function petRename() { openSimpleEditModal("给宠物起个名字", db.pet.name, n => { db.pet.name = n; saveData(); petBars(); }); }
@@ -4544,21 +4544,29 @@
             const rosef = (x, y, r, c1, c2) => { c.fillStyle = c1; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.strokeStyle = c2; c.lineWidth = 1.1; [0.66, 0.4, 0.2].forEach((k, i) => { c.beginPath(); c.arc(x + (i - 1) * 0.6, y, r * k, i * 1.1, i * 1.1 + 4.6); c.stroke(); }); };
             const peonyf = (x, y, r, cols) => { [1, 0.74, 0.5, 0.28].forEach((k, i) => { c.fillStyle = cols[Math.min(i, cols.length - 1) % cols.length]; for (let q = 0; q < 6; q++) { const a = q * TAU / 6 + i * 0.5; c.beginPath(); c.arc(x + Math.cos(a) * r * k * 0.5, y + Math.sin(a) * r * k * 0.5, r * k * 0.5, 0, TAU); c.fill(); } }); };
             const jug = (x, y, w, h, col) => { c.fillStyle = "rgba(30,25,45,.2)"; c.beginPath(); c.ellipse(x, y + 1, w * 0.55, 2.5, 0, 0, TAU); c.fill(); const g = c.createLinearGradient(x - w / 2, 0, x + w / 2, 0); g.addColorStop(0, col); g.addColorStop(0.45, "#fffdf8"); g.addColorStop(1, "rgba(190,175,150,1)"); c.fillStyle = g; c.beginPath(); c.moveTo(x - w * 0.34, y - h); c.lineTo(x + w * 0.34, y - h); c.quadraticCurveTo(x + w * 0.58, y - h * 0.4, x + w * 0.42, y); c.lineTo(x - w * 0.42, y); c.quadraticCurveTo(x - w * 0.58, y - h * 0.4, x - w * 0.34, y - h); c.closePath(); c.fill(); };
-            const bunch = (x, y, sp, n, kind, cols) => { const pts = []; for (let i = 0; i < n; i++) { const a = -Math.PI * (0.1 + 0.8 * (n === 1 ? 0.5 : i / (n - 1))), d = sp * (0.55 + rnd() * 0.5); pts.push([x + Math.cos(a) * d * 1.15, y - 10 + Math.sin(a) * d * 0.9 - rnd() * 6]); } c.strokeStyle = "#4f9a60"; c.lineWidth = 1.8; pts.forEach(([px, py]) => { c.beginPath(); c.moveTo(x, y + 14); c.lineTo(px, py); c.stroke(); }); pts.sort((a, b) => a[1] - b[1]).forEach(([px, py]) => { if (kind === "sun") sunf(px, py, 6.5 + rnd() * 1.5); else if (kind === "rose") rosef(px, py, 5.6 + rnd() * 1.2, pick(cols), "rgba(150,40,70,.45)"); else peonyf(px, py, 8.5 + rnd() * 1.5, cols); }); };
+            const bunch = (x, y, sp, n, kind, cols) => { const pts = []; for (let i = 0; i < n; i++) { const a = -Math.PI * (0.1 + 0.8 * (n === 1 ? 0.5 : i / (n - 1))), d = sp * (0.55 + rnd() * 0.5); pts.push([x + Math.cos(a) * d * 1.15, y - 10 + Math.sin(a) * d * 0.9 - rnd() * 6]); } c.strokeStyle = "#4f9a60"; c.lineWidth = 1.8; pts.forEach(([px, py]) => { c.beginPath(); c.moveTo(x, y + 14); c.lineTo(px, py); c.stroke(); }); pts.sort((a, b) => a[1] - b[1]).forEach(([px, py]) => { if (kind === "sun") sunf(px, py, 6.5 + rnd() * 1.5); else if (kind === "rose") rosef(px, py, 5.6 + rnd() * 1.2, pick(cols), "rgba(150,40,70,.45)"); else if (kind === "peony") peonyf(px, py, 8.5 + rnd() * 1.5, cols); else headAt(kind, px, py, cols); }); };
             const fy = ty * 0.52;
             // ---- 远：玻璃钢框墙（虚化）
             layer(1.4, () => {
-                c.fillStyle = grad(0, 0, 0, fy + 30, [[0, "#eaf6ff"], [0.5, "#f6fbfd"], [1, "#fff6dc"]]); c.fillRect(0, 0, W, ty + 4);
+                c.fillStyle = grad(0, 0, 0, fy + 30, [[0, "#7fbdf0"], [0.55, "#a9d6f6"], [1, "#d6ecfa"]]); c.fillRect(0, 0, W, ty + 4);
                 const fr = (fn) => { c.strokeStyle = "rgba(168,138,100,.55)"; c.lineWidth = 6; fn(); c.strokeStyle = "rgba(255,252,244,.98)"; c.lineWidth = 4; fn(); };
                 fr(() => { for (let q = 0; q <= 4; q++) { const x = Math.min(W - 2, Math.max(2, W * q / 4 + (q % 2 ? -6 : 4))); c.beginPath(); c.moveTo(x, 0); c.lineTo(x, fy + 24); c.stroke(); } [fy * 0.38, fy * 0.72].forEach(y => { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }); });
             });
             // ---- 地面：蓝灰石板 + 阳光斑
             c.fillStyle = grad(0, fy + 24, 0, ty, [[0, "#eadcc4"], [1, "#d2bd9c"]]); c.fillRect(0, fy + 24, W, ty - fy);
+            const daisyf = (x, y, r, pc, cc) => { for (let k = 0; k < 10; k++) { const a = k * TAU / 10; c.fillStyle = pc; c.beginPath(); c.ellipse(x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62, r * 0.5, r * 0.22, a, 0, TAU); c.fill(); } c.fillStyle = cc; c.beginPath(); c.arc(x, y, r * 0.34, 0, TAU); c.fill(); };
+            const tulipf = (x, y, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(x - 5, y - 8); c.quadraticCurveTo(x - 7, y + 3, x, y + 5); c.quadraticCurveTo(x + 7, y + 3, x + 5, y - 8); c.lineTo(x + 2.2, y - 3); c.lineTo(x, y - 9); c.lineTo(x - 2.2, y - 3); c.closePath(); c.fill(); };
+            const poppyf = (x, y, r, col) => { c.fillStyle = col; for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + 0.3; c.beginPath(); c.arc(x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5, r * 0.55, 0, TAU); c.fill(); } c.fillStyle = "#2a2230"; c.beginPath(); c.arc(x, y, r * 0.22, 0, TAU); c.fill(); };
+            const cosmosf = (x, y, r, col) => { c.fillStyle = col; for (let k = 0; k < 8; k++) { const a = k * TAU / 8; c.beginPath(); c.ellipse(x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55, r * 0.5, r * 0.26, a, 0, TAU); c.fill(); } c.fillStyle = "#f2b61e"; c.beginPath(); c.arc(x, y, r * 0.25, 0, TAU); c.fill(); };
+            const stemLeaf = (x, yb, h, sd) => { c.fillStyle = "#4f9a60"; c.beginPath(); c.ellipse(x + sd * 3.4, yb - h * 0.4, 3.6, 1.5, sd * -0.6, 0, TAU); c.fill(); };
+            const headAt = (kind, x, y, cols) => { if (kind === "daisy") daisyf(x, y, 5.5, "#fffdf6", "#f2b61e"); else if (kind === "tulip") tulipf(x, y, pick(cols)); else if (kind === "poppy") poppyf(x, y, 6, pick(["#e8412f", "#f26a3d", "#ff8a5c"])); else if (kind === "cosmos") cosmosf(x, y, 6, pick(["#ff9fc0", "#ffc8da", "#ffffff"])); else if (kind === "rose") rosef(x, y, 5.4, pick(["#e8708f", "#f4a3b8", "#ffd0dc"]), "rgba(150,40,70,.45)"); else if (kind === "sun") sunf(x, y, 7); else if (kind === "pans") { c.fillStyle = pick(["#7a4fc0", "#f2c21e", "#d94f8c"]); for (let k = 0; k < 5; k++) { const a = k * TAU / 5; c.beginPath(); c.arc(x + Math.cos(a) * 2.6, y + Math.sin(a) * 2.6, 2.8, 0, TAU); c.fill(); } c.fillStyle = "#fff3b0"; c.beginPath(); c.arc(x, y, 1.6, 0, TAU); c.fill(); } };
             layer(1.2, () => {
-                const sets = [["#f6a6bd", "#ffd0dc", "#e8809c"], ["#b58cf0", "#d4b6ff", "#8f64d8"], ["#ffffff", "#fff3d6", "#f6e6a6"], ["#ffd23f", "#ffb02e", "#ff9a3c"], ["#8fa4f2", "#b7c4f8", "#6f84e2"], ["#ff8a6b", "#ffb199", "#f26b4e"]];
-                c.fillStyle = "#c9a36c"; c.fillRect(0, fy + 14, W, 10); c.fillStyle = "#e3c394"; c.fillRect(0, fy + 14, W, 3);
-                for (let x = 8, k = 0; x < W; x += 22, k++) { foliage(x, fy + 12, 16, 8, 6, 14, GR); florets(x, fy + 8, 15, 11, sets[(k * 5 + 2) % sets.length], 14, 3.6); }
-                [[0.06, 0], [0.13, 1], [0.3, 1], [0.7, 0], [0.82, 1], [0.95, 0]].forEach(([fx, q]) => spike(W * fx, fy + 12, 44 + rnd() * 18, q ? ["#8f64d8", "#b58cf0", "#d4b6ff"] : ["#f2637f", "#ff8fa6", "#ffc2cf"], 11));
+                const sy = fy + 16, kinds = ["daisy", "tulip", "poppy", "cosmos", "rose", "sun", "pans", "spB", "spP", "spR", "tulip", "daisy"];
+                c.fillStyle = "#c9a36c"; c.fillRect(0, sy - 3, W, 14); c.fillStyle = "#5a3b26"; c.fillRect(0, sy - 3, W, 5);
+                const items = []; for (let x = 6; x < W; x += 9 + rnd() * 5) { const k = kinds[Math.floor(rnd() * kinds.length)], sp = k[0] === "s" && k[1] === "p", h = k === "sun" ? 38 + rnd() * 10 : sp ? 40 + rnd() * 20 : 16 + rnd() * 26; items.push({ x: x + rnd() * 4, k, h }); }
+                items.sort((a, b) => b.h - a.h).forEach(o => { const hx = o.x + (rnd() - 0.5) * 6, hy = sy - o.h; c.strokeStyle = "#4f9a60"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(o.x, sy); c.quadraticCurveTo(o.x + (hx - o.x) * 0.3, sy - o.h * 0.5, hx, hy); c.stroke(); stemLeaf(o.x, sy, o.h, 1); stemLeaf(o.x, sy, o.h * 0.6, -1);
+                    if (o.k === "spB") spike(hx, hy + o.h * 0.55, o.h * 0.55, ["#6f84e2", "#8fa4f2", "#b7c4f8"], 9); else if (o.k === "spP") spike(hx, hy + o.h * 0.55, o.h * 0.55, ["#7a5ad0", "#a38af0", "#c9b8f8"], 9); else if (o.k === "spR") spike(hx, hy + o.h * 0.55, o.h * 0.55, ["#f2637f", "#ff8fa6", "#ffc2cf"], 9); else headAt(o.k, hx, hy, ["#f6a6bd", "#ff8a6b", "#ffd23f", "#ffffff", "#e8809c"]); });
+                c.fillStyle = "#d9b27a"; c.fillRect(0, sy + 2, W, 9); c.fillStyle = "#ecd2a2"; c.fillRect(0, sy + 2, W, 2); c.fillStyle = "rgba(120,80,40,.25)"; c.fillRect(0, sy + 9, W, 2);
             });
             // ---- 中远：树篱、棕榈、后排花桌
             layer(0.6, () => {
@@ -4566,19 +4574,19 @@
                 [[0.58, ["#fff", "#eef2ff", "#d9e2fb"]], [0.72, ["#f6e6a6", "#e9c870", "#fff2c8"]], [0.88, ["#cfd9fa", "#a9b9f2", "#fff"]]].forEach(([fx, cl]) => { foliage(W * fx, fy + 28, 14, 7, 8, 16, GR); florets(W * fx, fy + 26, 15, 11, cl, 24, 3.8); });
                 [[-2.3, -0.3, 78], [-1.75, 0.05, 84], [-1.2, 0.3, 76], [-2.75, -0.45, 64]].forEach(([an, bd, ln]) => frond(W * 0.78, fy + 66, ln, an, bd, "#5aa86e", "#2f7a4e", 16));
                 pot(W * 0.78, fy + 94, 24, 32, ["#fff", "#e9e4d9", "#d3cdc0"]);
-                jug(W * 0.665, fy + 46, 17, 16, "#f3ead8"); bunch(W * 0.665, fy + 30, 11, 7, "sun");
-                jug(W * 0.945, fy + 46, 17, 16, "#efe2cc"); bunch(W * 0.945, fy + 30, 11, 7, "rose", ["#f4a3b8", "#e8708f", "#ffd0dc"]);
+                bunch(W * 0.665, fy + 30, 11, 7, "sun"); jug(W * 0.665, fy + 46, 17, 16, "#f3ead8");
+                bunch(W * 0.945, fy + 30, 11, 7, "rose", ["#f4a3b8", "#e8708f", "#ffd0dc"]); jug(W * 0.945, fy + 46, 17, 16, "#efe2cc");
             });
             // ---- 中：左桌花团、藤篮、右侧大花
             layer(0, () => {
                 c.fillStyle = "rgba(30,25,45,.24)"; [[0.5, 40], [0.64, 36], [0.2, 40], [0.9, 60]].forEach(([fx, w]) => { c.beginPath(); c.ellipse(W * fx, ty - 1, w / 2 + 8, 4, 0, 0, TAU); c.fill(); });
                 table(W * 0.0, W * 0.46, fy + 66);
-                jug(W * 0.172, fy + 70, 20, 20, "#f3ead8"); bunch(W * 0.172, fy + 48, 13, 8, "peony", ["#ffc2d1", "#ff9fb7", "#fff0f4"]);
+                bunch(W * 0.172, fy + 48, 13, 8, "peony", ["#ffc2d1", "#ff9fb7", "#fff0f4"]); jug(W * 0.172, fy + 70, 20, 20, "#f3ead8");
                 foliage(W * 0.08, fy + 40, 22, 14, 20, 28, GR); florets(W * 0.08, fy + 38, 26, 20, ["#4f6fe0", "#7f9af2", "#2f4fc0", "#9db2f8", "#6b84e8"], 90, 4.4); pot(W * 0.08, fy + 70, 26, 22, ["#d9b27a", "#e8c791", "#b88c55"]);
                 foliage(W * 0.26, fy + 38, 26, 14, 22, 28, GR); florets(W * 0.26, fy + 36, 30, 22, ["#f6d4de", "#fbe7ee", "#e8b6c6", "#ffffff"], 100, 4.4); pot(W * 0.26, fy + 70, 30, 24, ["#9a9fa9", "#b4b8c1", "#80858f"]);
                 c.fillStyle = "rgba(225,238,238,.75)"; c.fillRect(W * 0.38 - 7, fy + 54, 14, 13); c.fillStyle = "rgba(255,255,255,.8)"; c.fillRect(W * 0.38 - 7, fy + 54, 14, 2);
-                wick(W * 0.56, ty - 4, 28, 70); foliage(W * 0.56, ty - 82, 14, 8, 8, 18, GR); florets(W * 0.56, ty - 84, 17, 12, ["#ef7a98", "#f7a2b8", "#d9557a", "#ffd0dc"], 28, 4.2);
-                wick(W * 0.69, ty - 3, 26, 56); foliage(W * 0.69, ty - 66, 14, 8, 8, 16, GR); florets(W * 0.69, ty - 68, 16, 12, ["#a066d8", "#c392ee", "#7a40b8", "#e0c0f6"], 26, 4.2);
+                bunch(W * 0.56, ty - 90, 20, 15, "tulip", ["#ef7a98", "#f7a2b8", "#ffcf3d", "#ff7a59", "#ffffff"]); wick(W * 0.56, ty - 4, 28, 70);
+                bunch(W * 0.69, ty - 76, 19, 12, "cosmos", []); bunch(W * 0.69, ty - 76, 13, 6, "poppy", []); wick(W * 0.69, ty - 3, 26, 56);
                 pot(W * 0.2, ty - 3, 34, 52, ["#ebe6dc", "#f8f5ef", "#cfc9bb"]); foliage(W * 0.2, ty - 60, 22, 10, 16, 24, GR); florets(W * 0.2, ty - 62, 26, 16, ["#8f7ad8", "#b09af0", "#6e58c0", "#d7caf8"], 60, 4.4);
                 [[0.04, 56, ["#6b4fc0", "#8f74e0", "#b7a3f2"]], [0.075, 44, ["#7a5ad0", "#a38af0"]], [0.115, 50, ["#6b4fc0", "#9a80ea"]]].forEach(([fx, h, cl]) => spike(W * fx, ty - 18, h, cl, 11)); pot(W * 0.075, ty - 3, 40, 22, ["#e3a06c", "#f0b886", "#c27c48"]);
                 foliage(W * 0.9, ty - 52, 34, 14, 26, 28, GR); florets(W * 0.9, ty - 58, 40, 24, ["#8fa4f2", "#b7c4f8", "#6f84e2", "#ffffff", "#d1d9fb"], 110, 4.2); pot(W * 0.9, ty - 2, 52, 36, ["#e6e1d6", "#f6f3ec", "#cfc9bb"]);
@@ -4589,7 +4597,7 @@
             c.save(); c.globalCompositeOperation = "screen"; { const lg = c.createRadialGradient(W * 0.88, -20, 0, W * 0.88, -20, W * 0.95); lg.addColorStop(0, "rgba(255,240,200,.55)"); lg.addColorStop(1, "rgba(255,240,200,0)"); c.fillStyle = lg; c.fillRect(0, 0, W, ty); } c.restore();
             // ---- 柔和阳光：右上斜射的宽光带 + 空气中的细小浮尘
             layer(0, () => { c.fillStyle = "rgba(70,45,25,.07)"; c.fillRect(0, 0, W, ty + 4); });
-            layer(3, () => { c.save(); c.globalCompositeOperation = "screen"; [[0.0, 0.22, 0.5, 1], [0.22, 0.12, 0.3, 1], [0.72, 0.2, 0.5, -1], [0.93, 0.14, 0.34, -1]].forEach(([x0, wd, al, dr]) => { const gx = W * x0, gw = W * wd, sh = dr * W * 0.42, g = c.createLinearGradient(gx, 0, gx + sh, ty); g.addColorStop(0, `rgba(255,236,185,${al})`); g.addColorStop(1, "rgba(255,236,185,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx + gw, 0); c.lineTo(gx + gw + sh, ty); c.lineTo(gx + sh, ty); c.closePath(); c.fill(); }); c.restore(); });
+            layer(9, () => { c.save(); c.globalCompositeOperation = "screen"; [[0.0, 0.34, 0.22, 1], [0.66, 0.34, 0.22, -1]].forEach(([x0, wd, al, dr]) => { const gx = W * x0, gw = W * wd, sh = dr * W * 0.5, g = c.createLinearGradient(gx, 0, gx + sh, ty); g.addColorStop(0, `rgba(255,243,214,${al})`); g.addColorStop(1, "rgba(255,243,214,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx + gw, 0); c.lineTo(gx + gw + sh, ty); c.lineTo(gx + sh, ty); c.closePath(); c.fill(); }); [[0, 0], [W, 0]].forEach(([gx, gy]) => { const g = c.createRadialGradient(gx, gy, 0, gx, gy, W * 0.75); g.addColorStop(0, "rgba(255,240,200,.45)"); g.addColorStop(1, "rgba(255,240,200,0)"); c.fillStyle = g; c.fillRect(0, 0, W, ty); }); c.restore(); });
             // ---- 原木桌面：台面（浅）+ 前沿厚度（略深），带细木纹和窗光反射
             const fe = H - 16;
             c.fillStyle = grad(0, ty, 0, fe, [[0, "#dcb67e"], [1, "#cda46c"]]); c.fillRect(0, ty, W, fe - ty);
@@ -5078,11 +5086,8 @@
         }
         function deletePyqPost(postId) {
             const p = db.pyqPosts.find(x => x.id == postId); if (!p) return;
-            const noSel = () => { try { const sel = window.getSelection && window.getSelection(); if (sel) sel.removeAllRanges(); } catch (e) { } };
-            document.body.classList.add("lp-nosel"); noSel();
-            const done = () => { noSel(); setTimeout(() => { noSel(); document.body.classList.remove("lp-nosel"); }, 700); };
-            if (!confirm("删除这条朋友圈吗？") || !confirm("删除后无法恢复，真的要删除吗？")) { done(); return; }
-            db.pyqPosts = db.pyqPosts.filter(x => x.id != postId); saveData(); renderPyqStream(); noSel(); requestAnimationFrame(noSel); done();
+            if (!confirm("删除这条朋友圈吗？")) return; if (!confirm("删除后无法恢复，真的要删除吗？")) return;
+            db.pyqPosts = db.pyqPosts.filter(x => x.id != postId); saveData(); renderPyqStream();
         }
         function hisReactToMyPost(post) {
             if (!post || !db.other) return; const nm = db.other.name, cards = getSignalCards(); if (!post.likes) post.likes = []; if (!post.comments) post.comments = [];
