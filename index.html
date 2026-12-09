@@ -644,7 +644,7 @@
         .pet-hint { text-align:center; font-size:11px; color:var(--text-sub); margin:4px 0 2px; }
         .pet-tools { display:flex; gap:8px; padding:10px 20px; } .pet-tools button { flex:1; border:1px solid var(--border); background:var(--panel); color:var(--text-main); border-radius:12px; padding:10px 0; font-size:13px; }
         .pet-food img { width:48px; height:48px; image-rendering:pixelated; display:block; margin:0 auto 2px; }
-        #petEditPage, #petEditPage * { touch-action: pan-x pan-y; } body.lp-nosel, body.lp-nosel * { -webkit-user-select:none !important; user-select:none !important; -webkit-touch-callout:none !important; } 
+        #petEditPage, #petEditPage * { touch-action: pan-x pan-y; } #pyqFullPage *:not(input):not(textarea) { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; } body.lp-nosel, body.lp-nosel * { -webkit-user-select:none !important; user-select:none !important; -webkit-touch-callout:none !important; } 
         #compOv { position:fixed; inset:0; z-index:2500; display:none; flex-direction:column; background:#10101c; color:#fff; overflow:hidden; }
         #compOv.open { display:flex; }
         #compBg { position:absolute; inset:0; background-size:cover; background-position:center; }
@@ -4650,21 +4650,22 @@
             const draw = () => { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); c.drawImage(bgC, 0, 0, W, H); c.save(); body(c); c.rect(0, 0, W, jt + 22); c.clip();
                 st.forEach(s => { if (s.hold > 0) return; const sp = lkSprite(s.col), k = s.r / 34; c.save(); c.translate(s.x, s.y); c.rotate(s.rot); c.drawImage(sp, -48 * k, -48 * k, 96 * k, 96 * k); c.restore(); }); c.restore(); c.drawImage(fgC, 0, 0, W, H); };
             cancelAnimationFrame(LK.raf); LK.cv = cv;
-            const loop = () => { LK.raf = 0; if (!cv.isConnected || !cv.offsetParent) return; if (phys) step(); draw(); if (LK.still < 60) LK.raf = requestAnimationFrame(loop); };
-            LK.wake = () => { LK.still = 0; if (!LK.raf) LK.raf = requestAnimationFrame(loop); };
+            const loop = () => { LK.raf = 0; if (!cv.isConnected || !cv.offsetParent || !lkOpen()) return; if (phys) step(); draw(); if (LK.still < 60) LK.raf = requestAnimationFrame(loop); };
+            LK.wake = () => { if (!lkOpen()) return; LK.still = 0; if (!LK.raf) LK.raf = requestAnimationFrame(loop); };
             LK.shake = (ax, ay) => { const m = Math.hypot(ax, ay); if (m < 3) return; const k = (m - 3) / m; LK.ax = Math.max(-40, Math.min(40, (LK.ax || 0) + ax * k)); LK.ay = Math.max(-40, Math.min(40, (LK.ay || 0) + ay * k)); LK.wake(); };
             cv.onclick = () => { try { if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === "function") DeviceMotionEvent.requestPermission().catch(() => { }); } catch (e) { } LK.ay = (LK.ay || 0) + 12; LK.ax = (LK.ax || 0) + (Math.random() - .5) * 10; LK.wake(); };
             draw(); LK.still = 0; LK.raf = requestAnimationFrame(loop);
         }
         (function lkMotion() {
             let last = null; window.addEventListener("devicemotion", e => {
-                if (!LK.cv || !LK.cv.isConnected || !LK.cv.offsetParent || !LK.shake) return; const a = e.acceleration, ag = e.accelerationIncludingGravity; if (!ag) return; const ios = /iP(hone|ad|od)/.test(navigator.userAgent); let ax = 0, ay = 0;
+                if (!LK.cv || !LK.cv.isConnected || !LK.cv.offsetParent || !LK.shake || !lkOpen()) return; const a = e.acceleration, ag = e.accelerationIncludingGravity; if (!ag) return; const ios = /iP(hone|ad|od)/.test(navigator.userAgent); let ax = 0, ay = 0;
                 if (a && a.x != null) { ax = a.x; ay = a.y; } else if (last) { ax = ag.x - last.x; ay = ag.y - last.y; } last = { x: ag.x, y: ag.y };
                 const gX = (ios ? 1 : -1) * (ag.x || 0), gY = (ios ? -1 : 1) * (ag.y || 0); let gx = gX / 9.8, gy = gY / 9.8; if (Math.abs(gx) < 0.3) gx = 0; LK.gx = Math.max(-1, Math.min(1, gx)); LK.gy = Math.max(0.25, Math.min(1, gy)); if (Math.abs(LK.gx) > 0.01) LK.wake(); LK.shake(ax, ay);
             });
         })();
 
-        function openLuckyPage() { if (!db.lucky) db.lucky = []; renderLucky(); document.getElementById("luckyFullPage").classList.add("open"); }
+        function lkOpen() { const e = document.getElementById("luckyFullPage"); return !!(e && e.classList.contains("open")); }
+        function openLuckyPage() { if (!db.lucky) db.lucky = []; renderLucky(); document.getElementById("luckyFullPage").classList.add("open"); if (LK.wake) LK.wake(); }
         function closeLuckyPage() { document.getElementById("luckyFullPage").classList.remove("open"); }
         function renderLucky() {
             const box = document.getElementById("luckyBody"); if (!box) return; const L = (db.lucky || []).slice().sort((a, b) => b.t - a.t), n = L.length;
@@ -4727,7 +4728,7 @@
             compressImageFile(f, 900, 0.8, true).then(data => {
                 if (!data || !/^data:image\/(jpeg|png|webp|gif)/.test(data)) { alert(`这张图片浏览器解不出来：${f.name || "未知文件"}（格式 ${f.type || "未知"}）。多半是 HEIC 之类的特殊格式，换一张 JPG/PNG，或先截个屏再发`); return; }
                 const now = new Date();
-                db.chat.push({ me: true, img: data, time: now.getHours().toString().padStart(2,'0') + ":" + now.getMinutes().toString().padStart(2,'0'), timeLabel: `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日` });
+                db.chat.push({ me: true, photo: true, img: data, time: now.getHours().toString().padStart(2,'0') + ":" + now.getMinutes().toString().padStart(2,'0'), timeLabel: `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日` });
                 saveData(); renderChat();
                 scheduleReply();
             }).catch(err => alert("发送图片出错：" + (err && err.message || err)));
@@ -5039,7 +5040,7 @@
         }
         function openMyAlbum() {
             const old = document.getElementById("myAlbumOv"); if (old) old.remove();
-            const items = []; (db.chat || []).forEach(m => { if (m && m.me && m.img) items.push(m); });
+            const items = []; const emo = new Set(db.myEmojis || []); (db.chat || []).forEach(m => { if (!m || !m.me || !m.img || m.emoji || m.hideAlbum) return; if (!m.photo && (emo.has(m.img) || /^data:image\/gif/.test(m.img))) return; items.push(m); });
             const ov = document.createElement("div"); ov.id = "myAlbumOv"; ov.style.cssText = "position:fixed;inset:0;z-index:3500;background:var(--bg);color:var(--text-main);display:flex;flex-direction:column;";
             const groups = []; items.slice().reverse().forEach(m => { const k = m.timeLabel || "更早"; let g = groups[groups.length - 1]; if (!g || g.k !== k) { g = { k, a: [] }; groups.push(g); } g.a.push(m); });
             ov.innerHTML = `<div style="display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--border);flex-shrink:0"><div id="albBack" style="font-size:22px;padding:2px 8px;cursor:pointer">‹</div><div style="font-size:16px;font-weight:600">相册</div><div style="font-size:12px;color:var(--text-sub);margin-left:auto">${items.length} 张</div></div><div id="albBody" style="flex:1;overflow-y:auto;padding:10px 12px calc(20px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch"></div>`;
@@ -5047,7 +5048,7 @@
             ov.querySelector("#albBack").onclick = () => ov.remove();
             const body = ov.querySelector("#albBody");
             if (!items.length) { body.innerHTML = '<div style="text-align:center;color:var(--text-sub);font-size:13px;margin-top:80px;line-height:1.8">还没有发出去的图片<br>在聊天里发送的图片会收在这里</div>'; return; }
-            groups.forEach(g => { const h = document.createElement("div"); h.textContent = g.k; h.style.cssText = "font-size:12px;color:var(--text-sub);margin:12px 2px 6px"; body.appendChild(h); const grid = document.createElement("div"); grid.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:4px"; g.a.forEach(m => { const d = document.createElement("div"); d.style.cssText = "aspect-ratio:1/1;border-radius:6px;overflow:hidden;background:var(--panel)"; const im = document.createElement("img"); im.loading = "lazy"; im.decoding = "async"; im.src = m.img; im.style.cssText = "width:100%;height:100%;object-fit:cover;display:block"; d.onclick = () => openImgView(m.img); d.appendChild(im); grid.appendChild(d); }); body.appendChild(grid); });
+            groups.forEach(g => { const h = document.createElement("div"); h.textContent = g.k; h.style.cssText = "font-size:12px;color:var(--text-sub);margin:12px 2px 6px"; body.appendChild(h); const grid = document.createElement("div"); grid.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:4px"; g.a.forEach(m => { const d = document.createElement("div"); d.style.cssText = "aspect-ratio:1/1;border-radius:6px;overflow:hidden;background:var(--panel)"; const im = document.createElement("img"); im.loading = "lazy"; im.decoding = "async"; im.src = m.img; im.style.cssText = "width:100%;height:100%;object-fit:cover;display:block"; let lt = 0, lp = false; d.onclick = () => { if (lp) { lp = false; return; } openImgView(m.img); }; d.addEventListener("touchstart", () => { lp = false; lt = setTimeout(() => { lp = true; if (confirm("从相册里移除这张图片？（聊天里仍然保留）")) { m.hideAlbum = true; saveData(); openMyAlbum(); } }, 650); }, { passive: true }); ["touchend", "touchmove", "touchcancel"].forEach(ev => d.addEventListener(ev, () => clearTimeout(lt), { passive: true })); d.style.cssText += ";-webkit-user-select:none;user-select:none;-webkit-touch-callout:none"; d.appendChild(im); grid.appendChild(d); }); body.appendChild(grid); });
         }
         function openImgView(src, actions) {
             if (!src) return; const old = document.getElementById("imgViewMask"); if (old) old.remove();
@@ -5993,7 +5994,7 @@
             db.myEmojis.forEach((imgData, idx) => {
                 const img = document.createElement("img"); img.src = imgData;
                 img.onclick = () => {
-                    const now = new Date(); db.chat.push({ me: true, img: imgData, time: now.getHours().toString().padStart(2,'0') + ":" + now.getMinutes().toString().padStart(2,'0'), timeLabel: `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日` });
+                    const now = new Date(); db.chat.push({ me: true, emoji: true, img: imgData, time: now.getHours().toString().padStart(2,'0') + ":" + now.getMinutes().toString().padStart(2,'0'), timeLabel: `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日` });
                     closeBottomEmojiModal(); saveData(); renderChat(); scheduleReply();
                 };
                 eBox.appendChild(img);
