@@ -4569,11 +4569,13 @@
                 [[0.58, ["#fff", "#eef2ff", "#d9e2fb"]], [0.72, ["#f6e6a6", "#e9c870", "#fff2c8"]], [0.88, ["#cfd9fa", "#a9b9f2", "#fff"]]].forEach(([fx, cl]) => { foliage(W * fx, fy + 28, 14, 7, 8, 16, GR); florets(W * fx, fy + 26, 15, 11, cl, 24, 3.8); });
                 [[-2.3, -0.3, 78], [-1.75, 0.05, 84], [-1.2, 0.3, 76], [-2.75, -0.45, 64]].forEach(([an, bd, ln]) => frond(W * 0.78, fy + 66, ln, an, bd, "#5aa86e", "#2f7a4e", 16));
                 pot(W * 0.78, fy + 94, 24, 32, ["#fff", "#e9e4d9", "#d3cdc0"]);
+                { const _sv = c; c = document.createElement("canvas").getContext("2d"); try {
                 [[0.52, ["#ffd23f", "#ffb02e", "#fff3b0"]], [0.65, ["#ffffff", "#fff3b0"]], [0.94, ["#ffe27a", "#ffc23f", "#fff0b0"]]].forEach(([fx, pc]) => { foliage(W * fx, fy + 36, 9, 5, 5, 12, GR); daisies(W * fx, fy + 33, 9, 6, 6, 4.2, pc, "#a8651f"); pot(W * fx, fy + 44, 14, 12, ["#e3a06c", "#f0b886", "#c27c48"]); });
                 [[0.72, "sp", ["#7a5ad0", "#a38af0", "#c9b8f8"]], [0.97, "fl", ["#ff8fa6", "#ffc2cf", "#f2637f"]]].forEach(([fx, k, cl]) => { if (k === "sp") { spike(W * fx - 3, fy + 40, 22, cl, 7); spike(W * fx + 3, fy + 40, 17, cl, 6); } else { foliage(W * fx, fy + 36, 8, 5, 5, 11, GR); florets(W * fx, fy + 34, 9, 7, cl, 14, 3.4); } pot(W * fx, fy + 44, 13, 12, ["#e3a06c", "#f0b886", "#c27c48"]); });
                 c.fillStyle = "#ead6b0"; c.fillRect(0, fy + 2, W, 4); c.fillStyle = "rgba(120,80,40,.18)"; c.fillRect(0, fy + 6, W, 2);
                 [[0.04, "fl", ["#ff8a6b", "#ffb199", "#ffd6c4"]], [0.11, "dz", ["#ffd23f", "#ffb02e", "#fff3b0"]], [0.19, "sp", ["#6b4fc0", "#8f74e0", "#b7a3f2"]], [0.27, "fl", ["#f6d4de", "#fbe7ee", "#e8b6c6", "#ffffff"]], [0.72, "dz", ["#ffffff", "#fff3b0"]], [0.79, "fl", ["#8fa4f2", "#b7c4f8", "#d1d9fb"]], [0.86, "sp", ["#ff8fa6", "#ffc2cf", "#f2637f"]], [0.93, "fl", ["#ffd23f", "#ffb02e", "#ff9a3c"]]].forEach(([fx, k, cl]) => { const x = W * fx; if (k === "sp") { spike(x - 3, fy + 2, 24, cl, 8); spike(x + 3, fy + 2, 18, cl, 6); } else if (k === "dz") { foliage(x, fy - 2, 8, 4, 4, 10, GR); daisies(x, fy - 8, 8, 5, 6, 4.2, cl, "#a8651f"); } else { foliage(x, fy - 2, 8, 4, 5, 10, GR); florets(x, fy - 8, 9, 7, cl, 14, 3.4); } pot(x, fy + 2, 13, 11, ["#e3a06c", "#f0b886", "#c27c48"]); });
                 rosette(W * 0.84, fy + 36, 11, "#9fd1b0", "#7fb894"); pot(W * 0.84, fy + 44, 14, 9, ["#f4efe6", "#fffaf0", "#d8d0c0"]);
+                } finally { c = _sv; } }
             });
             // ---- 中：左桌花团、藤篮、右侧大花
             layer(0, () => {
@@ -4604,6 +4606,18 @@
             c.fillStyle = grad(0, fe, 0, H, [[0, "#b88d55"], [1, "#a47a46"]]); c.fillRect(0, fe, W, 16);
             c.fillStyle = "rgba(255,240,205,.45)"; c.fillRect(0, ty, W, 1); c.fillStyle = "rgba(255,235,195,.35)"; c.fillRect(0, fe, W, 1);
             const hz = c.createRadialGradient(W * 0.5, 62, 0, W * 0.5, 62, 150); hz.addColorStop(0, "rgba(255,255,255,.3)"); hz.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = hz; c.fillRect(0, 0, W, 220);
+            // ---- 厚涂：把整幅画用短而粗的笔触重新"刷"一遍，再叠回 45% 原图保留花朵的形状
+            if (c.getImageData) { try {
+                const cw = c.canvas.width, ch = c.canvas.height, sc = cw / W, pr = lkRnd(5), src = document.createElement("canvas"); src.width = cw; src.height = ch; src.getContext("2d").drawImage(c.canvas, 0, 0);
+                const data = c.getImageData(0, 0, cw, ch).data, step = 3.6, pts = [];
+                for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) pts.push([x + (pr() - 0.5) * step, y + (pr() - 0.5) * step]);
+                for (let i = pts.length - 1; i > 0; i--) { const j = Math.floor(pr() * (i + 1)); [pts[i], pts[j]] = [pts[j], pts[i]]; }
+                c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.lineCap = "round";
+                pts.forEach(([x, y]) => { const px = Math.min(cw - 1, Math.max(0, Math.round(x * sc))), py = Math.min(ch - 1, Math.max(0, Math.round(y * sc))), o = (py * cw + px) * 4; if (data[o + 3] < 10) return; const ang = -0.75 + (pr() - 0.5) * 0.9, len = (5 + pr() * 5) * sc, wd = (3.6 + pr() * 2.6) * sc, dx = Math.cos(ang) * len / 2, dy = Math.sin(ang) * len / 2, X = x * sc, Y = y * sc;
+                    c.strokeStyle = `rgba(255,255,255,.05)`; c.lineWidth = wd; c.beginPath(); c.moveTo(X - dx - sc * 0.8, Y - dy - sc * 0.8); c.lineTo(X + dx - sc * 0.8, Y + dy - sc * 0.8); c.stroke();
+                    c.strokeStyle = `rgb(${data[o]},${data[o + 1]},${data[o + 2]})`; c.lineWidth = wd * 0.92; c.beginPath(); c.moveTo(X - dx, Y - dy); c.lineTo(X + dx, Y + dy); c.stroke(); });
+                c.globalAlpha = 0.55; c.drawImage(src, 0, 0); c.globalAlpha = 1; c.restore();
+            } catch (e) { } }
         }
         const lkSpr = {};
         function lkSprite(col) {
