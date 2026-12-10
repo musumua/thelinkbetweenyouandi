@@ -2539,7 +2539,7 @@
             HS.me = { fl: h.me.fl, x: h.me.x, y: h.me.y, out: h.me.out || "", outT: h.me.outT || 0, wp: [], cb: null, face: 1, walking: false, ph: 0, hid: false };
             HS.him = { fl: "up", x: 30 + Math.random() * 40, y: HS_FEET, out: "", wp: [], cb: null, face: -1, walking: false, ph: 0, visitUntil: 0, outUntil: 0, hid: false };
             if (hsSleepTime()) hsSleepOn(HS.him, HS_UP[2], 0);
-            if (h.me.sleep && !HS.me.out) { const rb = hsRoomAt(HS.me.fl, HS.me.x); if (rb && rb.bed) hsSleepOn(HS.me, rb, h.me.slot || 0); HS.me.sleepTs = h.me.sleepTs || 0; }
+            if (h.me.sleep && !HS.me.out) { const ts0 = h.me.sleepTs || 0, rb = hsRoomAt(HS.me.fl, HS.me.x); if (rb && rb.bed) { hsSleepOn(HS.me, rb, h.me.slot || 0); HS.me.sleepTs = ts0; } }
             HS.aiT = performance.now() + 4000; HS.ready = true; hsBuild();
         }
         function hsSave() { if (!db.house) return; db.house.me = { v: 2, fl: HS.me.fl, x: Math.round(HS.me.x), y: Math.round(HS.me.y), out: HS.me.out, sleep: HS.me.sleep ? 1 : 0, slot: HS.me.slot || 0, outT: HS.me.outT || 0, sleepTs: HS.me.sleepTs || 0 }; saveData(); }
@@ -4606,18 +4606,50 @@
             c.fillStyle = grad(0, fe, 0, H, [[0, "#b88d55"], [1, "#a47a46"]]); c.fillRect(0, fe, W, 16);
             c.fillStyle = "rgba(255,240,205,.45)"; c.fillRect(0, ty, W, 1); c.fillStyle = "rgba(255,235,195,.35)"; c.fillRect(0, fe, W, 1);
             const hz = c.createRadialGradient(W * 0.5, 62, 0, W * 0.5, 62, 150); hz.addColorStop(0, "rgba(255,255,255,.3)"); hz.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = hz; c.fillRect(0, 0, W, 220);
-            // ---- 厚涂：把整幅画用短而粗的笔触重新"刷"一遍，再叠回 45% 原图保留花朵的形状
+            // ---- 厚涂：按 Hertzmann 式的分层笔触绘画——大笔铺色、小笔收形，笔触沿形体的等色线走，带厚度的亮暗边
             if (c.getImageData) { try {
-                const cw = c.canvas.width, ch = c.canvas.height, sc = cw / W, pr = lkRnd(5), src = document.createElement("canvas"); src.width = cw; src.height = ch; src.getContext("2d").drawImage(c.canvas, 0, 0);
-                const data = c.getImageData(0, 0, cw, ch).data, step = 3.6, pts = [];
-                for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) pts.push([x + (pr() - 0.5) * step, y + (pr() - 0.5) * step]);
-                for (let i = pts.length - 1; i > 0; i--) { const j = Math.floor(pr() * (i + 1)); [pts[i], pts[j]] = [pts[j], pts[i]]; }
-                c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.lineCap = "round";
-                pts.forEach(([x, y]) => { const px = Math.min(cw - 1, Math.max(0, Math.round(x * sc))), py = Math.min(ch - 1, Math.max(0, Math.round(y * sc))), o = (py * cw + px) * 4; if (data[o + 3] < 10) return; const ang = -0.75 + (pr() - 0.5) * 0.9, len = (5 + pr() * 5) * sc, wd = (3.6 + pr() * 2.6) * sc, dx = Math.cos(ang) * len / 2, dy = Math.sin(ang) * len / 2, X = x * sc, Y = y * sc;
-                    c.strokeStyle = `rgba(255,255,255,.05)`; c.lineWidth = wd; c.beginPath(); c.moveTo(X - dx - sc * 0.8, Y - dy - sc * 0.8); c.lineTo(X + dx - sc * 0.8, Y + dy - sc * 0.8); c.stroke();
-                    c.strokeStyle = `rgb(${data[o]},${data[o + 1]},${data[o + 2]})`; c.lineWidth = wd * 0.92; c.beginPath(); c.moveTo(X - dx, Y - dy); c.lineTo(X + dx, Y + dy); c.stroke(); });
-                c.globalAlpha = 0.55; c.drawImage(src, 0, 0); c.globalAlpha = 1; c.restore();
+                const cw0 = c.canvas.width, ch0 = c.canvas.height, key = cw0 + "x" + ch0 + "x" + W + "x" + H;
+                if (LKG_CACHE.key === key && LKG_CACHE.cv) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(LKG_CACHE.cv, 0, 0); c.restore(); }
+                else if (!LKG_CACHE.busy) { LKG_CACHE.busy = true; const snap = document.createElement("canvas"); snap.width = cw0; snap.height = ch0; snap.getContext("2d").drawImage(c.canvas, 0, 0); lkPaintify(snap, W, H, key, () => { if (typeof lkOpen === "function" && lkOpen() && typeof renderLucky === "function") renderLucky(); }).catch(() => { LKG_CACHE.busy = false; }); }
             } catch (e) { } }
+        }
+        const LKG_CACHE = {};
+        const lkTick = () => new Promise(r => setTimeout(r, 0));
+        async function lkPaintify(snap, W, H, key, done) {
+            const c = snap.getContext("2d"), cw = snap.width, ch = snap.height, sc = cw / W; c.setTransform(sc, 0, 0, sc, 0, 0);
+            const w = Math.round(W), h = Math.round(H), full = c.getImageData(0, 0, cw, ch).data, src = new Uint8ClampedArray(w * h * 4);
+            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = (Math.min(ch - 1, Math.round((y + 0.5) * sc)) * cw + Math.min(cw - 1, Math.round((x + 0.5) * sc))) * 4, q = (y * w + x) * 4; src[q] = full[o]; src[q + 1] = full[o + 1]; src[q + 2] = full[o + 2]; src[q + 3] = 255; }
+            const blur = (a, r) => { r = Math.max(1, Math.round(r)); let cur = a; for (let pass = 0; pass < 2; pass++) { const t = new Float32Array(cur.length), o = new Uint8ClampedArray(cur.length), n = 2 * r + 1;
+                for (let y = 0; y < h; y++) for (let ch3 = 0; ch3 < 3; ch3++) { let sum = 0; for (let k = -r; k <= r; k++) sum += cur[(y * w + Math.min(w - 1, Math.max(0, k))) * 4 + ch3]; for (let x = 0; x < w; x++) { t[(y * w + x) * 4 + ch3] = sum / n; sum += cur[(y * w + Math.min(w - 1, x + r + 1)) * 4 + ch3] - cur[(y * w + Math.max(0, x - r)) * 4 + ch3]; } }
+                for (let x = 0; x < w; x++) for (let ch3 = 0; ch3 < 3; ch3++) { let sum = 0; for (let k = -r; k <= r; k++) sum += t[(Math.min(h - 1, Math.max(0, k)) * w + x) * 4 + ch3]; for (let y = 0; y < h; y++) { o[(y * w + x) * 4 + ch3] = sum / n; sum += t[(Math.min(h - 1, y + r + 1) * w + x) * 4 + ch3] - t[(Math.max(0, y - r) * w + x) * 4 + ch3]; } }
+                for (let i = 3; i < o.length; i += 4) o[i] = 255; cur = o; } return cur; };
+            const rnd = lkRnd(9), lum = (a, i) => a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11;
+            // 底层：重度模糊的"湿底色"
+            const under = blur(src, 6), uc = document.createElement("canvas"); uc.width = w; uc.height = h; uc.getContext("2d").putImageData(new ImageData(under, w, h), 0, 0);
+            c.save(); c.imageSmoothingEnabled = true; c.drawImage(uc, 0, 0, W, H); c.restore(); await lkTick();
+            let curA = under;
+            const sm = document.createElement("canvas"); sm.width = w; sm.height = h; const sctx = sm.getContext("2d"); sctx.putImageData(new ImageData(new Uint8ClampedArray(curA), w, h), 0, 0);
+            for (const [R, lv, T, maxL] of [[5.5, 0, 0, 16], [3.2, 1, 6, 12], [1.8, 2, 4, 8]]) {
+                const ref = blur(src, R * 0.7), step = Math.max(2, Math.round(R)), strokes = [];
+                for (let gy = 0; gy < h; gy += step) { if (((gy / step) | 0) % 6 === 5) await lkTick(); for (let gx = 0; gx < w; gx += step) {
+                    let err = 0, n = 0, bx = gx, by = gy, be = -1;
+                    for (let y = gy; y < Math.min(h, gy + step); y++) for (let x = gx; x < Math.min(w, gx + step); x++) { const q = (y * w + x) * 4, e = Math.abs(ref[q] - curA[q]) + Math.abs(ref[q + 1] - curA[q + 1]) + Math.abs(ref[q + 2] - curA[q + 2]); err += e; n++; if (e > be) { be = e; bx = x; by = y; } }
+                    if (lv > 0 && err / n / 3 < T) continue;
+                    let x = bx, y = by, q0 = (y * w + x) * 4; const col = [ref[q0], ref[q0 + 1], ref[q0 + 2]], pts = [[x, y]]; let dx = 0, dy = 0;
+                    for (let i = 0; i < maxL; i++) { const xi = Math.min(w - 2, Math.max(1, Math.round(x))), yi = Math.min(h - 2, Math.max(1, Math.round(y))), gxv = lum(ref, (yi * w + xi + 1) * 4) - lum(ref, (yi * w + xi - 1) * 4), gyv = lum(ref, ((yi + 1) * w + xi) * 4) - lum(ref, ((yi - 1) * w + xi) * 4), gm = Math.hypot(gxv, gyv);
+                        let nx, ny; if (gm < 1.2) { if (i === 0) { nx = Math.cos(-0.6); ny = Math.sin(-0.6); } else { nx = dx; ny = dy; } } else { nx = -gyv / gm; ny = gxv / gm; if (i > 0 && nx * dx + ny * dy < 0) { nx = -nx; ny = -ny; } if (i === 0 && nx < 0) { nx = -nx; ny = -ny; } }
+                        if (i > 0) { nx = nx * 0.6 + dx * 0.4; ny = ny * 0.6 + dy * 0.4; const m = Math.hypot(nx, ny) || 1; nx /= m; ny /= m; }
+                        dx = nx; dy = ny; x += dx * R * 0.7; y += dy * R * 0.7; if (x < 0 || y < 0 || x >= w || y >= h) break; const qn = (Math.round(y) * w + Math.round(x)) * 4;
+                        if (i >= 2 && (Math.abs(ref[qn] - col[0]) + Math.abs(ref[qn + 1] - col[1]) + Math.abs(ref[qn + 2] - col[2])) > 60 + lv * 10) break; pts.push([x, y]); }
+                    strokes.push({ pts, col });
+                } }
+                for (let i = strokes.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [strokes[i], strokes[j]] = [strokes[j], strokes[i]]; }
+                const draw = (ctx, st, off, wd, style) => { ctx.strokeStyle = style; ctx.lineWidth = wd; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); st.pts.forEach(([x, y], i) => i ? ctx.lineTo(x + off, y + off) : ctx.moveTo(x + off, y + off)); if (st.pts.length === 1) ctx.lineTo(st.pts[0][0] + off + 0.1, st.pts[0][1] + off); ctx.stroke(); };
+                for (let si = 0; si < strokes.length; si++) { if (si % 260 === 259) await lkTick(); const st = strokes[si]; const j = (rnd() - 0.5) * 12, L = st.col[0] * 0.3 + st.col[1] * 0.59 + st.col[2] * 0.11, f = v => Math.max(0, Math.min(255, L + (v - L) * 1.2 + j)) | 0, rgb = `rgb(${f(st.col[0])},${f(st.col[1])},${f(st.col[2])})`, wd = R * 2 * (0.85 + rnd() * 0.3);
+                    if (lv < 2) draw(c, st, R * 0.22, wd, "rgba(40,25,10,.10)"); draw(c, st, 0, wd, rgb); draw(sctx, st, 0, wd, rgb); if (lv < 2) draw(c, st, -R * 0.28, wd * 0.34, "rgba(255,255,255,.16)"); }
+                curA = new Uint8ClampedArray(sctx.getImageData(0, 0, w, h).data);
+            }
+            LKG_CACHE.key = key; LKG_CACHE.cv = snap; LKG_CACHE.busy = false; if (done) done();
         }
         const lkSpr = {};
         function lkSprite(col) {
