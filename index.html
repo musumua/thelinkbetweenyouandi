@@ -2539,15 +2539,18 @@
             HS.me = { fl: h.me.fl, x: h.me.x, y: h.me.y, out: h.me.out || "", outT: h.me.outT || 0, wp: [], cb: null, face: 1, walking: false, ph: 0, hid: false };
             HS.him = { fl: "up", x: 30 + Math.random() * 40, y: HS_FEET, out: "", wp: [], cb: null, face: -1, walking: false, ph: 0, visitUntil: 0, outUntil: 0, hid: false };
             if (hsSleepTime()) hsSleepOn(HS.him, HS_UP[2], 0);
-            if (h.me.sleep && !HS.me.out) { const ts0 = h.me.sleepTs || 0, rb = hsRoomAt(HS.me.fl, HS.me.x); if (rb && rb.bed) { hsSleepOn(HS.me, rb, h.me.slot || 0); HS.me.sleepTs = ts0; } }
+            if (h.me.sleep && !HS.me.out) { const ts0 = h.me.sleepV === 3 ? (h.me.sleepTs || 0) : 0, rb = hsRoomAt(HS.me.fl, HS.me.x); if (rb && rb.bed) { HS.restoring = true; hsSleepOn(HS.me, rb, h.me.slot || 0); HS.restoring = false; HS.me.sleepTs = ts0; } }
             HS.aiT = performance.now() + 4000; HS.ready = true; hsBuild();
         }
-        function hsSave() { if (!db.house) return; db.house.me = { v: 2, fl: HS.me.fl, x: Math.round(HS.me.x), y: Math.round(HS.me.y), out: HS.me.out, sleep: HS.me.sleep ? 1 : 0, slot: HS.me.slot || 0, outT: HS.me.outT || 0, sleepTs: HS.me.sleepTs || 0 }; saveData(); }
+        function hsSave() { if (!db.house) return; db.house.me = { v: 2, fl: HS.me.fl, x: Math.round(HS.me.x), y: Math.round(HS.me.y), out: HS.me.out, sleep: HS.me.sleep ? 1 : 0, slot: HS.me.slot || 0, outT: HS.me.outT || 0, sleepTs: HS.me.sleepTs || 0, sleepV: 3 }; saveData(); }
         function hsBuild() {
             ["up", "lo"].forEach(fl => { const inn = document.getElementById(fl === "up" ? "hsUpIn" : "hsLoIn"); if (!inn) return; inn.querySelectorAll(".hs-lab").forEach(e => e.remove()); HS_FLOORS[fl].rooms.forEach(rm => { const l = document.createElement("div"); l.className = "hs-lab"; l.dataset.x = rm.x; l.textContent = rm.name; inn.appendChild(l); }); });
             HS.s = 0;
         }
-        function hsSleepOn(e, rm, slot) { e.sleepT = performance.now(); const sl = rm.bed.slots[slot]; e.sleep = true; e.slot = slot; e.x = rm.x + sl[0]; e.y = sl[1]; e.wp = []; e.walking = false; e.face = 1; if (e === HS.me) { e.sleepTs = Date.now(); hsSave(); } }
+        function hsSleepOn(e, rm, slot) { e.sleepT = performance.now(); const sl = rm.bed.slots[slot]; e.sleep = true; e.slot = slot; e.x = rm.x + sl[0]; e.y = sl[1]; e.wp = []; e.walking = false; e.face = 1; if (e === HS.me && !HS.restoring) { e.sleepTs = Date.now(); hsSave(); } }
+        function hsWakeDue(ts) { const n = new Date(), t10 = new Date(); t10.setHours(10, 0, 0, 0); return n.getHours() >= 10 && n.getHours() < 23 && (ts || 0) < t10.getTime(); }
+        function hsWakeCheck() { try { if (!db || !db.house || !db.house.me || !db.house.me.sleep) return; if (HS.ready && HS.me) { if (HS.me.sleep && !HS.me.out && hsWakeDue(HS.me.sleepTs)) hsWake(HS.me); return; } const m = db.house.me; if (m.out) return; if (hsWakeDue(m.sleepV === 3 ? m.sleepTs : 0)) { m.sleep = 0; saveData(); } } catch (e) { } }
+        setInterval(hsWakeCheck, 20000); document.addEventListener("visibilitychange", () => { if (!document.hidden) hsWakeCheck(); }); setTimeout(hsWakeCheck, 3000);
         function hsWake(e) { if (!e.sleep) return; const rm = hsRoomAt(e.fl, e.x), b = rm.bed; e.sleep = false; if (b) { e.x = rm.x + b.x + b.w / 2 + (e.slot ? 10 : -10); e.y = b.y + b.h + 4; } if (e === HS.me) hsSave(); }
         function hsSegHit(ax, ay, bx, by, r) { for (let i = 0; i <= 24; i++) { const x = ax + (bx - ax) * i / 24, y = ay + (by - ay) * i / 24; if (x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h) return true; } return false; }
         function hsDetour(rm, a, b) { const bd = rm.bed; if (!bd) return []; const r = { x: rm.x + bd.x - 3, y: bd.y - 3, w: bd.w + 6, h: bd.h + 6 }; if (!hsSegHit(a.x, a.y, b.x, b.y, r)) return []; const yb = r.y + r.h + 1, BL = { x: r.x, y: yb }, BR = { x: r.x + r.w, y: yb }; let best = null, bl = 1e9; [[BL], [BR], [BL, BR], [BR, BL]].forEach(c => { let ok = true, len = 0, p = a; c.concat([b]).forEach(q => { if (hsSegHit(p.x, p.y, q.x, q.y, r)) ok = false; len += Math.hypot(q.x - p.x, q.y - p.y); p = q; }); if (ok && len < bl) { bl = len; best = c; } }); return best || [BL, BR]; }
@@ -2649,7 +2652,7 @@
         }
         function hsAI(now) {
             const him = HS.him, me = HS.me;
-            if (me.sleep && !me.out) { const t10 = new Date(); t10.setHours(10, 0, 0, 0); const hh = new Date().getHours(); if (hh >= 10 && hh < 23 && (me.sleepTs || 0) < t10.getTime()) { hsWake(me); return; } }
+            if (me.sleep && !me.out && hsWakeDue(me.sleepTs)) { hsWake(me); return; }
             if (me.out) { if (!me.outT) me.outT = Date.now(); if (Date.now() - me.outT > 20 * 60000) { hsComeHome(); return; } }
             if (hsSleepTime() && !him.sleep && !him.out && !him.walking && !him.hid && now > (HS.nightT || 0)) { HS.nightT = now + 2500; const bd = HS_UP[2], bx = bd.x + bd.bed.slots[0][0], by = bd.bed.y + bd.bed.h + 4; if (him.fl === "lo") hsTele(him, "up", bx, by, () => hsSleepOn(him, bd, 0)); else hsGo(him, bx, by, () => hsSleepOn(him, bd, 0)); return; }
             if (now < HS.aiT) return; HS.aiT = now + 5000 + Math.random() * 9000;
