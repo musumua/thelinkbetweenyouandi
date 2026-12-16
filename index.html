@@ -2539,18 +2539,20 @@
             HS.me = { fl: h.me.fl, x: h.me.x, y: h.me.y, out: h.me.out || "", outT: h.me.outT || 0, wp: [], cb: null, face: 1, walking: false, ph: 0, hid: false };
             HS.him = { fl: "up", x: 30 + Math.random() * 40, y: HS_FEET, out: "", wp: [], cb: null, face: -1, walking: false, ph: 0, visitUntil: 0, outUntil: 0, hid: false };
             if (hsSleepTime()) hsSleepOn(HS.him, HS_UP[2], 0);
-            if (h.me.sleep && !HS.me.out) { const ts0 = h.me.sleepV === 3 ? (h.me.sleepTs || 0) : 0, rb = hsRoomAt(HS.me.fl, HS.me.x); if (rb && rb.bed) { HS.restoring = true; hsSleepOn(HS.me, rb, h.me.slot || 0); HS.restoring = false; HS.me.sleepTs = ts0; } }
-            HS.aiT = performance.now() + 4000; HS.ready = true; hsBuild();
+            if (h.me.sleep && !HS.me.out) { const ts0 = h.me.sleepV === 3 && h.me.sleepTs ? h.me.sleepTs : Date.now(), rb = hsRoomAt(HS.me.fl, HS.me.x); if (rb && rb.bed) { HS.restoring = true; hsSleepOn(HS.me, rb, h.me.slot || 0); HS.restoring = false; HS.me.sleepTs = ts0; } }
+            HS.aiT = performance.now() + 4000; HS.ready = true; hsBuild(); if (HS.me.sleep) { if (h.me.sleepV !== 3) hsSave(); hsWakeCheck(); hsWakeSched(); }
         }
         function hsSave() { if (!db.house) return; db.house.me = { v: 2, fl: HS.me.fl, x: Math.round(HS.me.x), y: Math.round(HS.me.y), out: HS.me.out, sleep: HS.me.sleep ? 1 : 0, slot: HS.me.slot || 0, outT: HS.me.outT || 0, sleepTs: HS.me.sleepTs || 0, sleepV: 3 }; saveData(); }
         function hsBuild() {
             ["up", "lo"].forEach(fl => { const inn = document.getElementById(fl === "up" ? "hsUpIn" : "hsLoIn"); if (!inn) return; inn.querySelectorAll(".hs-lab").forEach(e => e.remove()); HS_FLOORS[fl].rooms.forEach(rm => { const l = document.createElement("div"); l.className = "hs-lab"; l.dataset.x = rm.x; l.textContent = rm.name; inn.appendChild(l); }); });
             HS.s = 0;
         }
-        function hsSleepOn(e, rm, slot) { e.sleepT = performance.now(); const sl = rm.bed.slots[slot]; e.sleep = true; e.slot = slot; e.x = rm.x + sl[0]; e.y = sl[1]; e.wp = []; e.walking = false; e.face = 1; if (e === HS.me && !HS.restoring) { e.sleepTs = Date.now(); hsSave(); } }
-        function hsWakeDue(ts) { const n = new Date(), t10 = new Date(); t10.setHours(10, 0, 0, 0); return n.getHours() >= 10 && n.getHours() < 23 && (ts || 0) < t10.getTime(); }
-        function hsWakeCheck() { try { if (!db || !db.house || !db.house.me || !db.house.me.sleep) return; if (HS.ready && HS.me) { if (HS.me.sleep && !HS.me.out && hsWakeDue(HS.me.sleepTs)) hsWake(HS.me); return; } const m = db.house.me; if (m.out) return; if (hsWakeDue(m.sleepV === 3 ? m.sleepTs : 0)) { m.sleep = 0; saveData(); } } catch (e) { } }
-        setInterval(hsWakeCheck, 20000); document.addEventListener("visibilitychange", () => { if (!document.hidden) hsWakeCheck(); }); setTimeout(hsWakeCheck, 3000);
+        function hsSleepOn(e, rm, slot) { e.sleepT = performance.now(); const sl = rm.bed.slots[slot]; e.sleep = true; e.slot = slot; e.x = rm.x + sl[0]; e.y = sl[1]; e.wp = []; e.walking = false; e.face = 1; if (e === HS.me && !HS.restoring) { e.sleepTs = Date.now(); hsSave(); hsWakeSched(); } }
+        function hsWakeAt(ts) { const d = new Date(ts || 0); d.setHours(10, 0, 0, 0); if (d.getTime() <= (ts || 0)) d.setDate(d.getDate() + 1); return d.getTime(); }
+        function hsWakeDue(ts) { return !!ts && Date.now() >= hsWakeAt(ts); }
+        function hsWakeCheck() { try { if (!db || !db.house || !db.house.me || !db.house.me.sleep) return; if (HS.ready && HS.me) { if (HS.me.sleep && !HS.me.out && hsWakeDue(HS.me.sleepTs)) hsWake(HS.me); } else { const m = db.house.me; if (!m.out && m.sleepV === 3 && hsWakeDue(m.sleepTs)) { m.sleep = 0; saveData(); } } } catch (e) { } }
+        let hsWakeTm = 0; function hsWakeSched() { clearTimeout(hsWakeTm); const ts = HS.me && HS.me.sleep ? HS.me.sleepTs : 0; if (!ts) return; hsWakeTm = setTimeout(hsWakeCheck, Math.max(1000, hsWakeAt(ts) - Date.now() + 500)); }
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) { hsWakeCheck(); hsWakeSched(); } });
         function hsWake(e) { if (!e.sleep) return; const rm = hsRoomAt(e.fl, e.x), b = rm.bed; e.sleep = false; if (b) { e.x = rm.x + b.x + b.w / 2 + (e.slot ? 10 : -10); e.y = b.y + b.h + 4; } if (e === HS.me) hsSave(); }
         function hsSegHit(ax, ay, bx, by, r) { for (let i = 0; i <= 24; i++) { const x = ax + (bx - ax) * i / 24, y = ay + (by - ay) * i / 24; if (x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h) return true; } return false; }
         function hsDetour(rm, a, b) { const bd = rm.bed; if (!bd) return []; const r = { x: rm.x + bd.x - 3, y: bd.y - 3, w: bd.w + 6, h: bd.h + 6 }; if (!hsSegHit(a.x, a.y, b.x, b.y, r)) return []; const yb = r.y + r.h + 1, BL = { x: r.x, y: yb }, BR = { x: r.x + r.w, y: yb }; let best = null, bl = 1e9; [[BL], [BR], [BL, BR], [BR, BL]].forEach(c => { let ok = true, len = 0, p = a; c.concat([b]).forEach(q => { if (hsSegHit(p.x, p.y, q.x, q.y, r)) ok = false; len += Math.hypot(q.x - p.x, q.y - p.y); p = q; }); if (ok && len < bl) { bl = len; best = c; } }); return best || [BL, BR]; }
@@ -2652,7 +2654,7 @@
         }
         function hsAI(now) {
             const him = HS.him, me = HS.me;
-            if (me.sleep && !me.out && hsWakeDue(me.sleepTs)) { hsWake(me); return; }
+            
             if (me.out) { if (!me.outT) me.outT = Date.now(); if (Date.now() - me.outT > 20 * 60000) { hsComeHome(); return; } }
             if (hsSleepTime() && !him.sleep && !him.out && !him.walking && !him.hid && now > (HS.nightT || 0)) { HS.nightT = now + 2500; const bd = HS_UP[2], bx = bd.x + bd.bed.slots[0][0], by = bd.bed.y + bd.bed.h + 4; if (him.fl === "lo") hsTele(him, "up", bx, by, () => hsSleepOn(him, bd, 0)); else hsGo(him, bx, by, () => hsSleepOn(him, bd, 0)); return; }
             if (now < HS.aiT) return; HS.aiT = now + 5000 + Math.random() * 9000;
@@ -4532,17 +4534,17 @@
             const layer = (px, fn) => { if (!canBlur || !px) { fn(); return; } const off = document.createElement("canvas"); off.width = main.canvas.width; off.height = main.canvas.height; const oc = off.getContext("2d"); oc.setTransform(main.getTransform()); const sv = c; c = oc; try { fn(); } finally { c = sv; } main.save(); main.setTransform(1, 0, 0, 1, 0, 0); main.filter = `blur(${px * (main.canvas.width / W)}px)`; main.drawImage(off, 0, 0); main.restore(); };
             const pick = a => a[Math.floor(rnd() * a.length)];
             const leaf = (x, y, len, ang, wd, c1, c2, vein) => { c.save(); c.translate(x, y); c.rotate(ang); c.fillStyle = grad(0, -wd, 0, wd, [[0, c1], [1, c2]]); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(len * 0.25, -wd * 1.1, len * 0.7, -wd * 0.9, len, 0); c.bezierCurveTo(len * 0.7, wd * 0.9, len * 0.25, wd * 1.1, 0, 0); c.fill(); if (vein) { c.strokeStyle = "rgba(255,255,255,.28)"; c.lineWidth = 0.8; c.beginPath(); c.moveTo(0, 0); c.lineTo(len * 0.92, 0); c.stroke(); } c.restore(); };
-            const florets = (x, y, rx, ry, cols, n, r) => { for (let i = 0; i < n; i++) { const a = rnd() * TAU, d = Math.sqrt(rnd()), px = x + Math.cos(a) * rx * d, py = y + Math.sin(a) * ry * d, light = (px - x) / rx * -0.5 + (py - y) / ry * -0.5, col = pick(cols); c.fillStyle = col; for (let k = 0; k < 4; k++) { const q = k * 1.5708 + rnd() * 0.8; c.beginPath(); c.arc(px + Math.cos(q) * r * 0.6, py + Math.sin(q) * r * 0.6, r * 0.62, 0, TAU); c.fill(); } c.fillStyle = light > 0 ? "rgba(255,255,255,.4)" : "rgba(40,30,80,.18)"; c.beginPath(); c.arc(px, py, r * 0.55, 0, TAU); c.fill(); c.fillStyle = "rgba(255,250,220,.8)"; c.beginPath(); c.arc(px, py, r * 0.2, 0, TAU); c.fill(); } };
-            const foliage = (x, y, rx, ry, n, lenA, cols) => { for (let i = 0; i < n; i++) { const a = rnd() * TAU, d = Math.sqrt(rnd()); const cc = pick(cols); leaf(x + Math.cos(a) * rx * d, y + Math.sin(a) * ry * d, lenA * (0.7 + rnd() * 0.7), rnd() * TAU, lenA * 0.22, cc[0], cc[1], false); } };
+            const florets = (x, y, rx, ry, cols, n, r) => { n = Math.round(n * 1.9); rx *= 1.12; ry *= 1.1; for (let i = 0; i < n; i++) { const a = rnd() * TAU, d = Math.sqrt(rnd()), px = x + Math.cos(a) * rx * d, py = y + Math.sin(a) * ry * d, light = (px - x) / rx * -0.5 + (py - y) / ry * -0.5, col = pick(cols); c.fillStyle = col; for (let k = 0; k < 4; k++) { const q = k * 1.5708 + rnd() * 0.8; c.beginPath(); c.arc(px + Math.cos(q) * r * 0.6, py + Math.sin(q) * r * 0.6, r * 0.62, 0, TAU); c.fill(); } c.fillStyle = light > 0 ? "rgba(255,255,255,.4)" : "rgba(40,30,80,.18)"; c.beginPath(); c.arc(px, py, r * 0.55, 0, TAU); c.fill(); c.fillStyle = "rgba(255,250,220,.8)"; c.beginPath(); c.arc(px, py, r * 0.2, 0, TAU); c.fill(); } };
+            const foliage = (x, y, rx, ry, n, lenA, cols) => { for (let i = 0; i < n; i++) { rnd(); rnd(); rnd(); rnd(); rnd(); } const g = grad(0, y - ry * 0.9, 0, y + ry * 0.9, [[0, "#6fb97a"], [1, "#2f7a4c"]]); c.fillStyle = g; c.beginPath(); c.ellipse(x, y + ry * 0.15, rx * 0.8, ry * 0.85, 0, 0, TAU); c.fill(); };
             const GR = [["#79c37f", "#3f8a55"], ["#5aa86a", "#2c7048"], ["#9ad48a", "#4f9a60"], ["#4d9a5e", "#256a42"]];
             const pot = (x, y, w, h, col) => { c.fillStyle = col[1]; c.beginPath(); c.moveTo(x - w / 2, y - h); c.lineTo(x + w / 2, y - h); c.lineTo(x + w * 0.4, y); c.lineTo(x - w * 0.4, y); c.closePath(); c.fill(); c.fillStyle = col[0]; c.beginPath(); c.moveTo(x - w / 2, y - h); c.lineTo(x - w * 0.1, y - h); c.lineTo(x - w * 0.14, y); c.lineTo(x - w * 0.4, y); c.closePath(); c.fill(); c.fillStyle = col[2]; c.fillRect(x - w / 2 - 1, y - h, w + 2, Math.max(3, h * 0.13)); };
             const wick = (x, y, w, h) => { c.fillStyle = grad(x - w / 2, 0, x + w / 2, 0, [[0, "#d1a96f"], [0.5, "#efcf98"], [1, "#b18650"]]); c.beginPath(); c.moveTo(x - w / 2, y - h); c.lineTo(x + w / 2, y - h); c.lineTo(x + w * 0.46, y); c.lineTo(x - w * 0.46, y); c.closePath(); c.fill(); c.strokeStyle = "rgba(120,80,35,.4)"; c.lineWidth = 1; for (let i = 1; i < h / 7; i++) { c.beginPath(); c.moveTo(x - w / 2, y - h + i * 7); c.lineTo(x + w / 2, y - h + i * 7); c.stroke(); } };
             const frond = (x, y, len, ang, bend, c1, c2, lw) => { const N = 14; let px = x, py = y; for (let i = 1; i <= N; i++) { const t = i / N, a = ang + bend * t * t, sx = px + Math.cos(a) * len / N, sy = py + Math.sin(a) * len / N; c.strokeStyle = c2; c.lineWidth = 1.5; c.beginPath(); c.moveTo(px, py); c.lineTo(sx, sy); c.stroke(); const ll = (lw || 17) * Math.sin(Math.PI * Math.min(1, t * 0.85 + 0.15)) + 3; leaf(sx, sy, ll, a - 1.1, 2.4, c1, c2, false); leaf(sx, sy, ll, a + 1.1, 2.4, c1, c2, false); px = sx; py = sy; } };
-            const lamp = (x, len, sc) => { c.strokeStyle = "#202226"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, len); c.stroke(); const g = c.createRadialGradient(x, len + 26 * sc, 0, x, len + 26 * sc, 80 * sc); g.addColorStop(0, "rgba(255,238,190,.5)"); g.addColorStop(1, "rgba(255,238,190,0)"); c.fillStyle = g; c.fillRect(x - 80 * sc, len - 30, 160 * sc, 140 * sc); c.fillStyle = "#26282c"; c.beginPath(); c.ellipse(x, len + 18 * sc, 30 * sc, 20 * sc, 0, Math.PI, 0); c.fill(); c.fillStyle = "#3c3f45"; c.beginPath(); c.ellipse(x - 9 * sc, len + 8 * sc, 11 * sc, 4.5 * sc, -0.3, 0, TAU); c.fill(); c.fillStyle = "#fff5d2"; c.beginPath(); c.ellipse(x, len + 19 * sc, 20 * sc, 3.5 * sc, 0, 0, TAU); c.fill(); };
+            const lamp = (x, len, sc) => { c.strokeStyle = "#202226"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, len); c.stroke(); { const hy = len + 22 * sc, R = 185 * sc, g = c.createRadialGradient(x, hy, 0, x, hy, R); g.addColorStop(0, "rgba(255,236,170,.95)"); g.addColorStop(0.2, "rgba(255,228,150,.7)"); g.addColorStop(0.55, "rgba(255,222,150,.3)"); g.addColorStop(1, "rgba(255,222,150,0)"); c.save(); c.fillStyle = g; c.fillRect(x - R, hy - R, 2 * R, 2 * R); c.restore(); } c.fillStyle = "#26282c"; c.beginPath(); c.ellipse(x, len + 18 * sc, 30 * sc, 20 * sc, 0, Math.PI, 0); c.fill(); c.fillStyle = "#3c3f45"; c.beginPath(); c.ellipse(x - 9 * sc, len + 8 * sc, 11 * sc, 4.5 * sc, -0.3, 0, TAU); c.fill(); c.fillStyle = "#fff5d2"; c.beginPath(); c.ellipse(x, len + 19 * sc, 20 * sc, 3.5 * sc, 0, 0, TAU); c.fill(); };
             const table = (x0, x1, y) => { c.fillStyle = "#c8a572"; [x0 + 8, x1 - 12].forEach(lx => c.fillRect(lx, y + 12, 4, ty - y - 12)); c.fillStyle = "#f3e2c0"; c.fillRect(x0, y, x1 - x0, 4); c.fillStyle = "#dfc193"; c.fillRect(x0, y + 4, x1 - x0, 7); c.fillStyle = "#c9a874"; c.fillRect(x0, y + 11, x1 - x0, 2); c.fillStyle = "rgba(255,255,255,.5)"; c.fillRect(x0, y, x1 - x0, 1); };
             const spike = (x, yb, h, cols, n) => { c.strokeStyle = "#5b9f68"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, yb); c.lineTo(x, yb - h); c.stroke(); for (let i = 0; i < n; i++) { const t = i / n, y = yb - h * (0.35 + 0.65 * t), r = 3.6 * (1 - t * 0.45); [-1, 1].forEach(sd => { c.fillStyle = pick(cols); c.beginPath(); c.arc(x + sd * (1 - t) * 2.8, y + rnd() * 2, r, 0, TAU); c.fill(); }); } };
             const daisy = (x, y, r, pc, cc) => { for (let k = 0; k < 10; k++) { const a = k * TAU / 10; c.fillStyle = pc; c.beginPath(); c.ellipse(x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62, r * 0.5, r * 0.22, a, 0, TAU); c.fill(); } c.fillStyle = cc; c.beginPath(); c.arc(x, y, r * 0.34, 0, TAU); c.fill(); };
-            const daisies = (x, y, rx, ry, n, r, pc, cc) => { for (let i = 0; i < n; i++) { const a = rnd() * TAU, d = Math.sqrt(rnd()); daisy(x + Math.cos(a) * rx * d, y + Math.sin(a) * ry * d, r * (0.8 + rnd() * 0.4), pick(pc), cc); } };
+            const daisies = (x, y, rx, ry, n, r, pc, cc) => { n = Math.round(n * 1.8); for (let i = 0; i < n; i++) { const a = rnd() * TAU, d = Math.sqrt(rnd()); daisy(x + Math.cos(a) * rx * d, y + Math.sin(a) * ry * d, r * (0.8 + rnd() * 0.4), pick(pc), cc); } };
             const rosette = (x, y, r, c1, c2) => { for (let k = 0; k < 3; k++) { const rr = r * (1 - k * 0.3), n = 8 - k * 2; for (let i = 0; i < n; i++) { const a = i * TAU / n + k * 0.4; c.fillStyle = k % 2 ? c2 : c1; c.beginPath(); c.ellipse(x + Math.cos(a) * rr * 0.5, y + Math.sin(a) * rr * 0.32, rr * 0.5, rr * 0.2, a, 0, TAU); c.fill(); } } };
             const fy = ty * 0.52;
             // ---- 远：玻璃钢框墙（虚化）
@@ -4557,11 +4559,10 @@
                     pf.forEach(([x, y, r]) => { c.fillStyle = "#c3dcf3"; c.beginPath(); c.arc(x, y + r * 0.28, r, 0, TAU); c.fill(); }); pf.forEach(([x, y, r]) => { c.fillStyle = "#ffffff"; c.beginPath(); c.arc(x, y, r * 0.95, 0, TAU); c.fill(); });
                     pf.forEach(([x, y, r]) => { for (let q = 0; q < 4; q++) stroke(x - r * 0.6 + sr() * r * 0.4, y - r * 0.5 + q * r * 0.35, r * 0.9, -0.2 + (sr() - 0.5) * 0.3, 3 + sr() * 4, sp(["#ffffff", "#fff9ea", "#eef7ff", "#dcecfa"]), 0.8); }); };
                 cloud(W * 0.2, sh * 0.34, 1.05); cloud(W * 0.64, sh * 0.2, 0.9); cloud(W * 0.9, sh * 0.5, 0.8); cloud(W * 0.42, sh * 0.62, 0.7);
-                { const g = c.createRadialGradient(W * 0.92, -10, 0, W * 0.92, -10, W * 0.6); g.addColorStop(0, "rgba(255,248,215,.95)"); g.addColorStop(1, "rgba(255,248,215,0)"); c.fillStyle = g; c.fillRect(0, 0, W, sh); for (let n = 0; n < 40; n++) stroke(W * (0.62 + sr() * 0.4), sr() * sh * 0.5, 14 + sr() * 18, 0.6 + sr() * 0.4, 5 + sr() * 7, sp(["#fff6cf", "#fffbe8", "#ffffff"]), 0.45); }
             });
             layer(0.6, () => {
                 const fr = (fn) => { c.strokeStyle = "rgba(168,138,100,.55)"; c.lineWidth = 6; fn(); c.strokeStyle = "rgba(255,252,244,.98)"; c.lineWidth = 4; fn(); };
-                fr(() => { for (let q = 0; q <= 4; q++) { const x = Math.min(W - 2, Math.max(2, W * q / 4 + (q % 2 ? -6 : 4))); c.beginPath(); c.moveTo(x, 0); c.lineTo(x, fy + 24); c.stroke(); } [fy * 0.38, fy * 0.72].forEach(y => { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }); });
+                fr(() => { for (let q = 0; q <= 4; q++) { const x = q === 0 ? 2 : q === 4 ? W - 2 : W * q / 4; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, fy + 24); c.stroke(); } [fy * 0.38, fy * 0.72].forEach(y => { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }); });
             });
             // ---- 地面：蓝灰石板 + 阳光斑
             c.fillStyle = grad(0, fy + 24, 0, ty, [[0, "#eadcc4"], [1, "#d2bd9c"]]); c.fillRect(0, fy + 24, W, ty - fy);
@@ -4600,8 +4601,6 @@
             lamp(W * 0.17, 8, 0.95); lamp(W * 0.93, 0, 0.7);
             // ---- 光：只有一个方向的暖色天光（右上），不再有光束和光斑
             c.save(); c.globalCompositeOperation = "screen"; { const lg = c.createRadialGradient(W * 0.88, -20, 0, W * 0.88, -20, W * 0.95); lg.addColorStop(0, "rgba(255,240,200,.55)"); lg.addColorStop(1, "rgba(255,240,200,0)"); c.fillStyle = lg; c.fillRect(0, 0, W, ty); } c.restore();
-            // ---- 柔和阳光：右上斜射的宽光带 + 空气中的细小浮尘
-            layer(6, () => { c.save(); c.globalCompositeOperation = "screen"; [[0.0, 0.2, 0.3, 1], [0.2, 0.15, 0.2, 1], [0.72, 0.2, 0.3, -1], [0.92, 0.16, 0.22, -1]].forEach(([x0, wd, al, dr]) => { const gx = W * x0, gw = W * wd, sh = dr * W * 0.42, g = c.createLinearGradient(gx, 0, gx + sh, ty); g.addColorStop(0, `rgba(255,236,185,${al})`); g.addColorStop(1, "rgba(255,236,185,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx + gw, 0); c.lineTo(gx + gw + sh, ty); c.lineTo(gx + sh, ty); c.closePath(); c.fill(); }); c.restore(); });
             // ---- 原木桌面：台面（浅）+ 前沿厚度（略深），带细木纹和窗光反射
             const fe = H - 16;
             c.fillStyle = grad(0, ty, 0, fe, [[0, "#dcb67e"], [1, "#cda46c"]]); c.fillRect(0, ty, W, fe - ty);
@@ -4611,7 +4610,7 @@
             const hz = c.createRadialGradient(W * 0.5, 62, 0, W * 0.5, 62, 150); hz.addColorStop(0, "rgba(255,255,255,.3)"); hz.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = hz; c.fillRect(0, 0, W, 220);
             // ---- 厚涂：按 Hertzmann 式的分层笔触绘画——大笔铺色、小笔收形，笔触沿形体的等色线走，带厚度的亮暗边
             if (c.getImageData) { try {
-                const cw0 = c.canvas.width, ch0 = c.canvas.height, key = cw0 + "x" + ch0 + "x" + W + "x" + H;
+                const cw0 = c.canvas.width, ch0 = c.canvas.height, key = "v4|" + cw0 + "x" + ch0 + "x" + W + "x" + H;
                 if (LKG_CACHE.key === key && LKG_CACHE.cv) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(LKG_CACHE.cv, 0, 0); c.restore(); }
                 else if (!LKG_CACHE.busy) { LKG_CACHE.busy = true; const snap = document.createElement("canvas"); snap.width = cw0; snap.height = ch0; snap.getContext("2d").drawImage(c.canvas, 0, 0); lkPaintify(snap, W, H, key, () => { if (typeof lkOpen === "function" && lkOpen() && typeof renderLucky === "function") renderLucky(); }).catch(() => { LKG_CACHE.busy = false; }); }
             } catch (e) { } }
@@ -4659,11 +4658,11 @@
             if (lkSpr[col]) return lkSpr[col]; const S = 96, k = document.createElement("canvas"); k.width = k.height = S; const c = k.getContext("2d"); c.translate(S / 2, S / 2 + 3);
             const R = 42, r = 25, v = []; for (let i = 0; i < 10; i++) { const a = -1.5708 + i * Math.PI / 5, rr = i % 2 ? r : R; v.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
             const path = () => { c.beginPath(); const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], s0 = m(v[9], v[0]); c.moveTo(s0[0], s0[1]); for (let i = 0; i < 10; i++) c.arcTo(v[i][0], v[i][1], v[(i + 1) % 10][0], v[(i + 1) % 10][1], i % 2 ? 5 : 9); c.closePath(); };
-            c.save(); c.shadowColor = "rgba(70,30,0,.25)"; c.shadowBlur = 5; c.shadowOffsetY = 3; path(); c.fillStyle = col; c.fill(); c.restore();
-            c.save(); path(); c.clip(); let g = c.createRadialGradient(-10, -14, 2, 0, 2, 44); g.addColorStop(0, "rgba(255,255,255,.5)"); g.addColorStop(0.55, "rgba(255,255,255,.06)"); g.addColorStop(1, "rgba(80,30,0,.22)"); c.fillStyle = g; c.fillRect(-48, -48, 96, 96); c.restore();
+            c.save(); c.shadowColor = "rgba(150,120,140,.22)"; c.shadowBlur = 5; c.shadowOffsetY = 2; path(); c.globalAlpha = 0.9; c.fillStyle = col; c.fill(); c.restore();
+            c.save(); path(); c.clip(); let g = c.createRadialGradient(-10, -14, 2, 0, 2, 44); g.addColorStop(0, "rgba(255,255,255,.7)"); g.addColorStop(0.55, "rgba(255,255,255,.15)"); g.addColorStop(1, "rgba(255,255,255,.02)"); c.fillStyle = g; c.fillRect(-48, -48, 96, 96); c.restore();
             return lkSpr[col] = k;
         }
-        const LK_PAL = ["#ffcf3d", "#ff9fb8", "#8fc4ff", "#bba2ff", "#8fe0ae", "#ffae5c", "#ff8a80"];
+        const LK_PAL = ["#ffe9ad", "#ffd0de", "#c4e4ff", "#ddd2ff", "#c9f2dc", "#ffdcbc", "#ffcbc8"];
         const LK_BG = null;
         function luckyScene(cv, n, lines) {
             const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth || 340, H = cv.clientHeight || 400; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
@@ -5276,7 +5275,7 @@
                             ${p.text ? `<span class="pyq-item-text">${p.text}</span>` : ''}
                             ${p.img ? `<img src="${p.img}" class="pyq-item-img" onclick="openImgView(this.src)">` : ''}
                             <div class="pyq-meta-row">
-                                <span class="pyq-item-time">${p.time}</span>
+                                <span class="pyq-item-time">${p.time}<a style="margin-left:10px;color:var(--text-sub);text-decoration:underline;padding:4px 2px;" onclick="deletePyqPost(${p.id})">删除</a></span>
                                 <div style="display:flex; gap:8px;">
                                     <button class="btn" style="padding:4px 8px; font-size:11px;" onclick="likePyqPost(${p.id})"><span class="heart-icon"></span>点赞</button>
                                     <button class="btn btn-outline" style="padding:4px 8px; font-size:11px;" onclick="commentPyqPost(${p.id})">💬 评论</button>
@@ -5287,7 +5286,6 @@
                     </div>`;
             });
             box.innerHTML = htmlParts.join("");
-            box.querySelectorAll(".pyq-item").forEach(el => attachLongPressDelete(el, () => deletePyqPost(el.dataset.pid)));
             box.querySelectorAll(".pyq-comment-line").forEach(line => {
                 const pid = line.closest(".pyq-item").dataset.pid, ci = +line.dataset.ci;
                 ["touchstart", "mousedown"].forEach(ev => line.addEventListener(ev, e => e.stopPropagation(), { passive: true })); // 不让长按评论时触发整条动态的删除
