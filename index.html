@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>亲爱的TA</title>
+    <title>亲爱的你</title>
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#423457">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="亲爱的TA">
+    <meta name="apple-mobile-web-app-title" content="亲爱的你">
     <link rel="apple-touch-icon" href="icon-192.png">
     <link rel="icon" href="icon-192.png">
     <!-- 手写体字体改为页面加载完成后异步注入，避免因外部字体服务访问慢/被墙而拖慢或卡住首次打开 -->
@@ -1717,6 +1717,7 @@
                         <button class="btn btn-outline" onclick="exportDataBackup()">导出备份</button>
                         <button class="btn btn-outline" onclick="exportDataBackup(true)">导出完整备份</button>
                         <button class="btn btn-outline" onclick="importDataBackup()">恢复备份</button>
+                        <button class="btn btn-outline" onclick="openAutoBackups()">本机自动备份</button>
                         <button class="btn btn-outline" onclick="showDataStatus()">数据状态</button>
                     </div>
                     <div class="responsive-backup-row" style="margin-top:8px;">
@@ -2070,17 +2071,35 @@
         const dbScore = o => o ? (o.chat || []).length + (o.memories || []).length + (o.photos || []).length + (o.anniversaries || []).length + (o.cards || []).length + (o.pyqPosts || []).length + (o.books || []).length : 0;
         let dbReady = false; // 本地数据读完之前，绝不允许把默认的空数据写回去（否则会把真数据盖掉）
         async function idbGetStrict(key) { const database = await idbOpen(); return await new Promise((resolve, reject) => { const tx = database.transaction(IDB_STORE, "readonly"), req = tx.objectStore(IDB_STORE).get(key); req.onsuccess = () => resolve(req.result); req.onerror = (e) => reject(e.target.error); }); }
+        // ---- 多窗口防覆盖：每次写入带一个递增版本号；发现别的窗口写过更新的数据，先把新数据合并进来再写，绝不拿旧数据盖新数据
+        let idbRev = 0, idbForce = false, chatKeys = new Set(), idbBC = null;
+        const msgKey = m => (m.timeLabel || "") + "|" + (m.time || "") + "|" + (m.me ? 1 : 0) + "|" + (m.text || (m.img ? String(m.img).slice(-40) : "") || m.type || "");
+        const idbMarkSynced = () => { try { chatKeys = new Set((db.chat || []).map(msgKey)); } catch (e) { } };
+        async function idbRevGet(database) { return await new Promise(res => { try { const r = database.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get(IDB_KEY + "_rev"); r.onsuccess = () => res(+r.result || 0); r.onerror = () => res(0); } catch (e) { res(0); } }); }
+        async function idbMergeFromDisk(database, cur) {
+            const ex = await idbGetStrict(IDB_KEY); if (!ex) { idbRev = cur; return; }
+            const exKeys = new Set((ex.chat || []).map(msgKey)), add = (db.chat || []).filter(m => !chatKeys.has(msgKey(m)) && !exKeys.has(msgKey(m)));
+            ex.chat = (ex.chat || []).concat(add);
+            Object.keys(db).forEach(k => { delete db[k]; }); Object.assign(db, ex); idbRev = cur; idbMarkSynced();
+            try { if (typeof renderChat === "function") renderChat(); if (typeof renderPyqStream === "function") renderPyqStream(); } catch (e) { }
+        }
+        async function idbPull() { try { if (!dbReady) return; const database = await idbOpen(), cur = await idbRevGet(database); if (cur > idbRev) await idbMergeFromDisk(database, cur); } catch (e) { } }
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) idbPull(); });
         async function idbSet(key, value) {
             if (key === IDB_KEY && !dbReady) { console.warn("本地数据还没读完，已拦截一次写入"); return false; }
             try {
                 const database = await idbOpen();
-                return await new Promise((resolve, reject) => {
+                let newRev = 0;
+                if (key === IDB_KEY) { const cur = await idbRevGet(database); if (cur > idbRev && !idbForce) await idbMergeFromDisk(database, cur); newRev = Math.max(cur, idbRev) + 1; }
+                const ok = await new Promise((resolve, reject) => {
                     const tx = database.transaction(IDB_STORE, "readwrite");
                     const store = tx.objectStore(IDB_STORE);
-                    const req = store.put(value, key);
+                    const req = store.put(value, key); if (key === IDB_KEY) store.put(newRev, IDB_KEY + "_rev");
                     req.onsuccess = () => resolve(true);
                     req.onerror = (e) => reject(e.target.error);
                 });
+                if (key === IDB_KEY && ok) { idbRev = newRev; idbForce = false; idbMarkSynced(); try { if (!idbBC && window.BroadcastChannel) { idbBC = new BroadcastChannel("star_db"); idbBC.onmessage = ev => { if (ev.data > idbRev && dbReady) idbPull(); }; } if (idbBC) idbBC.postMessage(newRev); } catch (e) { } }
+                return ok;
             } catch (err) { console.error("IndexedDB 写入失败:", err); lastIdbError = (err && (err.name + ": " + err.message)) || String(err); return false; }
         }
 
@@ -2121,6 +2140,12 @@
             if (type === 'send' && !soundEnabled) return;
             try {
                 initAudio(); if(!audioCtx) return;
+                try { if (audioCtx.state !== "running") audioCtx.resume(); } catch (e) { }
+                if (type === 'send') { // 发送音效：整段预先算成一段完整的声音再播放，提前一点点开始、结尾淡出到 0，避免被截断
+                    const sr = audioCtx.sampleRate, N = Math.round(sr * 0.2), buf = audioCtx.createBuffer(1, N, sr), d = buf.getChannelData(0); let ph = 0;
+                    for (let i = 0; i < N; i++) { const t = i / sr, f = t < 0.12 ? 580 * Math.pow(880 / 580, t / 0.12) : 880; ph += 6.2831853 * f / sr; const env = t < 0.12 ? 0.2 * Math.pow(0.05, t / 0.12) : 0.01 * Math.max(0, 1 - (t - 0.12) / 0.08); const att = Math.min(1, t / 0.004); d[i] = Math.sin(ph) * env * att; }
+                    const src = audioCtx.createBufferSource(); src.buffer = buf; src.connect(audioCtx.destination); src.start(audioCtx.currentTime + 0.03); return;
+                }
                 const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
                 osc.connect(gain); gain.connect(audioCtx.destination);
                 const now = audioCtx.currentTime;
@@ -4204,6 +4229,25 @@
             document.getElementById("wheelResultTip").innerText = `🎉 就是它：${label}`;
         }
 
+        // ---- 本机自动备份：每天最多一份、滚动保留 2 份，另外永远保留"聊天最多"的那一份（防止旧数据覆盖后找不回来）
+        const lkSnapInfo = o => { const ch = (o && o.chat) || []; let last = ""; for (let i = ch.length - 1; i >= 0; i--) if (ch[i].timeLabel) { last = ch[i].timeLabel + (ch[i].time || ""); break; } return { score: dbScore(o), chat: ch.length, last }; };
+        async function lkSnapshots(stored) { try {
+            const sc = dbScore(stored); if (sc < 10) return;
+            let tight = false; try { if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); if (e.quota && e.usage / e.quota > 0.55) tight = true; } } catch (e) { }
+            const inf = lkSnapInfo(stored), mx = await idbGetStrict(IDB_KEY + "_snapmax").catch(() => null);
+            if (!mx || !mx.score || sc > mx.score) { if (!tight || !mx) await idbSet(IDB_KEY + "_snapmax", { ts: Date.now(), score: sc, chat: inf.chat, last: inf.last, data: stored }); }
+            const lastD = +(localStorage.getItem("bakD") || 0);
+            if (!tight && Date.now() - lastD > 20 * 3600 * 1000) { localStorage.setItem("bakD", String(Date.now())); const s1 = await idbGetStrict(IDB_KEY + "_snap1").catch(() => null); if (s1) await idbSet(IDB_KEY + "_snap2", s1); await idbSet(IDB_KEY + "_snap1", { ts: Date.now(), score: sc, chat: inf.chat, last: inf.last, data: stored }); }
+        } catch (e) { console.warn("自动备份失败", e); } }
+        async function openAutoBackups() {
+            const list = []; for (const [k, nm] of [["_snap1", "最近一天"], ["_snap2", "前一份"], ["_snapmax", "聊天最多的一份"], ["_bak", "旧版自动备份"]]) { try { let v = await idbGetStrict(IDB_KEY + k); if (!v) continue; if (k === "_bak") v = { ts: +(localStorage.getItem("bakTs") || 0), data: v, ...lkSnapInfo(v) }; list.push({ k, nm, v }); } catch (e) { } }
+            if (!list.length) { alert("这台手机上还没有自动备份（每天打开时会自动存，最多保留几份）。"); return; }
+            const fmt = x => `${x.nm}：保存于 ${x.v.ts ? new Date(x.v.ts).toLocaleString() : "未知时间"}，聊天${x.v.chat}条，最后一条 ${x.v.last || "?"}`;
+            const ans = prompt("选择要恢复的自动备份（输入序号）。恢复会覆盖现在的数据，建议先导出一份当前备份。\n\n" + list.map((x, i) => (i + 1) + ". " + fmt(x)).join("\n"), "1"); if (!ans) return;
+            const pick = list[(parseInt(ans, 10) || 0) - 1]; if (!pick) { alert("没有这个序号"); return; }
+            if (!confirm("恢复：" + fmt(pick) + "\n现在的数据会被覆盖，确定吗？")) return;
+            dbReady = true; idbForce = true; Object.keys(db).forEach(k => { delete db[k]; }); Object.assign(db, JSON.parse(JSON.stringify(pick.v.data))); const ok = await saveDataImmediate(); await loadData(); alert(ok ? "已恢复。" : "已显示，但没能保存到手机存储，请先别刷新");
+        }
         async function loadData() {
             let stored, readOk = false;
             for (let t = 0; t < 4 && !readOk; t++) { try { stored = await idbGetStrict(IDB_KEY); readOk = true; } catch (e) { console.error("读取本地数据失败，重试", e); idbInstance = null; await new Promise(r => setTimeout(r, 700 * (t + 1))); } }
@@ -4223,8 +4267,9 @@
             }
 
             if (stored) { try { db = Object.assign(db, stored); } catch(e) {} }
+            try { idbRev = await idbRevGet(await idbOpen()); } catch (e) { idbRev = 0; } idbMarkSynced();
             dbReady = true;
-            try { const last = +(localStorage.getItem("bakTs") || 0); if (dbScore(stored) >= 10 && Date.now() - last > 7 * 24 * 3600 * 1000) { localStorage.setItem("bakTs", String(Date.now())); idbSet(IDB_KEY + "_bak", stored); } } catch (e) { }
+            lkSnapshots(stored);
 
             if(!db.libLines) db.libLines = [];
             if(!db.nudgeList) db.nudgeList = ["摸了摸你的头", "顺了顺你的长发"];
@@ -4540,7 +4585,7 @@
             const pot = (x, y, w, h, col) => { c.fillStyle = col[1]; c.beginPath(); c.moveTo(x - w / 2, y - h); c.lineTo(x + w / 2, y - h); c.lineTo(x + w * 0.4, y); c.lineTo(x - w * 0.4, y); c.closePath(); c.fill(); c.fillStyle = col[0]; c.beginPath(); c.moveTo(x - w / 2, y - h); c.lineTo(x - w * 0.1, y - h); c.lineTo(x - w * 0.14, y); c.lineTo(x - w * 0.4, y); c.closePath(); c.fill(); c.fillStyle = col[2]; c.fillRect(x - w / 2 - 1, y - h, w + 2, Math.max(3, h * 0.13)); };
             const wick = (x, y, w, h) => { c.fillStyle = grad(x - w / 2, 0, x + w / 2, 0, [[0, "#d1a96f"], [0.5, "#efcf98"], [1, "#b18650"]]); c.beginPath(); c.moveTo(x - w / 2, y - h); c.lineTo(x + w / 2, y - h); c.lineTo(x + w * 0.46, y); c.lineTo(x - w * 0.46, y); c.closePath(); c.fill(); c.strokeStyle = "rgba(120,80,35,.4)"; c.lineWidth = 1; for (let i = 1; i < h / 7; i++) { c.beginPath(); c.moveTo(x - w / 2, y - h + i * 7); c.lineTo(x + w / 2, y - h + i * 7); c.stroke(); } };
             const frond = (x, y, len, ang, bend, c1, c2, lw) => { const N = 14; let px = x, py = y; for (let i = 1; i <= N; i++) { const t = i / N, a = ang + bend * t * t, sx = px + Math.cos(a) * len / N, sy = py + Math.sin(a) * len / N; c.strokeStyle = c2; c.lineWidth = 1.5; c.beginPath(); c.moveTo(px, py); c.lineTo(sx, sy); c.stroke(); const ll = (lw || 17) * Math.sin(Math.PI * Math.min(1, t * 0.85 + 0.15)) + 3; leaf(sx, sy, ll, a - 1.1, 2.4, c1, c2, false); leaf(sx, sy, ll, a + 1.1, 2.4, c1, c2, false); px = sx; py = sy; } };
-            const lamp = (x, len, sc) => { c.strokeStyle = "#202226"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, len); c.stroke(); { const hy = len + 22 * sc, R = 185 * sc, g = c.createRadialGradient(x, hy, 0, x, hy, R); g.addColorStop(0, "rgba(255,236,170,.95)"); g.addColorStop(0.2, "rgba(255,228,150,.7)"); g.addColorStop(0.55, "rgba(255,222,150,.3)"); g.addColorStop(1, "rgba(255,222,150,0)"); c.save(); c.fillStyle = g; c.fillRect(x - R, hy - R, 2 * R, 2 * R); c.restore(); } c.fillStyle = "#26282c"; c.beginPath(); c.ellipse(x, len + 18 * sc, 30 * sc, 20 * sc, 0, Math.PI, 0); c.fill(); c.fillStyle = "#3c3f45"; c.beginPath(); c.ellipse(x - 9 * sc, len + 8 * sc, 11 * sc, 4.5 * sc, -0.3, 0, TAU); c.fill(); c.fillStyle = "#fff5d2"; c.beginPath(); c.ellipse(x, len + 19 * sc, 20 * sc, 3.5 * sc, 0, 0, TAU); c.fill(); };
+            const lamp = (x, len, sc) => { c.strokeStyle = "#202226"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, len); c.stroke(); { const hy = len + 22 * sc, R = 185 * sc, g = c.createRadialGradient(x, hy, 0, x, hy, R); g.addColorStop(0, "rgba(255,236,170,.48)"); g.addColorStop(0.2, "rgba(255,228,150,.35)"); g.addColorStop(0.55, "rgba(255,222,150,.15)"); g.addColorStop(1, "rgba(255,222,150,0)"); c.save(); c.fillStyle = g; c.fillRect(x - R, hy - R, 2 * R, 2 * R); c.restore(); } c.fillStyle = "#26282c"; c.beginPath(); c.ellipse(x, len + 18 * sc, 30 * sc, 20 * sc, 0, Math.PI, 0); c.fill(); c.fillStyle = "#3c3f45"; c.beginPath(); c.ellipse(x - 9 * sc, len + 8 * sc, 11 * sc, 4.5 * sc, -0.3, 0, TAU); c.fill(); c.fillStyle = "#fff5d2"; c.beginPath(); c.ellipse(x, len + 19 * sc, 20 * sc, 3.5 * sc, 0, 0, TAU); c.fill(); };
             const table = (x0, x1, y) => { c.fillStyle = "#c8a572"; [x0 + 8, x1 - 12].forEach(lx => c.fillRect(lx, y + 12, 4, ty - y - 12)); c.fillStyle = "#f3e2c0"; c.fillRect(x0, y, x1 - x0, 4); c.fillStyle = "#dfc193"; c.fillRect(x0, y + 4, x1 - x0, 7); c.fillStyle = "#c9a874"; c.fillRect(x0, y + 11, x1 - x0, 2); c.fillStyle = "rgba(255,255,255,.5)"; c.fillRect(x0, y, x1 - x0, 1); };
             const spike = (x, yb, h, cols, n) => { c.strokeStyle = "#5b9f68"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, yb); c.lineTo(x, yb - h); c.stroke(); for (let i = 0; i < n; i++) { const t = i / n, y = yb - h * (0.35 + 0.65 * t), r = 3.6 * (1 - t * 0.45); [-1, 1].forEach(sd => { c.fillStyle = pick(cols); c.beginPath(); c.arc(x + sd * (1 - t) * 2.8, y + rnd() * 2, r, 0, TAU); c.fill(); }); } };
             const daisy = (x, y, r, pc, cc) => { for (let k = 0; k < 10; k++) { const a = k * TAU / 10; c.fillStyle = pc; c.beginPath(); c.ellipse(x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62, r * 0.5, r * 0.22, a, 0, TAU); c.fill(); } c.fillStyle = cc; c.beginPath(); c.arc(x, y, r * 0.34, 0, TAU); c.fill(); };
@@ -4598,6 +4643,9 @@
                 foliage(W * 0.9, ty - 52, 34, 14, 26, 28, GR); florets(W * 0.9, ty - 58, 40, 24, ["#8fa4f2", "#b7c4f8", "#6f84e2", "#ffffff", "#d1d9fb"], 110, 4.2); pot(W * 0.9, ty - 2, 52, 36, ["#e6e1d6", "#f6f3ec", "#cfc9bb"]);
             });
             // ---- 吊灯、顶部垂叶
+            // ---- 补花：地面与桌面再添一批不同的花（花丛直接长在盆里，不飞叶子）
+            [[0.45, "dz", fy + 72, 15, 13, ["#ffffff", "#ffe27a", "#fff3b0"]], [0.62, "fl", fy + 74, 17, 13, ["#ff9bb5", "#ffc2d1", "#ff7a9c"]], [0.78, "dz", fy + 72, 15, 13, ["#ffb15c", "#ffd08a", "#ff9a3c"]], [0.96, "fl", fy + 70, 15, 13, ["#c9b6f6", "#e0d4fb", "#a98ae8"]], [0.34, "sp", fy + 70, 14, 12, ["#ff8fa6", "#ffc2cf", "#f2637f"]], [0.53, "sp", fy + 72, 14, 12, ["#8fa4f2", "#b7c4f8", "#6f84e2"]]].forEach(([fx, k, yy, rx, ph, cl]) => { const x = W * fx; if (k === "sp") { foliage(x, yy - 4, 11, 9, 0, 0, GR); spike(x - 5, yy - 4, 28, cl, 9); spike(x, yy - 4, 34, cl, 10); spike(x + 5, yy - 4, 26, cl, 8); } else if (k === "dz") { foliage(x, yy - 8, rx * 0.8, 10, 0, 0, GR); daisies(x, yy - 12, rx, 9, 11, 4.6, cl, "#a8651f"); } else { foliage(x, yy - 8, rx * 0.8, 10, 0, 0, GR); florets(x, yy - 12, rx * 0.9, 10, cl, 18, 3.8); } pot(x, yy + 4, 22, ph, ["#e3a06c", "#f0b886", "#c27c48"]); });
+            [[0.03, "fl", ["#ff9bb5", "#ffd0dc", "#ffffff"]], [0.14, "dz", ["#ffe27a", "#ffffff", "#ffd23f"]]].forEach(([fx, k, cl]) => { const x = W * fx; foliage(x, ty - 22, 20, 14, 0, 0, GR); if (k === "dz") daisies(x, ty - 30, 20, 14, 14, 5.6, cl, "#a8651f"); else florets(x, ty - 30, 22, 15, cl, 34, 4.2); pot(x, ty - 2, 30, 26, ["#f2ede2", "#fbf8f1", "#d8d1c2"]); });
             lamp(W * 0.17, 8, 0.95); lamp(W * 0.93, 0, 0.7);
             // ---- 光：只有一个方向的暖色天光（右上），不再有光束和光斑
             c.save(); c.globalCompositeOperation = "screen"; { const lg = c.createRadialGradient(W * 0.88, -20, 0, W * 0.88, -20, W * 0.95); lg.addColorStop(0, "rgba(255,240,200,.55)"); lg.addColorStop(1, "rgba(255,240,200,0)"); c.fillStyle = lg; c.fillRect(0, 0, W, ty); } c.restore();
@@ -4610,7 +4658,7 @@
             const hz = c.createRadialGradient(W * 0.5, 62, 0, W * 0.5, 62, 150); hz.addColorStop(0, "rgba(255,255,255,.3)"); hz.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = hz; c.fillRect(0, 0, W, 220);
             // ---- 厚涂：按 Hertzmann 式的分层笔触绘画——大笔铺色、小笔收形，笔触沿形体的等色线走，带厚度的亮暗边
             if (c.getImageData) { try {
-                const cw0 = c.canvas.width, ch0 = c.canvas.height, key = "v4|" + cw0 + "x" + ch0 + "x" + W + "x" + H;
+                const cw0 = c.canvas.width, ch0 = c.canvas.height, key = "v5|" + cw0 + "x" + ch0 + "x" + W + "x" + H;
                 if (LKG_CACHE.key === key && LKG_CACHE.cv) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(LKG_CACHE.cv, 0, 0); c.restore(); }
                 else if (!LKG_CACHE.busy) { LKG_CACHE.busy = true; const snap = document.createElement("canvas"); snap.width = cw0; snap.height = ch0; snap.getContext("2d").drawImage(c.canvas, 0, 0); lkPaintify(snap, W, H, key, () => { if (typeof lkOpen === "function" && lkOpen() && typeof renderLucky === "function") renderLucky(); }).catch(() => { LKG_CACHE.busy = false; }); }
             } catch (e) { } }
@@ -4647,10 +4695,11 @@
                 } }
                 for (let i = strokes.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [strokes[i], strokes[j]] = [strokes[j], strokes[i]]; }
                 const draw = (ctx, st, off, wd, style) => { ctx.strokeStyle = style; ctx.lineWidth = wd; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); st.pts.forEach(([x, y], i) => i ? ctx.lineTo(x + off, y + off) : ctx.moveTo(x + off, y + off)); if (st.pts.length === 1) ctx.lineTo(st.pts[0][0] + off + 0.1, st.pts[0][1] + off); ctx.stroke(); };
-                for (let si = 0; si < strokes.length; si++) { if (si % 260 === 259) await lkTick(); const st = strokes[si]; const j = (rnd() - 0.5) * 12, L = st.col[0] * 0.3 + st.col[1] * 0.59 + st.col[2] * 0.11, f = v => Math.max(0, Math.min(255, L + (v - L) * 1.2 + j)) | 0, rgb = `rgb(${f(st.col[0])},${f(st.col[1])},${f(st.col[2])})`, wd = R * 2 * (0.85 + rnd() * 0.3);
-                    if (lv < 2) draw(c, st, R * 0.22, wd, "rgba(40,25,10,.10)"); draw(c, st, 0, wd, rgb); draw(sctx, st, 0, wd, rgb); if (lv < 2) draw(c, st, -R * 0.28, wd * 0.34, "rgba(255,255,255,.16)"); }
+                for (let si = 0; si < strokes.length; si++) { if (si % 260 === 259) await lkTick(); const st = strokes[si]; const j = (rnd() - 0.5) * 3, L = st.col[0] * 0.3 + st.col[1] * 0.59 + st.col[2] * 0.11, f = v => Math.max(0, Math.min(255, L + (v - L) * 1.12 + j)) | 0, rgb = `rgb(${f(st.col[0])},${f(st.col[1])},${f(st.col[2])})`, wd = R * 2 * (0.85 + rnd() * 0.3);
+                    draw(c, st, 0, wd, rgb); draw(sctx, st, 0, wd, rgb); }
                 curA = new Uint8ClampedArray(sctx.getImageData(0, 0, w, h).data);
             }
+            if (typeof c.filter === "string") { const tmp = document.createElement("canvas"); tmp.width = cw; tmp.height = ch; tmp.getContext("2d").drawImage(snap, 0, 0); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.filter = "blur(" + (1.1 * sc) + "px)"; c.globalAlpha = 0.55; c.drawImage(tmp, 0, 0); c.restore(); }
             LKG_CACHE.key = key; LKG_CACHE.cv = snap; LKG_CACHE.busy = false; if (done) done();
         }
         const lkSpr = {};
@@ -4659,10 +4708,10 @@
             const R = 42, r = 25, v = []; for (let i = 0; i < 10; i++) { const a = -1.5708 + i * Math.PI / 5, rr = i % 2 ? r : R; v.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
             const path = () => { c.beginPath(); const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], s0 = m(v[9], v[0]); c.moveTo(s0[0], s0[1]); for (let i = 0; i < 10; i++) c.arcTo(v[i][0], v[i][1], v[(i + 1) % 10][0], v[(i + 1) % 10][1], i % 2 ? 5 : 9); c.closePath(); };
             c.save(); c.shadowColor = "rgba(150,120,140,.22)"; c.shadowBlur = 5; c.shadowOffsetY = 2; path(); c.globalAlpha = 0.9; c.fillStyle = col; c.fill(); c.restore();
-            c.save(); path(); c.clip(); let g = c.createRadialGradient(-10, -14, 2, 0, 2, 44); g.addColorStop(0, "rgba(255,255,255,.7)"); g.addColorStop(0.55, "rgba(255,255,255,.15)"); g.addColorStop(1, "rgba(255,255,255,.02)"); c.fillStyle = g; c.fillRect(-48, -48, 96, 96); c.restore();
+            c.save(); path(); c.clip(); let g = c.createRadialGradient(-10, -14, 2, 0, 2, 44); g.addColorStop(0, "rgba(255,255,255,.6)"); g.addColorStop(0.55, "rgba(255,255,255,.1)"); g.addColorStop(1, "rgba(150,90,120,.10)"); c.fillStyle = g; c.fillRect(-48, -48, 96, 96); c.restore();
             return lkSpr[col] = k;
         }
-        const LK_PAL = ["#ffe9ad", "#ffd0de", "#c4e4ff", "#ddd2ff", "#c9f2dc", "#ffdcbc", "#ffcbc8"];
+        const LK_PAL = ["#ffd96b", "#ffa9c2", "#93cdff", "#c5aef5", "#98e0bc", "#ffbb8a", "#ff9c9a"];
         const LK_BG = null;
         function luckyScene(cv, n, lines) {
             const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth || 340, H = cv.clientHeight || 400; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
@@ -5677,7 +5726,7 @@
                 const url = URL.createObjectURL(blob);
                 const downloadAnchor = document.createElement('a');
                 downloadAnchor.href = url;
-                downloadAnchor.download = `亲爱的TA_${full ? "完整备份" : "备份"}_${new Date().toLocaleDateString().replace(/\//g, "-")}.json`;
+                downloadAnchor.download = `亲爱的你_${full ? "完整备份" : "备份"}_${new Date().toLocaleDateString().replace(/\//g, "-")}.json`;
                 document.body.appendChild(downloadAnchor);
                 downloadAnchor.click();
                 downloadAnchor.remove();
@@ -5757,7 +5806,7 @@
                         if (parsed && typeof parsed === "object" && (parsed.cards || parsed.chat || parsed.memories || parsed.photos)) {
                             const n = o => `聊天${(o.chat || []).length}条、字卡${(o.cards || []).length}张、回忆${(o.memories || []).length}段、照片${(o.photos || []).length}张`;
                             if (!confirm(`这份备份里有：${n(parsed)}\n恢复后会覆盖现在的数据（现在：${n(db)}）。确定吗？`)) return;
-                            dbReady = true; db = Object.assign(db, parsed); const ok = await saveDataImmediate(); await loadData(); alert(ok ? `备份数据恢复成功！现在有：${n(db)}` : "已显示，但没能保存到手机存储，请先别刷新");
+                            dbReady = true; db = Object.assign(db, parsed); idbForce = true; const ok = await saveDataImmediate(); await loadData(); alert(ok ? `备份数据恢复成功！现在有：${n(db)}` : "已显示，但没能保存到手机存储，请先别刷新");
                         } else { alert("这个文件里没有认出聊天或字卡数据（文件里的内容：" + Object.keys(parsed || {}).slice(0, 8).join("、") + "）"); }
                     } catch(err) { alert("数据读取失败！"); }
                 };

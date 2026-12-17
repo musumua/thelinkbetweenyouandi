@@ -1,6 +1,6 @@
 {
-  "name": "亲爱的TA",
-  "short_name": "亲爱的TA",
+  "name": "亲爱的你",
+  "short_name": "亲爱的你",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
