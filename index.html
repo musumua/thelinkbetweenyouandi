@@ -1045,10 +1045,10 @@
         .mb-wpw { position: relative; } .mb-wpw > .mb-wp { width: 100%; height: 100%; }
         .mb-wp-out { position: absolute; left: 0; right: 0; top: calc(100% + 10px); margin: 0; }
         .mb-wp-out .mb-pgbar { color: rgba(255,255,255,.88); } .mb-wp-out .mb-pgbar button { border-color: rgba(255,255,255,.4); color: #fff; }
-        .vb-wrap { min-width: 96px; } .vb-row { display: flex; align-items: center; gap: 8px; cursor: pointer; } .vb-ic { font-size: 13px; width: 16px; text-align: center; }
+        .vb-wrap { min-width: 96px; position: relative; } .vb-row { display: flex; align-items: center; gap: 8px; cursor: pointer; } .vb-ic { font-size: 13px; width: 16px; text-align: center; }
         .vb-bars { display: inline-flex; align-items: center; gap: 2px; height: 18px; } .vb-bars i { display: block; width: 2.5px; border-radius: 2px; background: currentColor; opacity: .75; } .vb-wrap.playing .vb-bars i { animation: vbp .8s ease-in-out infinite; }
         @keyframes vbp { 50% { transform: scaleY(.45); } } .vb-d { font-size: 12px; opacity: .8; }
-        .vb-t { margin-top: 6px; font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; } .vb-tt { display: block; margin-top: 4px; font-size: 11px; opacity: .65; text-decoration: underline; text-align: right; cursor: pointer; }
+        .vb-t { margin-top: 6px; font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; } .vb-tt { position: absolute; right: calc(100% + 28px); bottom: 2px; white-space: nowrap; font-size: 11px; color: var(--text-sub); opacity: .85; text-decoration: underline; cursor: pointer; padding: 6px 4px; }
         .voice-hold { flex: 1; min-width: 0; border: 1px solid var(--border); border-radius: 20px; padding: 10px 16px; background: var(--input-bg); color: var(--input-text); font-size: 15px; line-height: 20px; text-align: center; box-sizing: border-box; box-shadow: inset 0 1px 3px rgba(0,0,0,0.05); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
         .voice-hold.rec { background: var(--primary); color: #fff; }
         #vrOverlay { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 99998; background: rgba(0,0,0,.72); color: #fff; padding: 18px 26px; border-radius: 16px; font-size: 14px; text-align: center; line-height: 1.8; pointer-events: none; display: none; } #vrOverlay.cancel { background: rgba(200,50,50,.85); }
@@ -2699,6 +2699,8 @@
             const him = HS.him, me = HS.me;
             
             if (me.out) { if (!me.outT) me.outT = Date.now(); if (Date.now() - me.outT > 20 * 60000) { hsComeHome(); return; } }
+            // 小人醒着、在家时，自己在当前这层楼里随意走走（点屏幕指挥她之后，会先安静一阵）
+            if (!me.sleep && !me.out && !me.hid) { if (me.walking) HS.meIdle = now + 9000 + Math.random() * 13000; else if (now > (HS.meIdle || 0)) { HS.meIdle = now + 9000 + Math.random() * 13000; const rs = HS_FLOORS[me.fl].rooms, r = rs[Math.floor(Math.random() * rs.length)]; hsGo(me, Math.random() < 0.5 ? me.x + (Math.random() - .5) * 60 : r.x + 12 + Math.random() * (r.w - 24), HS_FEET); } }
             if (hsSleepTime() && !him.sleep && !him.out && !him.walking && !him.hid && now > (HS.nightT || 0)) { HS.nightT = now + 2500; const bd = HS_UP[2], bx = bd.x + bd.bed.slots[0][0], by = bd.bed.y + bd.bed.h + 4; if (him.fl === "lo") hsTele(him, "up", bx, by, () => hsSleepOn(him, bd, 0)); else hsGo(him, bx, by, () => hsSleepOn(him, bd, 0)); return; }
             if (now < HS.aiT) return; HS.aiT = now + 5000 + Math.random() * 9000;
             if (him.walking || him.hid) return;
@@ -4631,9 +4633,8 @@
             c.fillStyle = grad(0, fy + 24, 0, ty, [[0, "#eadcc4"], [1, "#d2bd9c"]]); c.fillRect(0, fy + 24, W, ty - fy);
             // ---- 中远：树篱、棕榈、后排花桌
             layer(0.6, () => {
-                florets(W * 0.5, fy + 30, W * 0.5, 9, ["#ffd0dc", "#ffffff", "#f6e6a6", "#cfd9fa", "#ffb199", "#c9b6f6"], 70, 3.8);
-                table(W * 0.5, W * 0.96, fy + 40);
-                [[0.58, ["#fff", "#eef2ff", "#d9e2fb"]], [0.72, ["#f6e6a6", "#e9c870", "#fff2c8"]], [0.88, ["#cfd9fa", "#a9b9f2", "#fff"]]].forEach(([fx, cl]) => { foliage(W * fx, fy + 28, 14, 7, 8, 16, GR); florets(W * fx, fy + 26, 15, 11, cl, 24, 3.8); });
+                table(W * 0.4, W * 0.96, fy + 40);
+                [[0.47, ["#8fa4f2", "#b7c4f8", "#6f84e2", "#ffffff", "#d1d9fb"], ["#9a9fa9", "#b4b8c1", "#80858f"]], [0.6, ["#f6d4de", "#fbe7ee", "#e8b6c6", "#ffffff"], ["#f4efe6", "#fffaf0", "#d8d0c0"]], [0.94, ["#ffd23f", "#ffb02e", "#fff3b0", "#ffffff"], ["#d9b27a", "#e8c791", "#b88c55"]]].forEach(([fx, cl, pc]) => { foliage(W * fx, fy + 12, 26, 14, 0, 0, GR); florets(W * fx, fy + 10, 28, 20, cl, 90, 4.4); pot(W * fx, fy + 44, 30, 24, pc); });
                 [[-2.3, -0.3, 78], [-1.75, 0.05, 84], [-1.2, 0.3, 76], [-2.75, -0.45, 64]].forEach(([an, bd, ln]) => frond(W * 0.78, fy + 66, ln, an, bd, "#5aa86e", "#2f7a4e", 16));
                 pot(W * 0.78, fy + 94, 24, 32, ["#fff", "#e9e4d9", "#d3cdc0"]);
                 { const _sv = c; c = document.createElement("canvas").getContext("2d"); try {
@@ -4661,11 +4662,6 @@
                 foliage(W * 0.9, ty - 52, 34, 14, 26, 28, GR); florets(W * 0.9, ty - 58, 40, 24, ["#8fa4f2", "#b7c4f8", "#6f84e2", "#ffffff", "#d1d9fb"], 110, 4.2); pot(W * 0.9, ty - 2, 52, 36, ["#e6e1d6", "#f6f3ec", "#cfc9bb"]);
             });
             // ---- 吊灯、顶部垂叶
-            // ---- 中间与两侧的空处补大株的花（落地大花盆，花直接长在盆里）
-            [[0.07, ["#ff9bb5", "#ffc2d1", "#f2637f", "#ffffff"]], [0.93, ["#c9b6f6", "#e0d4fb", "#a98ae8", "#ffffff"]]].forEach(([fx, cl]) => { const x = W * fx, fyb = ty - 70; foliage(x, fyb - 10, 30, 20, 0, 0, GR); florets(x, fyb - 20, 32, 20, cl, 46, 4.4); pot(x, fyb + 14, 44, 36, ["#c9824f", "#dd9a68", "#a8643a"]); });
-            // ---- 中间的花桌：补上两张桌子之间的空处
-            { const my = fy + 100; table(W * 0.27, W * 0.73, my);
-              [[0.34, ["#ff8a6b", "#ffb199", "#ffd6c4", "#ffffff"], 26], [0.5, ["#ffd23f", "#ffe27a", "#ffffff", "#ffb02e"], 30], [0.66, ["#8fa4f2", "#b7c4f8", "#d1d9fb", "#ffffff"], 26]].forEach(([fx, cl, rr]) => { const x = W * fx; foliage(x, my - 14, rr, 14, 0, 0, GR); florets(x, my - 24, rr + 2, 16, cl, 38, 4.2); pot(x, my + 1, 34, 26, ["#c9824f", "#dd9a68", "#a8643a"]); }); }
             lamp(W * 0.17, 8, 0.95); lamp(W * 0.93, 0, 0.7);
             // ---- 光：只有一个方向的暖色天光（右上），不再有光束和光斑
             c.save(); c.globalCompositeOperation = "screen"; { const lg = c.createRadialGradient(W * 0.88, -20, 0, W * 0.88, -20, W * 0.95); lg.addColorStop(0, "rgba(255,240,200,.55)"); lg.addColorStop(1, "rgba(255,240,200,0)"); c.fillStyle = lg; c.fillRect(0, 0, W, ty); } c.restore();
@@ -10943,16 +10939,17 @@ treaty:条约`
             VR.ch = []; VR.rec.ondataavailable = e => { if (e.data && e.data.size) VR.ch.push(e.data); }; VR.rec.start(250);
             VR.txt = ""; VR.live = ""; const SR = vrSR();
             if (SR) { try { const r = new SR(); r.lang = "zh-CN"; r.continuous = true; r.interimResults = true; r.onresult = ev => { let fin = "", tmp = ""; for (let i = 0; i < ev.results.length; i++) { const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) fin += t; else tmp += t; } VR.txt = fin; VR.live = fin + tmp; if (VR.onLive) VR.onLive(VR.live); }; r.onend = () => { if (VR.on && VR.sr === r) { try { r.start(); } catch (e) { } } }; r.onerror = () => { }; r.start(); VR.sr = r; } catch (e) { VR.sr = null; } }
+            VR.lvMax = 0; VR.lv = 0; try { const AC = window.AudioContext || window.webkitAudioContext; VR.ac = new AC(); const src = VR.ac.createMediaStreamSource(VR.st), an = VR.ac.createAnalyser(); an.fftSize = 512; src.connect(an); const buf = new Uint8Array(an.fftSize); VR.an = () => { an.getByteTimeDomainData(buf); let m = 0; for (let i = 0; i < buf.length; i++) m = Math.max(m, Math.abs(buf[i] - 128)); VR.lv = m / 128; if (VR.lv > VR.lvMax) VR.lvMax = VR.lv; return VR.lv; }; } catch (e) { VR.an = null; }
             VR.t0 = Date.now(); VR.on = true; return true;
         }
         function vrStop() {
             return new Promise(res => {
                 if (!VR.on) { res(null); return; } VR.on = false; const dur = (Date.now() - VR.t0) / 1000; try { if (VR.sr) VR.sr.stop(); } catch (e) { } VR.sr = null; const rec = VR.rec;
-                rec.onstop = () => { try { VR.st.getTracks().forEach(t => t.stop()); } catch (e) { } const blob = new Blob(VR.ch, { type: VR.mime || "audio/webm" }), fr = new FileReader(); fr.onload = () => res({ src: fr.result, dur, text: (VR.live || VR.txt || "").trim() }); fr.onerror = () => res(null); fr.readAsDataURL(blob); };
+                rec.onstop = () => { try { VR.st.getTracks().forEach(t => t.stop()); if (VR.ac) VR.ac.close(); } catch (e) { } const blob = new Blob(VR.ch, { type: VR.mime || "audio/webm" }), fr = new FileReader(); fr.onload = () => { if (blob.size < 800) { vrToast("录到的声音是空的（0 字节），这个浏览器可能没真正给到麦克风"); res(null); return; } if (VR.an && VR.lvMax < 0.015) vrToast("注意：录音时麦克风音量几乎为 0，可能没收到声音"); res({ src: fr.result, dur, text: (VR.live || VR.txt || "").trim(), lv: VR.lvMax }); }; fr.onerror = () => res(null); fr.readAsDataURL(blob); };
                 try { rec.stop(); } catch (e) { res(null); }
             });
         }
-        function vrCancel() { VR.on = false; try { if (VR.sr) VR.sr.stop(); } catch (e) { } VR.sr = null; try { if (VR.rec && VR.rec.state !== "inactive") { VR.rec.onstop = () => { }; VR.rec.stop(); } } catch (e) { } try { if (VR.st) VR.st.getTracks().forEach(t => t.stop()); } catch (e) { } }
+        function vrCancel() { VR.on = false; try { if (VR.ac) VR.ac.close(); } catch (e) { } try { if (VR.sr) VR.sr.stop(); } catch (e) { } VR.sr = null; try { if (VR.rec && VR.rec.state !== "inactive") { VR.rec.onstop = () => { }; VR.rec.stop(); } } catch (e) { } try { if (VR.st) VR.st.getTracks().forEach(t => t.stop()); } catch (e) { } }
         function vrPlay(src, wrap) {
             try { const was = VR.audio && VR.audio._src === src && !VR.audio.paused; if (VR.audio) { VR.audio.pause(); document.querySelectorAll(".vb-wrap.playing").forEach(e => { e.classList.remove("playing"); const ic = e.querySelector(".vb-ic"); if (ic) ic.textContent = "▶"; }); } if (was) return;
                 const a = new Audio(src); a._src = src; VR.audio = a; const ic = wrap.querySelector(".vb-ic"); wrap.classList.add("playing"); if (ic) ic.textContent = "❚❚"; const fin = () => { wrap.classList.remove("playing"); if (ic) ic.textContent = "▶"; }; a.onended = fin; a.onerror = fin; a.play().catch(fin); } catch (e) { }
@@ -10976,16 +10973,16 @@ treaty:条约`
             const ov = document.createElement("div"); ov.id = "vrOverlay"; document.body.appendChild(ov);
             const mode = on => { hold.style.display = on ? "" : "none"; inp.style.display = on ? "none" : ""; if (on) { inp.blur(); try { getSelection().removeAllRanges(); } catch (e) { } } else setTimeout(() => inp.focus(), 50); };
             let lastTap = 0; inp.addEventListener("pointerup", () => { const t = Date.now(); if (t - lastTap < 350) { lastTap = 0; mode(true); } else lastTap = t; });
-            let held = false, active = false, startY = 0, canc = false, tm = null, tmax = null, t0 = 0, lastHold = 0, gen = 0;
-            const tick = () => { ov.innerHTML = (canc ? "松开取消" : "松开发送<br>上滑取消") + `<br>${Math.floor((Date.now() - t0) / 1000)}″`; ov.className = canc ? "cancel" : ""; };
+            let dts = 0, held = false, active = false, startY = 0, canc = false, tm = null, tmax = null, t0 = 0, lastHold = 0, gen = 0;
+            const tick = () => { const lv = VR.on && VR.an ? Math.min(1, VR.an() * 3) : 0; ov.innerHTML = (canc ? "松开取消" : "松开发送<br>上滑取消") + `<br>${Math.floor((Date.now() - t0) / 1000)}″<br><span style="display:inline-block;width:80px;height:6px;border-radius:3px;background:rgba(255,255,255,.25);vertical-align:middle"><span style="display:block;height:100%;width:${Math.round(lv * 100)}%;border-radius:3px;background:#7fe39a"></span></span>`; ov.className = canc ? "cancel" : ""; };
             const ui = on => { hold.classList.toggle("rec", on); hold.textContent = on ? "松开 发送" : "按住 说话"; ov.style.display = on ? "block" : "none"; if (!on) { clearInterval(tm); clearTimeout(tmax); } };
             const finish = async send => { if (!active) return; active = false; const my = gen; ui(false); const dur = Date.now() - t0;
-                if (!VR.on) return; if (!send || dur < 500) { vrCancel(); if (send === false && dur < 500) { } if (dur < 500) { const n = Date.now(); if (n - lastHold < 600) { lastHold = 0; mode(false); } else { lastHold = n; vrToast("时间太短了"); } } return; }
+                if (!VR.on) return; if (!send || dur < 500) { vrCancel(); return; }
                 const r = await vrStop(); if (r && r.dur >= 0.5) vrSendChat(r); };
-            const down = async y => { if (active) return; active = true; held = true; canc = false; startY = y; t0 = Date.now(); const my = ++gen; ui(true); tick(); tm = setInterval(tick, 250);
+            const down = async y => { dts = Date.now(); if (active) return; active = true; held = true; canc = false; startY = y; t0 = Date.now(); const my = ++gen; ui(true); tick(); tm = setInterval(tick, 120);
                 const ok = await vrStart(); if (!ok) { active = false; ui(false); return; } t0 = Date.now(); if (!held || my !== gen) { vrCancel(); active = false; ui(false); return; } tmax = setTimeout(() => { if (held) { held = false; finish(!canc); } }, 60000); };
             const move = y => { if (!held) return; const c = startY - y > 70; if (c !== canc) { canc = c; tick(); } };
-            const up = () => { if (!held) return; held = false; if (!active) return; if (!VR.on) { active = false; ui(false); return; } finish(!canc); };
+            const up = () => { if (!held) return; if (Date.now() - dts < 350) { const n = Date.now(); if (n - lastHold < 700) { lastHold = 0; held = false; if (active) { vrCancel(); active = false; ui(false); } mode(false); return; } lastHold = n; } held = false; if (!active) return; if (!VR.on) { active = false; ui(false); return; } finish(!canc); };
             hold.addEventListener("touchstart", e => { e.preventDefault(); down(e.touches[0].clientY); }, { passive: false });
             hold.addEventListener("touchmove", e => { e.preventDefault(); move(e.touches[0].clientY); }, { passive: false });
             hold.addEventListener("touchend", e => { e.preventDefault(); up(); }, { passive: false }); hold.addEventListener("touchcancel", up);
@@ -11009,13 +11006,12 @@ treaty:条约`
         let vmRes = null;
         function vmWrite() {
             if (document.getElementById("vmRec")) return; vmRes = null; const host = document.querySelector("#letterFullPage .pyq-scroll-content"), d = document.createElement("div"); d.id = "vmRec"; d.className = "vm-rec";
-            d.innerHTML = `<div class="vm-box"><div style="display:flex;justify-content:space-between;align-items:center"><button onclick="vmClose()" style="background:none;border:none;font-size:18px;color:var(--text-sub)">✕</button><span style="font-size:13px;color:var(--text-sub)">给 ${escapeHtml(mbWho("his"))} 的语音</span><span style="width:28px"></span></div><button class="vm-big" id="vmBig">●</button><div id="vmTime" style="font-size:13px;color:var(--text-sub);height:20px">点一下开始录音</div><label style="display:inline-block;font-size:12px;color:var(--text-sub);text-decoration:underline;margin-top:4px">录不了？用手机自带录音<input type="file" id="vmFile" accept="audio/*" capture style="display:none"></label><textarea id="vmTxt" placeholder="转出来的文字会出现在这里，可以改" style="margin-top:10px"></textarea><div class="row"><button class="btn btn-outline" id="vmPlay" style="display:none">试听</button><button class="btn" id="vmSend" style="display:none">寄出 ✉</button></div></div>`; host.appendChild(d);
+            d.innerHTML = `<div class="vm-box"><div style="display:flex;justify-content:space-between;align-items:center"><button onclick="vmClose()" style="background:none;border:none;font-size:18px;color:var(--text-sub)">✕</button><span style="font-size:13px;color:var(--text-sub)">给 ${escapeHtml(mbWho("his"))} 的语音</span><span style="width:28px"></span></div><button class="vm-big" id="vmBig">●</button><div id="vmTime" style="font-size:13px;color:var(--text-sub);height:20px">点一下开始录音</div><textarea id="vmTxt" placeholder="转出来的文字会出现在这里，可以改" style="margin-top:10px"></textarea><div class="row"><button class="btn btn-outline" id="vmPlay" style="display:none">试听</button><button class="btn" id="vmSend" style="display:none">寄出 ✉</button></div></div>`; host.appendChild(d);
             const big = d.querySelector("#vmBig"), tt = d.querySelector("#vmTime"), tx = d.querySelector("#vmTxt"); let tm = null;
             big.onclick = async () => {
                 if (!VR.on) { vmRes = null; d.querySelector("#vmPlay").style.display = "none"; d.querySelector("#vmSend").style.display = "none"; if (!await vrStart()) return; VR.onLive = t => { tx.value = t; }; big.classList.add("on"); big.textContent = "■"; tm = setInterval(() => { tt.textContent = "录音中 " + Math.floor((Date.now() - VR.t0) / 1000) + "″"; }, 300); tt.textContent = "录音中 0″"; }
                 else { clearInterval(tm); big.classList.remove("on"); big.textContent = "●"; VR.onLive = null; const r = await vrStop(); if (!r || r.dur < 0.6) { tt.textContent = "太短了，再录一次"; return; } vmRes = r; if (r.text) tx.value = r.text; tt.textContent = "录好了 " + Math.round(r.dur) + "″，再点一下可重录"; d.querySelector("#vmPlay").style.display = ""; d.querySelector("#vmSend").style.display = ""; if (!r.text && !tx.value) tx.placeholder = vrSR() ? "没有识别出文字，可以手动写" : "这个浏览器不支持语音转文字，可以手动写"; }
             };
-            d.querySelector("#vmFile").onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; const fr = new FileReader(); fr.onload = () => { const au = new Audio(fr.result); const ok = dur => { vmRes = { src: fr.result, dur: isFinite(dur) && dur > 0 ? dur : 1, text: "" }; tt.textContent = "录好了 " + Math.round(vmRes.dur) + "″"; d.querySelector("#vmPlay").style.display = ""; d.querySelector("#vmSend").style.display = ""; tx.placeholder = "这种录音没法自动转文字，可以手动写"; }; au.onloadedmetadata = () => ok(au.duration); au.onerror = () => ok(1); setTimeout(() => { if (!vmRes) ok(1); }, 2500); }; fr.readAsDataURL(f); };
             d.querySelector("#vmPlay").onclick = () => { if (vmRes) vrPlay(vmRes.src, d.querySelector(".vm-box")); };
             d.querySelector("#vmSend").onclick = () => { if (!vmRes) return; if (!db.voiceLetters) db.voiceLetters = []; db.voiceLetters.push({ ts: Date.now(), time: new Date().toLocaleString(), dur: vmRes.dur, src: vmRes.src, text: tx.value.trim() }); saveData(); vmClose(); vmTab(1); mbToast("语音信已投进语音信箱 ✉"); };
         }
