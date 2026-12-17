@@ -1045,6 +1045,19 @@
         .mb-wpw { position: relative; } .mb-wpw > .mb-wp { width: 100%; height: 100%; }
         .mb-wp-out { position: absolute; left: 0; right: 0; top: calc(100% + 10px); margin: 0; }
         .mb-wp-out .mb-pgbar { color: rgba(255,255,255,.88); } .mb-wp-out .mb-pgbar button { border-color: rgba(255,255,255,.4); color: #fff; }
+        .sn-card { border-radius: 18px; background: var(--panel); border: 1px solid var(--border); padding: 18px; margin-top: 12px; text-align: center; }
+        .sn-compass { position: relative; width: 250px; height: 250px; margin: 6px auto; border-radius: 50%; border: 1px solid var(--border); background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.06), transparent 70%); }
+        .sn-compass::before, .sn-compass::after { content: ""; position: absolute; border: 1px dashed var(--border); border-radius: 50%; } .sn-compass::before { inset: 42px; } .sn-compass::after { inset: 84px; }
+        .sn-compass i { position: absolute; font-style: normal; font-size: 11px; color: var(--text-sub); } .sn-me { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: var(--text-main); opacity: .8; }
+        .sn-dot { position: absolute; width: 16px; height: 16px; margin: -8px; border-radius: 50%; background: #ffd27a; box-shadow: 0 0 18px 6px rgba(255,210,122,.65); opacity: 0; transition: left 1.2s ease, top 1.2s ease, opacity .8s; } .sn-dot.on { opacity: 1; animation: snPulse 2.4s ease-in-out infinite; } @keyframes snPulse { 50% { transform: scale(1.35); } }
+        .sn-btn { display: inline-block; padding: 10px 26px; border-radius: 22px; background: var(--primary); color: #fff; border: none; font-size: 14px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+        .sn-tip { font-size: 12.5px; color: var(--text-sub); line-height: 1.8; margin-top: 8px; min-height: 22px; }
+        .sn-hours { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 12px; } .sn-hours div { padding: 8px 0; border-radius: 12px; border: 1px solid var(--border); font-size: 12px; color: var(--text-sub); } .sn-hours div.here { background: rgba(255,210,122,.28); color: var(--text-main); } .sn-hours div.cur { border-color: var(--primary); color: var(--text-main); font-weight: 600; }
+        .sn-ring { width: 120px; height: 120px; border-radius: 50%; margin: 10px auto; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; transition: box-shadow .3s; } .sn-ring.flash { animation: snFlash 1.2s ease-out; } @keyframes snFlash { 0% { box-shadow: 0 0 0 0 rgba(255,210,122,.9); } 100% { box-shadow: 0 0 0 60px rgba(255,210,122,0); } }
+        .sn-log { margin-top: 14px; text-align: left; font-size: 12px; color: var(--text-sub); line-height: 1.9; }
+        .dr-card { margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--panel); border: 1px solid var(--border); } .dr-h { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-sub); } .dr-t { font-size: 15px; margin: 6px 0 4px; font-weight: 600; } .dr-x { font-size: 13.5px; line-height: 1.8; white-space: pre-wrap; word-break: break-word; } .dr-chip { display: inline-block; margin: 6px 6px 0 0; padding: 2px 10px; border-radius: 12px; border: 1px solid var(--border); font-size: 11.5px; color: var(--text-sub); } .dr-act { margin-top: 8px; display: flex; gap: 16px; font-size: 12px; color: var(--text-sub); } .dr-act a { text-decoration: underline; cursor: pointer; }
+        .dr-sum { display: flex; gap: 10px; margin-top: 6px; } .dr-sum div { flex: 1; text-align: center; padding: 10px 0; border-radius: 14px; background: var(--panel); border: 1px solid var(--border); font-size: 11.5px; color: var(--text-sub); } .dr-sum b { display: block; font-size: 20px; color: var(--text-main); }
+        .dr-chips button { margin: 4px 6px 0 0; padding: 4px 12px; border-radius: 14px; border: 1px solid var(--border); background: transparent; color: var(--text-sub); font-size: 12.5px; } .dr-chips button.on { background: var(--primary); color: #fff; border-color: transparent; }
         .vb-wrap { min-width: 96px; position: relative; } .vb-row { display: flex; align-items: center; gap: 8px; cursor: pointer; } .vb-ic { font-size: 13px; width: 16px; text-align: center; }
         .vb-bars { display: inline-flex; align-items: center; gap: 2px; height: 18px; } .vb-bars i { display: block; width: 2.5px; border-radius: 2px; background: currentColor; opacity: .75; } .vb-wrap.playing .vb-bars i { animation: vbp .8s ease-in-out infinite; }
         @keyframes vbp { 50% { transform: scaleY(.45); } } .vb-d { font-size: 12px; opacity: .8; }
@@ -1275,6 +1288,23 @@
             <button class="btn" style="padding:6px 14px;font-size:13px" onclick="luckyCompose()">写短笺</button>
         </div>
         <div id="luckyBody" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:30px"></div>
+    </div>
+    <div class="pyq-full-page" id="sensePage">
+        <div class="app-page-header">
+            <button class="pyq-back-pure-symbol" onclick="closeSensePage()"></button>
+            <div class="app-page-title">感知</div>
+            <span style="width:40px"></span>
+        </div>
+        <div class="vm-tabs" id="snTabs" style="margin-top:10px"><button class="on" onclick="snTab(0)">位置</button><button onclick="snTab(1)">此间</button><button onclick="snTab(2)">同频</button><button onclick="snTab(3)">伸手</button></div>
+        <div id="snBody" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 18px 40px"></div>
+    </div>
+    <div class="pyq-full-page" id="dreamPage">
+        <div class="app-page-header">
+            <button class="pyq-back-pure-symbol" onclick="closeDreamPage()"></button>
+            <div class="app-page-title">梦境</div>
+            <button class="btn" style="padding:6px 14px;font-size:13px" onclick="dreamEdit()">记梦</button>
+        </div>
+        <div id="dreamBody" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 16px 40px"></div>
     </div>
     <div class="pyq-full-page" id="pyqFullPage">
         <div class="pyq-scroll-content" id="pyqScrollContainer">
@@ -2231,7 +2261,11 @@
             { id: "library", label: "书房", action: () => openLibraryPage(),
               svg: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>' },
             { id: "lucky", label: "幸运🍀", action: () => openLuckyPage(),
-              svg: '<circle cx="8.5" cy="8.5" r="3.3"/><circle cx="15.5" cy="8.5" r="3.3"/><circle cx="8.5" cy="15.5" r="3.3"/><circle cx="15.5" cy="15.5" r="3.3"/><path d="M12 12l6 9"/>' }
+              svg: '<circle cx="8.5" cy="8.5" r="3.3"/><circle cx="15.5" cy="8.5" r="3.3"/><circle cx="8.5" cy="15.5" r="3.3"/><circle cx="15.5" cy="15.5" r="3.3"/><path d="M12 12l6 9"/>' },
+            { id: "sense", label: "感知", action: () => openSensePage(),
+              svg: '<circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/>' },
+            { id: "dream", label: "梦境", action: () => openDreamPage(),
+              svg: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/><path d="M16 4v3M14.5 5.5h3"/>' }
         ];
         // 图标颜色跟随主题：与抉择转盘共用同一套色系配色表 (WHEEL_PALETTES 定义在下方，运行时已可用)
         function getIconPalette() {
@@ -11016,6 +11050,76 @@ treaty:条约`
             d.querySelector("#vmSend").onclick = () => { if (!vmRes) return; if (!db.voiceLetters) db.voiceLetters = []; db.voiceLetters.push({ ts: Date.now(), time: new Date().toLocaleString(), dur: vmRes.dur, src: vmRes.src, text: tx.value.trim() }); saveData(); vmClose(); vmTab(1); mbToast("语音信已投进语音信箱 ✉"); };
         }
         function vmClose() { vrCancel(); VR.onLive = null; const d = document.getElementById("vmRec"); if (d) d.remove(); try { if (VR.audio) VR.audio.pause(); } catch (e) { } }
+
+        // ==================== 感知 ====================
+        // 参考的是「TA的位置 / 感知此间 / 同频 / 伸手」的玩法：模糊的方位光点、按时辰变化的在场状态、有概率的回应。判定概率与间隔参照该页面公开写出的数值。
+        const SN_DIST = ["很近", "可能在附近", "在远处", "离开中", "感知不到"], SN_P = [0.95, 0.75, 0.4, 0.25, 0.12];
+        const SN_ACT = ["在看书", "在窗边发呆", "在泡茶", "在整理花", "在听歌", "在写字", "在想你", "在翻相册", "在晒太阳", "在哼歌"];
+        const SN_DIR = ["北", "东北", "东", "东南", "南", "西南", "西", "西北"];
+        const SN_SHI = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
+        const snH = n => { n = (n ^ 61) ^ (n >>> 16); n = (n + (n << 3)) | 0; n ^= n >>> 4; n = Math.imul(n, 0x27d4eb2d); n ^= n >>> 15; return (n >>> 0) / 4294967296; };
+        function snState() {
+            const now = Date.now(), hr = new Date().getHours(), ps = Math.floor(now / (30 * 60000)), as = Math.floor(now / (15 * 60000)); let di, act, place = "";
+            const night = hr >= 23 || hr < 7, hs = (typeof HS !== "undefined" && HS.ready && HS.him) ? HS.him : null;
+            if (hs) { if (hs.out) { di = 2; place = hs.out; act = "在" + hs.out; } else if (hs.sleep) { di = 0; act = "睡着了"; } else { const same = HS.me && HS.me.fl === hs.fl && !HS.me.out; di = same ? (Math.abs((HS.me.x || 0) - hs.x) < 90 ? 0 : 1) : 1; if (hs.hid || hs.walking) di = Math.min(4, di + (snH(as * 7) < 0.3 ? 1 : 0)); act = SN_ACT[Math.floor(snH(as * 13 + 3) * SN_ACT.length)]; } }
+            else { const r = snH(ps * 5 + 1); di = night ? 0 : r < 0.35 ? 0 : r < 0.65 ? 1 : r < 0.85 ? 2 : r < 0.95 ? 3 : 4; act = night ? "睡着了" : SN_ACT[Math.floor(snH(as * 13 + 3) * SN_ACT.length)]; }
+            return { di, act, place, ang: snH(ps * 11 + 7) * 6.2832, ps };
+        }
+        function snSave() { if (!db.sense) db.sense = { last: 0, log: [] }; saveData(); }
+        function snLog(t) { if (!db.sense) db.sense = { last: 0, log: [] }; db.sense.log.unshift({ t: Date.now(), x: t }); db.sense.log = db.sense.log.slice(0, 20); saveData(); }
+        const snLogHtml = () => { const L = (db.sense && db.sense.log || []).slice(0, 6); return L.length ? `<div class="sn-log">${L.map(o => { const d = new Date(o.t), p = n => String(n).padStart(2, "0"); return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}　${escapeHtml(o.x)}`; }).join("<br>")}</div>` : ""; };
+        let snTabI = 0, snTimer = null;
+        function openSensePage() { if (!db.sense) db.sense = { last: 0, log: [] }; document.getElementById("sensePage").classList.add("open"); snTab(snTabI); clearInterval(snTimer); snTimer = setInterval(() => { if (snTabI === 1 || snTabI === 2) snTab(snTabI, true); }, 30000); }
+        function closeSensePage() { document.getElementById("sensePage").classList.remove("open"); clearInterval(snTimer); }
+        function snTab(i, soft) {
+            snTabI = i; document.querySelectorAll("#snTabs button").forEach((b, k) => b.classList.toggle("on", k === i)); const box = document.getElementById("snBody"), st = snState();
+            if (i === 0) {
+                box.innerHTML = `<div class="sn-card"><div class="sn-compass" id="snComp"><i style="left:50%;top:6px;transform:translateX(-50%)">北</i><i style="left:50%;bottom:6px;transform:translateX(-50%)">南</i><i style="left:8px;top:50%;transform:translateY(-50%)">西</i><i style="right:8px;top:50%;transform:translateY(-50%)">东</i><div class="sn-me"></div><div class="sn-dot" id="snDot" style="left:50%;top:50%"></div></div><div class="sn-tip" id="snTip">光点落在哪儿，他就在哪个方向。这是模糊的感觉，不是精确定位。</div><button class="sn-btn" onclick="snSense()">感知一下</button></div>${snLogHtml()}`;
+            } else if (i === 1) {
+                const hr = new Date().getHours(), cur = Math.floor(((hr + 1) % 24) / 2), day = Math.floor(Date.now() / 86400000);
+                box.innerHTML = `<div class="sn-card"><div style="font-size:13px;color:var(--text-sub)">此刻</div><div style="font-size:20px;margin:8px 0">他${st.di === 4 ? "不知道在哪儿" : SN_DIST[st.di] === "离开中" ? "正在离开" : "在" + (st.place || "家里")}</div><div class="sn-tip">${st.di === 4 ? "什么也感觉不到" : escapeHtml(st.act)} · ${SN_DIST[st.di]}</div></div><div class="sn-hours">${SN_SHI.map((c, k) => { const here = (k === 0 || k === 11 && false) ? snH(day * 31 + k) < 0.85 : snH(day * 31 + k) < 0.6; return `<div class="${here ? "here" : ""} ${k === cur ? "cur" : ""}">${c}时<br>${here ? "在场" : "空闲"}</div>`; }).join("")}</div><div class="sn-tip" style="margin-top:12px">十二时辰里，亮着的是他大概率在你身边的时候。状态每半小时变一次。</div>`;
+            } else if (i === 2) {
+                if (soft && document.getElementById("snRing") && document.getElementById("snRing").dataset.busy) return;
+                box.innerHTML = `<div class="sn-card"><div style="font-size:13px;color:var(--text-sub)">他此刻</div><div style="font-size:18px;margin:8px 0">${st.di === 4 ? "感觉不到" : escapeHtml(st.act)}</div><div class="sn-ring" id="snRing"><button class="sn-btn" id="snHold" style="padding:12px 18px">按住 同频</button></div><div class="sn-tip" id="snTip">按住一会儿，把心意送过去。他不一定每次都有回应。</div></div>${snLogHtml()}`; snHold("snHold", 1200, snTune);
+            } else {
+                box.innerHTML = `<div class="sn-card"><div style="font-size:15px;margin-bottom:6px">伸手</div><div class="sn-ring" id="snRing"><button class="sn-btn" id="snHold" style="padding:12px 18px">按住 伸手</button></div><div class="sn-tip" id="snTip">按住片刻，向他伸出手。有时碰得到，有时落空。</div></div>${snLogHtml()}`; snHold("snHold", 800, snReach);
+            }
+        }
+        function snHold(id, ms, fn) { const b = document.getElementById(id); if (!b) return; let tm = null, fired = false; const st = () => { fired = false; b.style.opacity = ".7"; tm = setTimeout(() => { fired = true; b.style.opacity = ""; fn(); }, ms); }, en = () => { clearTimeout(tm); b.style.opacity = ""; };
+            b.addEventListener("touchstart", e => { e.preventDefault(); st(); }, { passive: false }); b.addEventListener("touchend", e => { e.preventDefault(); en(); }); b.addEventListener("touchcancel", en); b.addEventListener("mousedown", st); b.addEventListener("mouseup", en); b.addEventListener("mouseleave", en); b.addEventListener("contextmenu", e => e.preventDefault()); }
+        function snSense() {
+            const tip = document.getElementById("snTip"), dot = document.getElementById("snDot"), st = snState(), now = Date.now(), gap = 120000;
+            if (now - (db.sense.last || 0) < gap) { tip.textContent = "刚感知过，让心静一静再试（约 2 分钟一次）。"; return; }
+            db.sense.last = now; const ok = Math.random() < SN_P[st.di]; saveData();
+            if (!ok) { dot.classList.remove("on"); tip.textContent = ["没有感觉到什么……", "像隔着一层雾，看不清。", "安静得什么都没有。"][Math.floor(Math.random() * 3)]; snLog("感知：没有感觉到"); return; }
+            const R = [0.2, 0.42, 0.7, 0.85, 0.85][st.di] * 115, jit = (Math.random() - .5) * 0.5, a = st.ang + jit; dot.style.left = (125 + Math.sin(a) * R) + "px"; dot.style.top = (125 - Math.cos(a) * R) + "px"; dot.classList.add("on");
+            const dir = SN_DIR[Math.round(((a % 6.2832 + 6.2832) % 6.2832) / 0.7854) % 8]; tip.textContent = `他在${dir}边 · ${SN_DIST[st.di]} · ${st.act}`; snLog(`感知：${dir}边，${SN_DIST[st.di]}`);
+            if (navigator.vibrate) navigator.vibrate(30);
+        }
+        function snTune() { const tip = document.getElementById("snTip"), ring = document.getElementById("snRing"), st = snState(); if (ring) ring.dataset.busy = "1";
+            const ok = Math.random() < 0.6 && st.di < 4; if (ok) { if (navigator.vibrate) navigator.vibrate([40, 60, 40]); if (ring) { ring.classList.remove("flash"); void ring.offsetWidth; ring.classList.add("flash"); } const L = ["他也在想你。", "心跳忽然重合了一下。", "他抬头笑了笑。", "有什么轻轻回应了你。", "你们同时安静了一秒。"]; const t = L[Math.floor(Math.random() * L.length)]; tip.textContent = t; snLog("同频：" + t); } else { tip.textContent = "没有回应，也许他在忙。"; snLog("同频：没有回应"); }
+            setTimeout(() => { if (ring) delete ring.dataset.busy; }, 1500); }
+        function snReach() { const tip = document.getElementById("snTip"), ring = document.getElementById("snRing"); const ok = Math.random() < 0.5;
+            if (!ok) { tip.textContent = "指尖落了空……"; snLog("伸手：落空"); return; } const S = [["温热", "掌心里有一点暖。"], ["微凉", "指尖碰到一点凉凉的。"], ["发丝", "拂过一缕柔软的发丝。"]], x = S[Math.floor(Math.random() * 3)], back = Math.random() < 0.25;
+            if (navigator.vibrate) navigator.vibrate(back ? [30, 50, 30, 50, 60] : 30); if (ring) { ring.classList.remove("flash"); void ring.offsetWidth; ring.classList.add("flash"); } const t = x[1] + (back ? " 他也轻轻握住了你。" : ""); tip.textContent = t; snLog("伸手：" + x[0] + (back ? "，他握住了" : "")); }
+        // ==================== 梦境 ====================
+        const DR_MOODS = ["甜", "平静", "奇怪", "害怕", "难过", "好笑"];
+        function openDreamPage() { if (!db.dreams) db.dreams = []; document.getElementById("dreamPage").classList.add("open"); dreamRender(); }
+        function closeDreamPage() { document.getElementById("dreamPage").classList.remove("open"); dreamEditClose(); }
+        function dreamRender() {
+            const box = document.getElementById("dreamBody"), L = (db.dreams || []).map((d, i) => ({ d, i })).filter(o => !o.d.del).sort((a, b) => b.d.date.localeCompare(a.d.date) || b.d.ts - a.d.ts), ym = new Date().toISOString().slice(0, 7);
+            const mon = L.filter(o => o.d.date.startsWith(ym)).length, him = L.filter(o => o.d.him).length, bad = L.filter(o => (o.d.moods || []).includes("害怕")).length;
+            box.innerHTML = `<div class="dr-sum"><div><b>${mon}</b>本月的梦</div><div><b>${him}</b>梦到他</div><div><b>${bad}</b>噩梦</div></div>` + (L.length ? L.map(({ d, i }) => `<div class="dr-card"><div class="dr-h"><span>${escapeHtml(d.date)}　清晰度 ${"●".repeat(d.clear || 3)}${"○".repeat(5 - (d.clear || 3))}</span><span>${d.him ? "梦里有他" : ""}</span></div>${d.title ? `<div class="dr-t">${escapeHtml(d.title)}</div>` : ""}<div class="dr-x">${escapeHtml(d.text || "")}</div>${(d.moods || []).map(m => `<span class="dr-chip">${escapeHtml(m)}</span>`).join("")}<div class="dr-act"><a onclick="dreamEdit(${i})">修改</a><a onclick="dreamTell(${i})">讲给他听</a><a onclick="dreamDel(${i})">删除</a></div></div>`).join("") : `<div style="text-align:center;color:var(--text-sub);font-size:13px;line-height:2;margin-top:60px">还没有记下的梦<br>醒来先别动，点右上角「记梦」写下来</div>`);
+        }
+        function dreamEdit(i) {
+            dreamEditClose(); const d = i === undefined ? { date: new Date().toISOString().slice(0, 10), title: "", text: "", moods: [], clear: 3, him: false } : JSON.parse(JSON.stringify(db.dreams[i])), ov = document.createElement("div"); ov.id = "dreamEd"; ov.className = "vm-rec"; ov.style.position = "fixed"; ov.style.zIndex = "3600";
+            ov.innerHTML = `<div class="vm-box" style="text-align:left"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><button onclick="dreamEditClose()" style="background:none;border:none;font-size:18px;color:var(--text-sub)">✕</button><span style="font-size:14px">${i === undefined ? "记下这个梦" : "修改这个梦"}</span><button class="btn" id="drSave" style="padding:5px 14px;font-size:13px">保存</button></div><input id="drDate" type="date" value="${d.date}" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text-main)"><input id="drTitle" placeholder="给它起个名字（可不填）" value="${escapeHtml(d.title)}" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text-main)"><textarea id="drText" placeholder="梦见了什么……">${escapeHtml(d.text)}</textarea><div class="dr-chips" id="drMoods">${DR_MOODS.map(m => `<button class="${d.moods.includes(m) ? "on" : ""}" data-m="${m}">${m}</button>`).join("")}</div><div style="margin-top:10px;font-size:12.5px;color:var(--text-sub)">清晰度 <input id="drClear" type="range" min="1" max="5" value="${d.clear || 3}" style="vertical-align:middle;width:120px"></div><label style="display:block;margin-top:8px;font-size:13px"><input type="checkbox" id="drHim" ${d.him ? "checked" : ""}> 梦里有他</label></div>`; document.body.appendChild(ov);
+            ov.querySelectorAll("#drMoods button").forEach(b => b.onclick = () => b.classList.toggle("on"));
+            ov.querySelector("#drSave").onclick = () => { const text = ov.querySelector("#drText").value.trim(); if (!text) { alert("还没写内容"); return; } const o = { ts: d.ts || Date.now(), date: ov.querySelector("#drDate").value || d.date, title: ov.querySelector("#drTitle").value.trim(), text, moods: [...ov.querySelectorAll("#drMoods button.on")].map(b => b.dataset.m), clear: +ov.querySelector("#drClear").value, him: ov.querySelector("#drHim").checked }; if (!db.dreams) db.dreams = []; if (i === undefined) db.dreams.push(o); else db.dreams[i] = o; saveData(); dreamEditClose(); dreamRender(); };
+        }
+        function dreamEditClose() { const e = document.getElementById("dreamEd"); if (e) e.remove(); }
+        function dreamDel(i) { if (!confirm("删除这个梦？删除后无法恢复。")) return; db.dreams[i].del = true; saveData(); dreamRender(); }
+        function dreamTell(i) { const d = db.dreams[i], now = new Date(), p2 = n => String(n).padStart(2, "0"); if (!confirm("把这个梦发到聊天里讲给他听？")) return; db.chat.push({ me: true, text: `我做了个梦${d.title ? "，叫「" + d.title + "」" : ""}：${d.text}`, time: p2(now.getHours()) + ":" + p2(now.getMinutes()), timeLabel: `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日` }); saveData(); try { renderChat(); scheduleReply(); } catch (e) { } alert("已发到聊天里。"); }
         if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", appBoot); else appBoot();
     </script>
 </body>
