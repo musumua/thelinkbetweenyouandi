@@ -4613,7 +4613,7 @@
             c.fillStyle = grad(0, fy + 24, 0, ty, [[0, "#eadcc4"], [1, "#d2bd9c"]]); c.fillRect(0, fy + 24, W, ty - fy);
             // ---- 中远：树篱、棕榈、后排花桌
             layer(0.6, () => {
-                foliage(W * 0.5, fy + 34, W * 0.55, 8, 46, 20, GR);
+                florets(W * 0.5, fy + 30, W * 0.5, 9, ["#ffd0dc", "#ffffff", "#f6e6a6", "#cfd9fa", "#ffb199", "#c9b6f6"], 70, 3.8);
                 table(W * 0.5, W * 0.96, fy + 40);
                 [[0.58, ["#fff", "#eef2ff", "#d9e2fb"]], [0.72, ["#f6e6a6", "#e9c870", "#fff2c8"]], [0.88, ["#cfd9fa", "#a9b9f2", "#fff"]]].forEach(([fx, cl]) => { foliage(W * fx, fy + 28, 14, 7, 8, 16, GR); florets(W * fx, fy + 26, 15, 11, cl, 24, 3.8); });
                 [[-2.3, -0.3, 78], [-1.75, 0.05, 84], [-1.2, 0.3, 76], [-2.75, -0.45, 64]].forEach(([an, bd, ln]) => frond(W * 0.78, fy + 66, ln, an, bd, "#5aa86e", "#2f7a4e", 16));
@@ -4643,9 +4643,8 @@
                 foliage(W * 0.9, ty - 52, 34, 14, 26, 28, GR); florets(W * 0.9, ty - 58, 40, 24, ["#8fa4f2", "#b7c4f8", "#6f84e2", "#ffffff", "#d1d9fb"], 110, 4.2); pot(W * 0.9, ty - 2, 52, 36, ["#e6e1d6", "#f6f3ec", "#cfc9bb"]);
             });
             // ---- 吊灯、顶部垂叶
-            // ---- 补花：地面与桌面再添一批不同的花（花丛直接长在盆里，不飞叶子）
-            [[0.45, "dz", fy + 72, 15, 13, ["#ffffff", "#ffe27a", "#fff3b0"]], [0.62, "fl", fy + 74, 17, 13, ["#ff9bb5", "#ffc2d1", "#ff7a9c"]], [0.78, "dz", fy + 72, 15, 13, ["#ffb15c", "#ffd08a", "#ff9a3c"]], [0.96, "fl", fy + 70, 15, 13, ["#c9b6f6", "#e0d4fb", "#a98ae8"]], [0.34, "sp", fy + 70, 14, 12, ["#ff8fa6", "#ffc2cf", "#f2637f"]], [0.53, "sp", fy + 72, 14, 12, ["#8fa4f2", "#b7c4f8", "#6f84e2"]]].forEach(([fx, k, yy, rx, ph, cl]) => { const x = W * fx; if (k === "sp") { foliage(x, yy - 4, 11, 9, 0, 0, GR); spike(x - 5, yy - 4, 28, cl, 9); spike(x, yy - 4, 34, cl, 10); spike(x + 5, yy - 4, 26, cl, 8); } else if (k === "dz") { foliage(x, yy - 8, rx * 0.8, 10, 0, 0, GR); daisies(x, yy - 12, rx, 9, 11, 4.6, cl, "#a8651f"); } else { foliage(x, yy - 8, rx * 0.8, 10, 0, 0, GR); florets(x, yy - 12, rx * 0.9, 10, cl, 18, 3.8); } pot(x, yy + 4, 22, ph, ["#e3a06c", "#f0b886", "#c27c48"]); });
-            [[0.03, "fl", ["#ff9bb5", "#ffd0dc", "#ffffff"]], [0.14, "dz", ["#ffe27a", "#ffffff", "#ffd23f"]]].forEach(([fx, k, cl]) => { const x = W * fx; foliage(x, ty - 22, 20, 14, 0, 0, GR); if (k === "dz") daisies(x, ty - 30, 20, 14, 14, 5.6, cl, "#a8651f"); else florets(x, ty - 30, 22, 15, cl, 34, 4.2); pot(x, ty - 2, 30, 26, ["#f2ede2", "#fbf8f1", "#d8d1c2"]); });
+            // ---- 中间与两侧的空处补大株的花（落地大花盆，花直接长在盆里）
+            [[0.06, 118, ["#ff9bb5", "#ffc2d1", "#f2637f"], "sp"], [0.5, 150, ["#a38af0", "#c9b8f8", "#7a5ad0"], "sp"], [0.94, 122, ["#ffd23f", "#ffe27a", "#ffb02e"], "sp"], [0.36, 96, ["#ff8a6b", "#ffb199", "#ffd6c4"], "sp"], [0.64, 100, ["#8fa4f2", "#b7c4f8", "#d1d9fb"], "sp"]].forEach(([fx, hh, cl, k]) => { const x = W * fx, fyb = ty - 66; foliage(x, fyb - 14, 24, 16, 0, 0, GR); [-12, -4, 4, 12].forEach((dx, i) => spike(x + dx, fyb - 14, hh * (0.62 + 0.38 * ((i * 7 + Math.round(fx * 10)) % 4) / 3), cl, 12)); florets(x, fyb - 16, 26, 14, cl.concat(["#ffffff"]), 34, 4.2); pot(x, fyb + 16, 40, 34, ["#e8cfa8", "#f4e3c4", "#c9a974"]); });
             lamp(W * 0.17, 8, 0.95); lamp(W * 0.93, 0, 0.7);
             // ---- 光：只有一个方向的暖色天光（右上），不再有光束和光斑
             c.save(); c.globalCompositeOperation = "screen"; { const lg = c.createRadialGradient(W * 0.88, -20, 0, W * 0.88, -20, W * 0.95); lg.addColorStop(0, "rgba(255,240,200,.55)"); lg.addColorStop(1, "rgba(255,240,200,0)"); c.fillStyle = lg; c.fillRect(0, 0, W, ty); } c.restore();
@@ -4658,7 +4657,7 @@
             const hz = c.createRadialGradient(W * 0.5, 62, 0, W * 0.5, 62, 150); hz.addColorStop(0, "rgba(255,255,255,.3)"); hz.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = hz; c.fillRect(0, 0, W, 220);
             // ---- 厚涂：按 Hertzmann 式的分层笔触绘画——大笔铺色、小笔收形，笔触沿形体的等色线走，带厚度的亮暗边
             if (c.getImageData) { try {
-                const cw0 = c.canvas.width, ch0 = c.canvas.height, key = "v5|" + cw0 + "x" + ch0 + "x" + W + "x" + H;
+                const cw0 = c.canvas.width, ch0 = c.canvas.height, key = "v6|" + cw0 + "x" + ch0 + "x" + W + "x" + H;
                 if (LKG_CACHE.key === key && LKG_CACHE.cv) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(LKG_CACHE.cv, 0, 0); c.restore(); }
                 else if (!LKG_CACHE.busy) { LKG_CACHE.busy = true; const snap = document.createElement("canvas"); snap.width = cw0; snap.height = ch0; snap.getContext("2d").drawImage(c.canvas, 0, 0); lkPaintify(snap, W, H, key, () => { if (typeof lkOpen === "function" && lkOpen() && typeof renderLucky === "function") renderLucky(); }).catch(() => { LKG_CACHE.busy = false; }); }
             } catch (e) { } }
@@ -4695,11 +4694,10 @@
                 } }
                 for (let i = strokes.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [strokes[i], strokes[j]] = [strokes[j], strokes[i]]; }
                 const draw = (ctx, st, off, wd, style) => { ctx.strokeStyle = style; ctx.lineWidth = wd; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); st.pts.forEach(([x, y], i) => i ? ctx.lineTo(x + off, y + off) : ctx.moveTo(x + off, y + off)); if (st.pts.length === 1) ctx.lineTo(st.pts[0][0] + off + 0.1, st.pts[0][1] + off); ctx.stroke(); };
-                for (let si = 0; si < strokes.length; si++) { if (si % 260 === 259) await lkTick(); const st = strokes[si]; const j = (rnd() - 0.5) * 3, L = st.col[0] * 0.3 + st.col[1] * 0.59 + st.col[2] * 0.11, f = v => Math.max(0, Math.min(255, L + (v - L) * 1.12 + j)) | 0, rgb = `rgb(${f(st.col[0])},${f(st.col[1])},${f(st.col[2])})`, wd = R * 2 * (0.85 + rnd() * 0.3);
-                    draw(c, st, 0, wd, rgb); draw(sctx, st, 0, wd, rgb); }
+                for (let si = 0; si < strokes.length; si++) { if (si % 260 === 259) await lkTick(); const st = strokes[si]; const j = (rnd() - 0.5) * 12, L = st.col[0] * 0.3 + st.col[1] * 0.59 + st.col[2] * 0.11, f = v => Math.max(0, Math.min(255, L + (v - L) * 1.2 + j)) | 0, rgb = `rgb(${f(st.col[0])},${f(st.col[1])},${f(st.col[2])})`, wd = R * 2 * (0.85 + rnd() * 0.3);
+                    if (lv < 2) draw(c, st, R * 0.22, wd, "rgba(40,25,10,.10)"); draw(c, st, 0, wd, rgb); draw(sctx, st, 0, wd, rgb); if (lv < 2) draw(c, st, -R * 0.28, wd * 0.34, "rgba(255,255,255,.16)"); }
                 curA = new Uint8ClampedArray(sctx.getImageData(0, 0, w, h).data);
             }
-            if (typeof c.filter === "string") { const tmp = document.createElement("canvas"); tmp.width = cw; tmp.height = ch; tmp.getContext("2d").drawImage(snap, 0, 0); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.filter = "blur(" + (1.1 * sc) + "px)"; c.globalAlpha = 0.55; c.drawImage(tmp, 0, 0); c.restore(); }
             LKG_CACHE.key = key; LKG_CACHE.cv = snap; LKG_CACHE.busy = false; if (done) done();
         }
         const lkSpr = {};
@@ -4784,7 +4782,11 @@
             let cur = "";
             L.forEach(x => { const d = new Date(x.t), key = d.getFullYear() + "年" + (d.getMonth() + 1) + "月"; if (key !== cur) { cur = key; html += `<div class="lk-mon">${key} · ${L.filter(y => { const e = new Date(y.t); return e.getFullYear() === d.getFullYear() && e.getMonth() === d.getMonth(); }).length} 张</div>`; }
                 html += `<div class="lk-note" data-id="${x.id}"><div class="t">${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())} 时${x.power || x.auto ? " · 感受到了他" : ""}${x.auto ? " · 自动记录" : ""}</div><div class="x">${x.auto ? "收藏了一段记忆" + (x.text ? "：" + escapeHtml(x.text) : "") : escapeHtml(x.text)}</div></div>`; });
-            box.innerHTML = html; box.querySelectorAll(".lk-note").forEach(el => { let tm = null, fired = false, sx = 0, sy = 0; const id = el.dataset.id; el.style.userSelect = "none"; el.style.webkitUserSelect = "none"; el.style.webkitTouchCallout = "none"; el.addEventListener("pointerdown", e => { fired = false; sx = e.clientX; sy = e.clientY; clearTimeout(tm); tm = setTimeout(() => { fired = true; if (navigator.vibrate) navigator.vibrate(15); luckyDel(id); }, 650); }); el.addEventListener("pointermove", e => { if (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8) clearTimeout(tm); }); ["pointerup", "pointercancel", "pointerleave"].forEach(n => el.addEventListener(n, () => clearTimeout(tm))); el.addEventListener("click", () => { if (fired) { fired = false; return; } luckyCompose(id); }); el.addEventListener("contextmenu", e => e.preventDefault()); }); const cv = document.getElementById("luckyCv"); if (cv) luckyScene(cv, n, n ? [`最常发生在 ${pad(bh)}:00 – ${pad((bh + 1) % 24)}:00（${hist[bh]} 次）`, `其中 ${pw} 次感受到了他`] : ["觉得幸运的时候", "写下一张短笺吧"]);
+            box.innerHTML = html; box.querySelectorAll(".lk-note").forEach(el => { let tm = null, fired = false, sx = 0, sy = 0; const id = el.dataset.id; el.style.userSelect = "none"; el.style.webkitUserSelect = "none"; el.style.webkitTouchCallout = "none";
+                const start = (x, y) => { fired = false; sx = x; sy = y; clearTimeout(tm); tm = setTimeout(() => { fired = true; if (navigator.vibrate) navigator.vibrate(15); luckyDel(id); }, 450); }, move = (x, y) => { if (Math.abs(x - sx) > 16 || Math.abs(y - sy) > 16) clearTimeout(tm); }, stop = () => clearTimeout(tm);
+                el.addEventListener("touchstart", e => { const t = e.touches[0]; start(t.clientX, t.clientY); }, { passive: true }); el.addEventListener("touchmove", e => { const t = e.touches[0]; move(t.clientX, t.clientY); }, { passive: true }); el.addEventListener("touchend", e => { stop(); if (fired) e.preventDefault(); }); el.addEventListener("touchcancel", stop);
+                el.addEventListener("mousedown", e => start(e.clientX, e.clientY)); el.addEventListener("mousemove", e => move(e.clientX, e.clientY)); el.addEventListener("mouseup", stop); el.addEventListener("mouseleave", stop);
+                el.addEventListener("click", () => { if (fired) { fired = false; return; } luckyCompose(id); }); el.addEventListener("contextmenu", e => e.preventDefault()); }); const cv = document.getElementById("luckyCv"); if (cv) luckyScene(cv, n, n ? [`最常发生在 ${pad(bh)}:00 – ${pad((bh + 1) % 24)}:00（${hist[bh]} 次）`, `其中 ${pw} 次感受到了他`] : ["觉得幸运的时候", "写下一张短笺吧"]);
         }
         function luckyDel(id) { if (!confirm("删除这张短笺吗？幸运星会恢复到原来的数量。")) return; db.lucky = (db.lucky || []).filter(x => x.id !== id); saveData(); renderLucky(); }
         let luckyPow = false, luckyEditId = "";
