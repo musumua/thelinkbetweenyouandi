@@ -1042,6 +1042,22 @@
         .mb-pgbar { display: flex; align-items: center; gap: 6px; margin-right: auto; color: #8a867b; font-size: 12px; }
         .mb-pgbar button { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #ddd6c6; background: transparent; color: #8a867b; font-size: 16px; line-height: 1; cursor: pointer; }
         .mb-wp-f { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+        .mb-wpw { position: relative; } .mb-wpw > .mb-wp { width: 100%; height: 100%; }
+        .mb-wp-out { position: absolute; left: 0; right: 0; top: calc(100% + 10px); margin: 0; }
+        .mb-wp-out .mb-pgbar { color: rgba(255,255,255,.88); } .mb-wp-out .mb-pgbar button { border-color: rgba(255,255,255,.4); color: #fff; }
+        .vb-wrap { min-width: 96px; } .vb-row { display: flex; align-items: center; gap: 8px; cursor: pointer; } .vb-ic { font-size: 13px; width: 16px; text-align: center; }
+        .vb-bars { display: inline-flex; align-items: center; gap: 2px; height: 18px; } .vb-bars i { display: block; width: 2.5px; border-radius: 2px; background: currentColor; opacity: .75; } .vb-wrap.playing .vb-bars i { animation: vbp .8s ease-in-out infinite; }
+        @keyframes vbp { 50% { transform: scaleY(.45); } } .vb-d { font-size: 12px; opacity: .8; }
+        .vb-t { margin-top: 6px; font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; } .vb-tt { display: block; margin-top: 4px; font-size: 11px; opacity: .65; text-decoration: underline; text-align: right; cursor: pointer; }
+        .voice-hold { flex: 1; min-width: 0; height: 36px; border-radius: 18px; border: 1px solid var(--border); background: var(--panel); color: var(--text-main); font-size: 14px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+        .voice-hold.rec { background: var(--primary); color: #fff; }
+        #vrOverlay { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 99998; background: rgba(0,0,0,.72); color: #fff; padding: 18px 26px; border-radius: 16px; font-size: 14px; text-align: center; line-height: 1.8; pointer-events: none; display: none; } #vrOverlay.cancel { background: rgba(200,50,50,.85); }
+        .vm-tabs { display: flex; gap: 8px; justify-content: center; margin: 4px 16px 10px; } .vm-tabs button { padding: 6px 18px; border-radius: 16px; border: 1px solid var(--border); background: transparent; color: var(--text-sub); font-size: 13px; } .vm-tabs button.on { background: var(--primary); color: #fff; border-color: transparent; }
+        .vm-card { margin: 10px 16px 0; padding: 12px 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--border); } .vm-h { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-sub); margin-bottom: 8px; } .vm-h a { text-decoration: underline; cursor: pointer; } .vm-tx { margin-top: 8px; font-size: 13.5px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; } .vm-tx.empty { color: var(--text-sub); }
+        .vm-rec { position: absolute; inset: 0; z-index: 60; background: rgba(0,0,0,.62); display: flex; align-items: center; justify-content: center; } .vm-box { width: min(86vw, 340px); background: var(--bg, #fff); color: var(--text-main); border-radius: 18px; padding: 18px; box-sizing: border-box; text-align: center; max-height: 86%; overflow-y: auto; }
+        .vm-big { width: 76px; height: 76px; border-radius: 50%; border: none; background: #c8453d; color: #fff; font-size: 28px; margin: 12px auto; display: block; } .vm-big.on { animation: vbBeat 1s ease-in-out infinite; } @keyframes vbBeat { 50% { transform: scale(1.1); } }
+        .vm-box textarea { width: 100%; box-sizing: border-box; min-height: 90px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--text-main); padding: 8px 10px; font: inherit; font-size: 13.5px; resize: none; } .vm-box .row { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+
         .mb-toast { position: absolute; left: 50%; bottom: 80px; transform: translateX(-50%); background: rgba(30,30,30,.88); color: #fff; padding: 9px 18px; border-radius: 18px; font-size: 13px; z-index: 80; animation: djFade .3s ease both; }
         @keyframes djFade { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
             html, body { overscroll-behavior: none; }
@@ -1297,10 +1313,12 @@
             <div class="mb-head">
                 <button class="pyq-back-pure-symbol" onclick="closeLetterPage()"></button>
                 <div style="flex:1"></div>
-                <button class="mb-write-btn" onclick="mbWrite()">✎ 写信</button>
+                <button class="mb-write-btn" onclick="mbChoose()">✎ 写信</button>
             </div>
             <div class="mb-divider"><span id="mbDivTxt">✉ 信箱</span></div>
+            <div class="vm-tabs"><button id="vmTabT" class="on" onclick="vmTab(0)">信箱</button><button id="vmTabV" onclick="vmTab(1)">语音信箱</button></div>
             <div class="mb-list" id="mbList"></div>
+            <div class="mb-list" id="vmList" style="display:none"></div>
             <div class="mb-foot">
                 <svg class="mb-ground" width="100%" height="60" aria-hidden="true"><defs>
                     <pattern id="mbGr" width="16" height="22" patternUnits="userSpaceOnUse"><rect width="16" height="22" fill="#5f9a5c"/><path d="M3 22 L4.5 15 L6 22 M10 22 L11.5 17 L13 22" fill="#86bd7f"/><circle cx="8" cy="8" r="1" fill="#79b274"/></pattern>
@@ -3827,7 +3845,7 @@
             function handleBack() {
                 { const cro = document.getElementById("crOv"); if (cro) { cro.remove(); return true; } }
                 { const lt = document.getElementById("libToc"); if (lt && lt.style.display === "flex") { libCloseToc(); return true; } if (typeof libPanelOpen === "function" && libPanelOpen()) { libTogglePanel(false); return true; } }
-                if (document.getElementById("mbOv")) { mbBackOv(); return true; }
+                if (document.getElementById("vmRec")) { vmClose(); return true; } if (document.getElementById("vmChoose")) { vmChooseClose(); return true; } if (document.getElementById("mbOv")) { mbBackOv(); return true; }
             for (const oid of ["imgViewMask", "divZoom", "frBankOv", "myAlbumOv"]) { const oe = document.getElementById(oid); if (oe) { oe.remove(); return true; } }
                 const bem = document.getElementById("bubbleEditMask"); if (bem) { bem.remove(); return true; }
                 if (document.getElementById("bubblePop")) { closeBubblePop(); return true; }
@@ -6876,9 +6894,9 @@ function pickOtherEmoji() { emojiPick("other_emoji_file", "his"); }
         function mbPg(d) { const ta = document.getElementById("mbTa"); if (!ta) return; mbPages[mbPi] = ta.value; let ni = mbPi + d; if (ni < 0) return; if (ni >= mbPages.length) { if (!mbPages[mbPi].trim()) return; mbPages.push(""); } mbGoPage(ni); }
         function mbWrite() {
             if (mbBusy) return;
-            const ov = mbOv(); ov.dataset.state = "write"; ov.innerHTML = `<div class="mb-wp"><div class="mb-wp-h"><button onclick="mbWClose()">✕</button><span>写给 ${escapeHtml(mbWho("his"))}</span></div><textarea id="mbTa" placeholder="亲爱的${escapeHtml(mbWho("his"))}…" oninput="mbWInput(this)"></textarea><div class="mb-wp-f"><div class="mb-pgbar"><button onclick="mbPg(-1)">‹</button><span id="mbPgN">第 1 / 1 页</span><button onclick="mbPg(1)">›</button></div><button class="mb-send" style="align-self:auto" onclick="mbSend()">折好寄出 ✉</button></div></div>`;
-            { const wp = ov.querySelector(".mb-wp"), H = ov.clientHeight || window.innerHeight, W = ov.clientWidth || window.innerWidth, pw = 252, ph = Math.min(462, H * 0.85); // 信纸尺寸在唤起输入法前就锁成像素，键盘弹出、页面变矮时不再缩放
-              wp.style.width = pw + "px"; wp.style.height = ph + "px"; wp.style.flexShrink = "0"; ov.style.alignItems = "flex-start"; wp.style.marginTop = Math.max(8, (H - ph) / 2) + "px"; ov.style.overflow = "hidden";
+            const ov = mbOv(); ov.dataset.state = "write"; ov.innerHTML = `<div class="mb-wpw"><div class="mb-wp"><div class="mb-wp-h"><button onclick="mbWClose()">✕</button><span>写给 ${escapeHtml(mbWho("his"))}</span></div><textarea id="mbTa" placeholder="亲爱的${escapeHtml(mbWho("his"))}…" oninput="mbWInput(this)"></textarea></div><div class="mb-wp-f mb-wp-out"><div class="mb-pgbar"><button onclick="mbPg(-1)">‹</button><span id="mbPgN">第 1 / 1 页</span><button onclick="mbPg(1)">›</button></div><button class="mb-send" style="align-self:auto" onclick="mbSend()">折好寄出 ✉</button></div></div>`;
+            { const wp = ov.querySelector(".mb-wpw"), H = ov.clientHeight || window.innerHeight, W = ov.clientWidth || window.innerWidth, pw = 252, ph = Math.min(462, H * 0.85 - 56); // 信纸尺寸在唤起输入法前就锁成像素，键盘弹出、页面变矮时不再缩放
+              wp.style.width = pw + "px"; wp.style.height = ph + "px"; wp.style.flexShrink = "0"; ov.style.alignItems = "flex-start"; wp.style.marginTop = Math.max(8, (H - ph - 52) / 2) + "px"; ov.style.overflow = "hidden";
             }
             ov.classList.add("show"); mbPages = diaryDraftText ? diaryDraftText.split("\f") : [""]; mbPi = 0; document.getElementById("mbTa").value = mbPages[0]; mbPgUpd(); setTimeout(() => { const t = document.getElementById("mbTa"); if (t) t.focus(); }, 480);
         }
@@ -6887,7 +6905,7 @@ function pickOtherEmoji() { emojiPick("other_emoji_file", "his"); }
             if (mbBusy) return; const ta = document.getElementById("mbTa"); if (ta) mbPages[mbPi] = ta.value; const text = mbPages.map(t => t.trim()).filter(Boolean).join("\f");
             if (!text) { if (ta) { ta.focus(); ta.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "translateX(0)" }], { duration: 260 }); } return; }
             mbBusy = true; mbSpd = 1; ta.blur(); const ov = document.getElementById("mbOv"); ov.dataset.state = "sending";
-            ov.innerHTML = mbStageHtml("me", "刚刚", text.split("\f")[0], "noanim flap-open"); const st = ov.firstChild, pp = st.querySelector("#mbPaper"); pp.classList.add("out", "unfold");
+            ov.style.alignItems = ""; ov.style.overflow = ""; ov.innerHTML = mbStageHtml("me", "刚刚", text.split("\f")[0], "noanim flap-open"); const st = ov.firstChild, pp = st.querySelector("#mbPaper"); pp.classList.add("out", "unfold");
             void st.offsetWidth; st.classList.remove("noanim"); await mbSleep(450);
             pp.classList.remove("unfold"); await mbSleep(1500);
             pp.classList.remove("out"); await mbSleep(850);
@@ -7069,7 +7087,7 @@ function pickOtherEmoji() { emojiPick("other_emoji_file", "his"); }
                         q.innerHTML = `<div class="rq-a">${m.replyTo.author}</div>` + (m.replyTo.img ? `<img class="rq-i" src="${m.replyTo.img}">` : `<div class="rq-t">${m.replyTo.text}</div>`);
                         box.appendChild(q);
                     }
-                    if (m.dcard) { const d = document.createElement("div"); d.innerHTML = chatCardHtml(m.dcard); box.appendChild(d.firstElementChild); } else if (m.text) { const txt = document.createElement("span"); txt.innerText = m.text; box.appendChild(txt); } else if (m.img) { const img = document.createElement("img"); img.src = m.img; img.className = "msg-img"; box.appendChild(img); }
+                    if (m.voice) { box.appendChild(vrBubble(m)); } else if (m.dcard) { const d = document.createElement("div"); d.innerHTML = chatCardHtml(m.dcard); box.appendChild(d.firstElementChild); } else if (m.text) { const txt = document.createElement("span"); txt.innerText = m.text; box.appendChild(txt); } else if (m.img) { const img = document.createElement("img"); img.src = m.img; img.className = "msg-img"; box.appendChild(img); }
                     if (chatCollectMode) {
                         box.classList.add("collect-mode");
                         if (chatCollectSelected.has(idx)) box.classList.add("collect-selected");
@@ -10906,6 +10924,89 @@ treaty:条约`
             setInterval(updateHomeClock, 15000);
             // 不再从 Google Fonts / jsDelivr 加载字体：这两个域名在国内常常很慢或不通，会让浏览器一直转圈、看起来像一直在加载
         };
+
+        // ==================== 🎙 语音：录音、聊天里按住说话、语音信箱（转文字用浏览器自带的语音识别，不支持时会如实提示） ====================
+        const VR = { rec: null, st: null, ch: [], sr: null, txt: "", live: "", t0: 0, on: false, mime: "", audio: null, onLive: null };
+        const vrSR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
+        async function vrStart() {
+            if (VR.on) return false;
+            if (!navigator.mediaDevices || !window.MediaRecorder) { alert("这个浏览器不支持录音"); return false; }
+            try { VR.st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { alert("没能打开麦克风，请在浏览器里允许使用麦克风"); return false; }
+            VR.mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"].find(m => MediaRecorder.isTypeSupported(m)) || "";
+            try { VR.rec = new MediaRecorder(VR.st, VR.mime ? { mimeType: VR.mime, audioBitsPerSecond: 32000 } : undefined); } catch (e) { VR.st.getTracks().forEach(t => t.stop()); alert("录音启动失败"); return false; }
+            VR.ch = []; VR.rec.ondataavailable = e => { if (e.data && e.data.size) VR.ch.push(e.data); }; VR.rec.start(250);
+            VR.txt = ""; VR.live = ""; const SR = vrSR();
+            if (SR) { try { const r = new SR(); r.lang = "zh-CN"; r.continuous = true; r.interimResults = true; r.onresult = ev => { let fin = "", tmp = ""; for (let i = 0; i < ev.results.length; i++) { const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) fin += t; else tmp += t; } VR.txt = fin; VR.live = fin + tmp; if (VR.onLive) VR.onLive(VR.live); }; r.onend = () => { if (VR.on && VR.sr === r) { try { r.start(); } catch (e) { } } }; r.onerror = () => { }; r.start(); VR.sr = r; } catch (e) { VR.sr = null; } }
+            VR.t0 = Date.now(); VR.on = true; return true;
+        }
+        function vrStop() {
+            return new Promise(res => {
+                if (!VR.on) { res(null); return; } VR.on = false; const dur = (Date.now() - VR.t0) / 1000; try { if (VR.sr) VR.sr.stop(); } catch (e) { } VR.sr = null; const rec = VR.rec;
+                rec.onstop = () => { try { VR.st.getTracks().forEach(t => t.stop()); } catch (e) { } const blob = new Blob(VR.ch, { type: VR.mime || "audio/webm" }), fr = new FileReader(); fr.onload = () => res({ src: fr.result, dur, text: (VR.live || VR.txt || "").trim() }); fr.onerror = () => res(null); fr.readAsDataURL(blob); };
+                try { rec.stop(); } catch (e) { res(null); }
+            });
+        }
+        function vrCancel() { VR.on = false; try { if (VR.sr) VR.sr.stop(); } catch (e) { } VR.sr = null; try { if (VR.rec && VR.rec.state !== "inactive") { VR.rec.onstop = () => { }; VR.rec.stop(); } } catch (e) { } try { if (VR.st) VR.st.getTracks().forEach(t => t.stop()); } catch (e) { } }
+        function vrPlay(src, wrap) {
+            try { const was = VR.audio && VR.audio._src === src && !VR.audio.paused; if (VR.audio) { VR.audio.pause(); document.querySelectorAll(".vb-wrap.playing").forEach(e => { e.classList.remove("playing"); const ic = e.querySelector(".vb-ic"); if (ic) ic.textContent = "▶"; }); } if (was) return;
+                const a = new Audio(src); a._src = src; VR.audio = a; const ic = wrap.querySelector(".vb-ic"); wrap.classList.add("playing"); if (ic) ic.textContent = "❚❚"; const fin = () => { wrap.classList.remove("playing"); if (ic) ic.textContent = "▶"; }; a.onended = fin; a.onerror = fin; a.play().catch(fin); } catch (e) { }
+        }
+        const vrBarsHtml = d => { let h = ""; const n = Math.min(16, Math.max(5, Math.round(d / 2) + 4)); for (let i = 0; i < n; i++) h += `<i style="height:${6 + ((i * 7) % 5) * 3}px"></i>`; return h; };
+        function vrBubble(m) {
+            const v = m.voice, w = document.createElement("div"); w.className = "vb-wrap";
+            w.innerHTML = `<div class="vb-row"><span class="vb-ic">▶</span><span class="vb-bars">${vrBarsHtml(v.dur)}</span><span class="vb-d">${Math.max(1, Math.round(v.dur))}″</span></div><div class="vb-t" style="display:none"></div><a class="vb-tt">转文字</a>`;
+            w.querySelector(".vb-row").addEventListener("click", e => { e.stopPropagation(); vrPlay(v.src, w); });
+            const t = w.querySelector(".vb-t"), tt = w.querySelector(".vb-tt");
+            tt.addEventListener("click", e => { e.stopPropagation(); if (t.style.display !== "none") { t.style.display = "none"; tt.textContent = "转文字"; return; } t.textContent = v.text || (vrSR() ? "没有识别出文字" : "这个浏览器不支持语音转文字"); t.style.display = "block"; tt.textContent = "收起文字"; });
+            return w;
+        }
+        function vrSendChat(res) {
+            const now = new Date(), p2 = n => String(n).padStart(2, "0");
+            db.chat.push({ me: true, voice: { src: res.src, dur: res.dur, text: res.text }, text: res.text || "（发来一段语音）", time: p2(now.getHours()) + ":" + p2(now.getMinutes()), timeLabel: `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日` });
+            initAudio(); playSound("send"); saveData(); forceChatBottom = true; renderChat(); setTimeout(() => { forceChatBottom = false; }, 200); scheduleReply();
+        }
+        (function () {
+            const inp = document.getElementById("msg"); if (!inp) return; const hold = document.createElement("button"); hold.id = "voiceHold"; hold.className = "voice-hold"; hold.textContent = "按住 说话"; hold.style.display = "none"; inp.parentNode.insertBefore(hold, inp.nextSibling);
+            const ov = document.createElement("div"); ov.id = "vrOverlay"; document.body.appendChild(ov);
+            const mode = on => { hold.style.display = on ? "" : "none"; inp.style.display = on ? "none" : ""; if (on) { inp.blur(); try { getSelection().removeAllRanges(); } catch (e) { } } else setTimeout(() => inp.focus(), 50); };
+            let lastTap = 0; inp.addEventListener("pointerup", () => { const t = Date.now(); if (t - lastTap < 350) { lastTap = 0; mode(true); } else lastTap = t; });
+            let held = false, startY = 0, canc = false, tm = null, tmax = null, t0 = 0, lastHold = 0;
+            const tick = () => { ov.innerHTML = (canc ? "松开取消" : "松开发送<br>上滑取消") + `<br>${Math.floor((Date.now() - t0) / 1000)}″`; ov.className = canc ? "cancel" : ""; };
+            const end = async send => { clearInterval(tm); clearTimeout(tmax); ov.style.display = "none"; hold.classList.remove("rec"); hold.textContent = "按住 说话"; if (!VR.on) return; const dur = Date.now() - t0;
+                if (!send || dur < 500) { vrCancel(); if (dur < 500) { const n = Date.now(); if (n - lastHold < 500) { lastHold = 0; mode(false); } else lastHold = n; } return; }
+                const r = await vrStop(); if (r && r.dur >= 0.5) vrSendChat(r); };
+            hold.addEventListener("pointerdown", async e => { e.preventDefault(); held = true; canc = false; startY = e.clientY; try { hold.setPointerCapture(e.pointerId); } catch (er) { } const ok = await vrStart(); if (!ok) { held = false; return; } if (!held) { vrCancel(); return; } t0 = Date.now(); hold.classList.add("rec"); hold.textContent = "松开 发送"; ov.style.display = "block"; tick(); tm = setInterval(tick, 250); tmax = setTimeout(() => { if (held) { held = false; end(!canc); } }, 60000); });
+            hold.addEventListener("pointermove", e => { if (!held) return; const c = startY - e.clientY > 70; if (c !== canc) { canc = c; tick(); } });
+            ["pointerup", "pointercancel"].forEach(n => hold.addEventListener(n, () => { if (!held) return; held = false; end(n === "pointerup" && !canc); }));
+            hold.addEventListener("contextmenu", e => e.preventDefault());
+        })();
+        // ---- 语音信箱
+        function vmTab(i) { document.getElementById("mbList").style.display = i ? "none" : ""; document.getElementById("vmList").style.display = i ? "" : "none"; document.getElementById("vmTabT").classList.toggle("on", !i); document.getElementById("vmTabV").classList.toggle("on", !!i); if (i) vmRender(); }
+        function vmRender() {
+            const box = document.getElementById("vmList"); if (!box) return; const L = (db.voiceLetters || []).map((x, i) => ({ x, i })).filter(o => !o.x.deleted).reverse();
+            box.innerHTML = L.length ? L.map(({ x, i }) => `<div class="vm-card" data-i="${i}"><div class="vm-h"><span>我　${escapeHtml(x.time || "")}</span><a data-del="${i}">删除</a></div><div class="vb-wrap" data-p="${i}"><div class="vb-row"><span class="vb-ic">▶</span><span class="vb-bars">${vrBarsHtml(x.dur)}</span><span class="vb-d">${Math.max(1, Math.round(x.dur))}″</span></div></div><div class="vm-tx ${x.text ? "" : "empty"}" data-e="${i}">${x.text ? escapeHtml(x.text) : (vrSR() ? "（没有识别出文字，点这里手动补上）" : "（这个浏览器不支持语音转文字，点这里手动补上）")}</div></div>`).join("") : `<div class="mb-empty">语音信箱还是空的<br>点右上角「写信」选语音，寄出第一封吧</div>`;
+            box.querySelectorAll("[data-p]").forEach(w => w.querySelector(".vb-row").addEventListener("click", () => vrPlay(db.voiceLetters[+w.dataset.p].src, w)));
+            box.querySelectorAll("[data-del]").forEach(a => a.addEventListener("click", () => { if (!confirm("删除这封语音信？删除后无法恢复。")) return; db.voiceLetters[+a.dataset.del].deleted = true; db.voiceLetters[+a.dataset.del].src = ""; saveData(); vmRender(); }));
+            box.querySelectorAll("[data-e]").forEach(d => d.addEventListener("click", () => { const x = db.voiceLetters[+d.dataset.e], t = prompt("修改转出来的文字", x.text || ""); if (t === null) return; x.text = t.trim(); saveData(); vmRender(); }));
+        }
+        function mbChoose() {
+            if (mbBusy || document.getElementById("vmChoose")) return; const host = document.querySelector("#letterFullPage .pyq-scroll-content"), d = document.createElement("div"); d.id = "vmChoose"; d.className = "vm-rec"; d.onclick = vmChooseClose;
+            d.innerHTML = `<div class="vm-box" onclick="event.stopPropagation()"><div style="font-size:15px;margin-bottom:6px">写信</div><div class="row"><button class="btn" onclick="vmChooseClose();mbWrite()">文字</button><button class="btn btn-outline" onclick="vmChooseClose();vmWrite()">语音</button></div></div>`; host.appendChild(d);
+        }
+        function vmChooseClose() { const d = document.getElementById("vmChoose"); if (d) d.remove(); }
+        let vmRes = null;
+        function vmWrite() {
+            if (document.getElementById("vmRec")) return; vmRes = null; const host = document.querySelector("#letterFullPage .pyq-scroll-content"), d = document.createElement("div"); d.id = "vmRec"; d.className = "vm-rec";
+            d.innerHTML = `<div class="vm-box"><div style="display:flex;justify-content:space-between;align-items:center"><button onclick="vmClose()" style="background:none;border:none;font-size:18px;color:var(--text-sub)">✕</button><span style="font-size:13px;color:var(--text-sub)">给 ${escapeHtml(mbWho("his"))} 的语音</span><span style="width:28px"></span></div><button class="vm-big" id="vmBig">●</button><div id="vmTime" style="font-size:13px;color:var(--text-sub);height:20px">点一下开始录音</div><textarea id="vmTxt" placeholder="转出来的文字会出现在这里，可以改" style="margin-top:10px"></textarea><div class="row"><button class="btn btn-outline" id="vmPlay" style="display:none">试听</button><button class="btn" id="vmSend" style="display:none">寄出 ✉</button></div></div>`; host.appendChild(d);
+            const big = d.querySelector("#vmBig"), tt = d.querySelector("#vmTime"), tx = d.querySelector("#vmTxt"); let tm = null;
+            big.onclick = async () => {
+                if (!VR.on) { vmRes = null; d.querySelector("#vmPlay").style.display = "none"; d.querySelector("#vmSend").style.display = "none"; if (!await vrStart()) return; VR.onLive = t => { tx.value = t; }; big.classList.add("on"); big.textContent = "■"; tm = setInterval(() => { tt.textContent = "录音中 " + Math.floor((Date.now() - VR.t0) / 1000) + "″"; }, 300); tt.textContent = "录音中 0″"; }
+                else { clearInterval(tm); big.classList.remove("on"); big.textContent = "●"; VR.onLive = null; const r = await vrStop(); if (!r || r.dur < 0.6) { tt.textContent = "太短了，再录一次"; return; } vmRes = r; if (r.text) tx.value = r.text; tt.textContent = "录好了 " + Math.round(r.dur) + "″，再点一下可重录"; d.querySelector("#vmPlay").style.display = ""; d.querySelector("#vmSend").style.display = ""; if (!r.text && !tx.value) tx.placeholder = vrSR() ? "没有识别出文字，可以手动写" : "这个浏览器不支持语音转文字，可以手动写"; }
+            };
+            d.querySelector("#vmPlay").onclick = () => { if (vmRes) vrPlay(vmRes.src, d.querySelector(".vm-box")); };
+            d.querySelector("#vmSend").onclick = () => { if (!vmRes) return; if (!db.voiceLetters) db.voiceLetters = []; db.voiceLetters.push({ ts: Date.now(), time: new Date().toLocaleString(), dur: vmRes.dur, src: vmRes.src, text: tx.value.trim() }); saveData(); vmClose(); vmTab(1); mbToast("语音信已投进语音信箱 ✉"); };
+        }
+        function vmClose() { vrCancel(); VR.onLive = null; const d = document.getElementById("vmRec"); if (d) d.remove(); try { if (VR.audio) VR.audio.pause(); } catch (e) { } }
         if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", appBoot); else appBoot();
     </script>
 </body>
