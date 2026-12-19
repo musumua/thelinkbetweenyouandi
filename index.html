@@ -4727,15 +4727,24 @@
             c.strokeStyle = "rgba(110,80,40,.13)"; [0.3, 0.65].forEach(t => { c.beginPath(); c.moveTo(0, fl0 + (ty - fl0) * t); c.lineTo(W, fl0 + (ty - fl0) * t); c.stroke(); }); for (let i = -4; i <= 10; i++) { c.beginPath(); c.moveTo(W / 2 + (i - 3) * W / 7 * 0.5, fl0 + 2); c.lineTo(W / 2 + (i - 3) * W / 7 * 1.25, ty); c.stroke(); }
             // ---- 花盆里的花：盆口先画泥土，花从盆口里长出来，盆身和盆沿盖在花的下半截前面（所以花是“在盆里”的）
             const POTC = { terra: ["#f2bb8c", "#e3a06c", "#bf7843"], white: ["#fffcf5", "#f0ebe1", "#cfc8ba"], grey: ["#c3c7cf", "#a5aab4", "#80858f"], sand: ["#f0d8a8", "#dcb97e", "#b58a52"] };
-            const potPlant = (x, yb, w, h, pc, draw) => {
-                const yt = yb - h, ry = Math.max(3, w * 0.13);
-                c.fillStyle = "rgba(40,30,50,.2)"; c.beginPath(); c.ellipse(x, yb + 1, w * 0.52, ry * 0.9, 0, 0, TAU); c.fill();
-                c.fillStyle = "#4a3626"; c.beginPath(); c.ellipse(x, yt, w / 2 - 1, ry, 0, 0, TAU); c.fill();
-                c.save(); c.beginPath(); c.rect(x - w * 3, yt - h * 5, w * 6, h * 5 + ry * 0.7); c.clip(); draw(x, yt); c.restore();
+            const HW = { cone: t => 0.5 - 0.12 * t, cyl: t => 0.5 - 0.02 * t, box: t => 0.5, bowl: t => 0.5 * Math.sqrt(1 - 0.8 * t * t), vase: t => 0.3 + 0.2 * Math.sin(Math.PI * t) - 0.04 * t };
+            const potPlant = (x, yb, w, h, pc, draw, shape) => {
+                shape = shape || "cone"; const hw = HW[shape], foot = shape === "bowl" ? 3 : 0, yt = yb - h, bh = h - foot, rx0 = hw(0) * w, ry = Math.max(2.4, rx0 * (shape === "box" ? 0.16 : 0.26));
+                c.fillStyle = "rgba(40,30,50,.2)"; c.beginPath(); c.ellipse(x, yb + 1, w * 0.5, ry * 0.8, 0, 0, TAU); c.fill();
+                c.fillStyle = "#4a3626"; c.beginPath(); c.ellipse(x, yt, rx0 - 1, ry, 0, 0, TAU); c.fill();
+                c.save(); c.beginPath(); c.rect(x - w * 3, yt - h * 6, w * 6, h * 6 + ry * 0.7); c.clip(); draw(x, yt); c.restore();
+                if (foot) { c.fillStyle = pc[2]; c.fillRect(x - w * 0.13, yb - foot, w * 0.26, foot); }
                 const g = c.createLinearGradient(x - w / 2, 0, x + w / 2, 0); g.addColorStop(0, pc[0]); g.addColorStop(0.45, pc[1]); g.addColorStop(1, pc[2]);
-                c.fillStyle = g; c.beginPath(); c.moveTo(x - w / 2, yt); c.lineTo(x - w * 0.38, yb); c.quadraticCurveTo(x, yb + ry * 1.5, x + w * 0.38, yb); c.lineTo(x + w / 2, yt); c.ellipse(x, yt, w / 2, ry, 0, 0, Math.PI); c.closePath(); c.fill();
-                const lw = Math.max(3, h * 0.16); c.lineCap = "butt"; c.strokeStyle = pc[0]; c.lineWidth = lw; c.beginPath(); c.ellipse(x, yt + 0.5, w / 2 + 0.5, ry, 0, 0.04, Math.PI - 0.04); c.stroke();
-                c.strokeStyle = "rgba(0,0,0,.14)"; c.lineWidth = 1; c.beginPath(); c.ellipse(x, yt + lw / 2 + 1, w / 2 + 0.5, ry, 0, 0.04, Math.PI - 0.04); c.stroke();
+                c.fillStyle = g; c.beginPath(); const N = 16;
+                for (let i = 0; i <= N; i++) { const t = i / N; c.lineTo(x - hw(t) * w, yt + t * bh); }
+                for (let i = N; i >= 0; i--) { const t = i / N; c.lineTo(x + hw(t) * w, yt + t * bh); }
+                c.closePath(); c.fill();
+                c.beginPath(); c.ellipse(x, yt + bh, hw(1) * w, Math.max(2, ry * 0.7), 0, 0, Math.PI); c.fill();
+                if (shape === "cyl" || shape === "box") { c.fillStyle = "rgba(255,255,255,.22)"; c.fillRect(x - w * 0.36, yt + 3, w * 0.12, bh - 4); }
+                if (shape === "vase") { c.fillStyle = "rgba(255,255,255,.28)"; c.beginPath(); c.ellipse(x - w * 0.22, yt + bh * 0.5, w * 0.05, bh * 0.22, 0, 0, TAU); c.fill(); }
+                if (shape === "bowl" || shape === "cone") { c.strokeStyle = "rgba(0,0,0,.08)"; c.lineWidth = 1; c.beginPath(); c.moveTo(x - hw(0.5) * w, yt + bh * 0.5); c.quadraticCurveTo(x, yt + bh * 0.5 + ry * 1.5, x + hw(0.5) * w, yt + bh * 0.5); c.stroke(); }
+                const lw = shape === "vase" ? 2.6 : shape === "bowl" ? 3.4 : Math.max(3, Math.min(5.5, h * 0.17)); c.lineCap = "butt"; c.strokeStyle = pc[0]; c.lineWidth = lw; c.beginPath(); c.ellipse(x, yt + 0.5, rx0 + 0.5, ry, 0, 0.04, Math.PI - 0.04); c.stroke();
+                c.strokeStyle = "rgba(0,0,0,.14)"; c.lineWidth = 1; c.beginPath(); c.ellipse(x, yt + lw / 2 + 1, rx0 + 0.5, ry, 0, 0.04, Math.PI - 0.04); c.stroke();
             };
             const mound = (cols, w, hf, r) => (x, yt) => {
                 const rx = w * 0.6, dh = w * hf, cy = yt - dh * 0.4, ry2 = dh * 0.62;
@@ -4793,33 +4802,45 @@
             const shelf = (x0, x1, y) => { c.fillStyle = "#f3e2c0"; c.fillRect(x0, y, x1 - x0, 3); c.fillStyle = "#dfc193"; c.fillRect(x0, y + 3, x1 - x0, 5); c.fillStyle = "#b78f5c"; c.fillRect(x0, y + 8, x1 - x0, 1.5); c.fillStyle = "#c8a572"; [x0 + 8, x1 - 8].forEach(bx => { c.beginPath(); c.moveTo(bx - 3, y + 9); c.lineTo(bx + 3, y + 9); c.lineTo(bx, y + 24); c.closePath(); c.fill(); }); };
             POTC.pink = ["#ffe3ea", "#f8c8d4", "#dca0b2"]; POTC.mint = ["#dff5ea", "#bfe6d2", "#93c8ad"]; POTC.sky = ["#e1eefc", "#c3daf5", "#98b6df"];
             const BLUE = ["#8fa4f2", "#b7c4f8", "#6f84e2", "#ffffff", "#d1d9fb"], PINK = ["#f6c9d6", "#fbe0e8", "#e8a6bb", "#ffffff"], LILAC = ["#a58ae8", "#c4b0f5", "#8468d0", "#e2d6fa"], SUN = ["#ffd23f", "#ffe27a", "#fff3b0", "#ffffff"];
-            // ---- 花架（人字梯形、一层比一层窄）：左、中（在玻璃罐后面）、右；花盆都放在踏板上
-            const ladder = (xc, wb, wt, h, n, spec) => {
-                const yb = yb0, side = (sgn) => { const x0 = xc + sgn * wb / 2, x1 = xc + sgn * wt / 2; c.strokeStyle = "#b98f5a"; c.lineWidth = 5; c.lineCap = "round"; c.beginPath(); c.moveTo(x0, yb); c.lineTo(x1, yb - h); c.stroke(); c.strokeStyle = "#e3c593"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x0 - sgn * 1, yb); c.lineTo(x1 - sgn * 1, yb - h); c.stroke(); };
-                side(-1); side(1); const st = []; for (let k = 0; k < n; k++) { const y = yb - (k + 1) * h / (n + 0.3), t = (yb - y) / h, w = wb + (wt - wb) * t; st.push({ y, w }); }
-                for (let k = n - 1; k >= 0; k--) { const { y, w } = st[k]; c.fillStyle = "rgba(60,40,20,.12)"; c.fillRect(xc - w / 2 - 3, y + 8, w + 6, 3); c.fillStyle = "#f3e2c0"; c.fillRect(xc - w / 2 - 4, y, w + 8, 3); c.fillStyle = "#dfc193"; c.fillRect(xc - w / 2 - 4, y + 3, w + 8, 5); c.fillStyle = "#b78f5c"; c.fillRect(xc - w / 2 - 4, y + 8, w + 8, 1.5);
-                    (spec[k] || []).forEach(([fx, pw, ph, pc, fn]) => potPlant(xc + fx * w, y, pw, ph, pc, fn)); }
+            // ---- 由后往前画：后排（长花桌 + 桌后高植物）→ 两侧三层花架 → 地上的大盆。前面的花会挡住后面的花盆
+            const T = POTC, TUL = ["#ff7d9a", "#ffb3c6", "#ffd27a", "#ff9a6b"], PUR = ["#b08af0", "#d4b8ff", "#ffffff"], COS = ["#ff9ec0", "#ffc6da", "#ffffff"], ORG = ["#ff9a3c", "#ffb347", "#ffd27a", "#ff7a2f"], LAV = ["#a58ae8", "#c4b0f5", "#8468d0"], HYB = ["#8fa4f2", "#b7c4f8", "#6f84e2", "#ffffff"], HYP = ["#a58ae8", "#c4b0f5", "#8468d0", "#e2d6fa"], HYR = ["#f6c9d6", "#fbe0e8", "#e8a6bb", "#ffffff"];
+            const plank = (x0, x1, y) => { c.fillStyle = "rgba(60,40,20,.16)"; c.fillRect(x0 + 2, y + 8, x1 - x0 - 4, 6); c.fillStyle = "#dfc193"; c.fillRect(x0, y, x1 - x0, 7); c.fillStyle = "#f3e2c0"; c.fillRect(x0, y, x1 - x0, 2); c.fillStyle = "#b78f5c"; c.fillRect(x0, y + 6, x1 - x0, 1.5); };
+            const SC = 1.3, pp = (x, yb, w, h, pc, fn, shp) => { c.save(); c.translate(x, yb); c.scale(SC, SC); c.translate(-x, -yb); potPlant(x, yb, w, h, pc, fn, shp); c.restore(); };
+            const feet = ty - 30;
+            // 后排：棕榈在桌后（站地上），再是长花桌
+            potPlant(W * 0.5, feet + 2, 30, 34, T.sand, (x, yt) => [[-2.45, -0.2, 150], [-2.0, 0.15, 166], [-1.57, 0.0, 176], [-1.15, -0.15, 164], [-0.7, 0.2, 148], [-2.85, -0.4, 112], [-0.3, 0.45, 112]].forEach(([an, bd, ln]) => frond(x, yt, ln, an, bd, "#5aa86e", "#2f7a4e", 16)), "cyl");
+            const tx0 = W * 0.2, tx1 = W * 0.8, tt = ty - 222;
+            c.fillStyle = "#c19760"; [tx0 + 6, tx1 - 12].forEach(lx => { c.fillRect(lx, tt, 6, feet - tt); }); c.fillStyle = "#e0c28d"; [tx0 + 6, tx1 - 12].forEach(lx => c.fillRect(lx, tt, 1.8, feet - tt));
+            plank(tx0 + 4, tx1 - 4, feet - 62);
+            [[-0.36, 28, 20, T.sky, "bowl", succ(28)], [-0.12, 20, 24, T.terra, "cone", poppy(20, 22)], [0.14, 30, 18, T.pink, "bowl", mound(HYR, 30, 0.7, 4)], [0.36, 22, 26, T.white, "vase", gyp(22, 24)]].forEach(([fx, w, h, pc, shp, fn]) => pp(W * 0.5 + fx * (tx1 - tx0) * 1.0, feet - 62, w, h, pc, fn, shp));
+            c.fillStyle = "rgba(60,40,20,.14)"; c.fillRect(tx0, tt + 8, tx1 - tx0, 6);
+            const tableBack = [[-0.4, 24, 34, T.white, "cyl", sunflower(24, 40)], [-0.2, 22, 22, T.sand, "box", mound(ORG, 22, 0.7, 3.6)], [-0.02, 26, 28, T.terra, "vase", lavender(LAV, 26, 46)], [0.2, 22, 20, T.mint, "cone", cosmos(COS, 22, 34)], [0.4, 24, 32, T.grey, "cyl", tulips(TUL, 24, 38)]];
+            const tableFront = [[-0.3, 20, 16, T.pink, "bowl", succ(20)], [0.08, 28, 20, T.terra, "cone", roses("#f06a8a", "#c8456a", 26)], [0.3, 20, 24, T.sky, "vase", stems(["#ffd23f", "#ffe27a", "#ffffff"], 20, 24, "#a8651f", 4)]];
+            tableBack.forEach(([fx, w, h, pc, shp, fn]) => pp(W * 0.5 + fx * (tx1 - tx0), tt - 5, w, h, pc, fn, shp));
+            c.fillStyle = "#f3e2c0"; c.fillRect(tx0, tt - 2, tx1 - tx0, 3);
+            tableFront.forEach(([fx, w, h, pc, shp, fn]) => pp(W * 0.5 + fx * (tx1 - tx0), tt + 2, w, h, pc, fn, shp));
+            c.fillStyle = "#dfc193"; c.fillRect(tx0, tt + 1, tx1 - tx0, 8); c.fillStyle = "#b78f5c"; c.fillRect(tx0, tt + 8, tx1 - tx0, 1.5); c.fillStyle = "#f3e2c0"; c.fillRect(tx0, tt + 1, tx1 - tx0, 1.5);
+            // 两侧三层台阶花架：有立柱、有踏板，下层的花盖住上层的盆
+            const tierStand = (xc, tiers) => {
+                for (let k = tiers.length - 1; k >= 0; k--) { const t = tiers[k], x0 = xc - t.w / 2, x1 = xc + t.w / 2;
+                    c.fillStyle = "#c9a06a"; [x0 + 3, x1 - 3].forEach(px => c.fillRect(px - 2.5, t.y, 5, feet - t.y)); c.fillStyle = "#e3c593"; [x0 + 3, x1 - 3].forEach(px => c.fillRect(px - 2.5, t.y, 1.4, feet - t.y));
+                    c.fillStyle = "#ecd7ac"; c.fillRect(x0 - 2, t.y - 4, t.w + 4, 5);
+                    t.back.forEach(([dx, w, h, pc, shp, fn]) => pp(xc + dx, t.y - 2, w, h, pc, fn, shp));
+                    t.front.forEach(([dx, w, h, pc, shp, fn]) => pp(xc + dx, t.y + 1, w, h, pc, fn, shp));
+                    plank(x0 - 2, x1 + 2, t.y + 1); }
             };
-            const T = POTC, TUL = ["#ff7d9a", "#ffb3c6", "#ffd27a", "#ff9a6b"], PUR = ["#b08af0", "#d4b8ff", "#ffffff"], COS = ["#ff9ec0", "#ffc6da", "#ffffff"], ORG = ["#ff9a3c", "#ffb347", "#ffd27a", "#ff7a2f"];
-            ladder(W * 0.125, W * 0.27, W * 0.18, 250, 4, [
-                [[-0.31, 26, 22, T.mint, tulips(PUR, 26, 30)], [0, 26, 22, T.white, roses("#f06a8a", "#c8456a", 26)], [0.31, 24, 20, T.sky, gyp(24, 28)]],
-                [[-0.25, 26, 22, T.pink, succ(26)], [0.25, 26, 22, T.terra, mound(ORG, 26, 0.7, 4)]],
-                [[-0.26, 24, 20, T.sky, poppy(24, 28)], [0.26, 26, 22, T.terra, cosmos(COS, 26, 30)]],
-                [[0, 26, 22, T.sand, sunflower(26, 26)]]]);
-            ladder(W * 0.875, W * 0.27, W * 0.18, 250, 4, [
-                [[-0.31, 28, 24, T.terra, lavender(["#a58ae8", "#c4b0f5", "#8468d0"], 28, 36)], [0, 26, 22, T.white, roses("#ffb3c6", "#e08aa4", 26)], [0.31, 26, 22, T.pink, tulips(TUL, 26, 30)]],
-                [[-0.25, 26, 22, T.sand, cosmos(COS, 26, 30)], [0.25, 26, 22, T.grey, mound(["#f6c9d6", "#fbe0e8", "#e8a6bb", "#ffffff"], 26, 0.75, 4)]],
-                [[-0.26, 24, 20, T.mint, succ(24)], [0.26, 24, 20, T.terra, poppy(24, 28)]],
-                [[0, 26, 22, T.white, mound(["#8fa4f2", "#b7c4f8", "#6f84e2", "#ffffff"], 26, 0.75, 4)]]]);
-            ladder(W * 0.5, W * 0.4, W * 0.28, 236, 4, [
-                [[-0.36, 26, 22, T.sand, sunflower(26, 26)], [-0.12, 26, 22, T.grey, mound(["#8fa4f2", "#b7c4f8", "#6f84e2", "#ffffff"], 26, 0.75, 4)], [0.12, 26, 22, T.pink, tulips(TUL, 26, 30)], [0.36, 24, 20, T.terra, poppy(24, 28)]],
-                [[-0.3, 26, 22, T.mint, cosmos(COS, 26, 30)], [0, 26, 22, T.white, roses("#f06a8a", "#c8456a", 26)], [0.3, 26, 22, T.sky, gyp(26, 30)]],
-                [[-0.3, 26, 22, T.terra, mound(["#a58ae8", "#c4b0f5", "#8468d0", "#e2d6fa"], 26, 0.75, 4)], [0, 24, 20, T.pink, succ(24)], [0.3, 26, 22, T.sand, stems(["#ffd23f", "#ffe27a", "#ffffff"], 26, 28, "#a8651f", 4.8)]],
-                [[-0.26, 26, 22, T.white, lavender(["#a58ae8", "#c4b0f5", "#8468d0"], 26, 32)], [0.26, 26, 22, T.mint, tulips(["#ffb3c6", "#ff7d9a", "#ffffff"], 26, 30)]]]);
-            // ---- 地上的大盆花和棕榈（直接站在地面上）
-            potPlant(W * 0.7, ty - 8, 34, 36, T.white, (x, yt) => [[-2.3, -0.3, 70], [-1.75, 0.05, 76], [-1.2, 0.3, 68], [-2.75, -0.45, 58]].forEach(([an, bd, ln]) => frond(x, yt, ln, an, bd, "#5aa86e", "#2f7a4e", 15)));
-            potPlant(W * 0.07, ty - 4, 46, 40, T.white, mound(["#8fa4f2", "#b7c4f8", "#6f84e2", "#ffffff", "#d1d9fb"], 46, 0.85, 4.6));
-            potPlant(W * 0.93, ty - 4, 46, 40, T.terra, mound(["#a58ae8", "#c4b0f5", "#8468d0", "#e2d6fa"], 46, 0.85, 4.6));
+            tierStand(W * 0.125, [
+                { w: 98, y: feet - 34, back: [[-18, 22, 34, T.terra, "vase", tulips(PUR, 22, 42)], [20, 24, 28, T.sand, "box", gyp(24, 34)]], front: [[-32, 20, 14, T.pink, "bowl", succ(20)], [0, 30, 22, T.white, "cone", roses("#f06a8a", "#c8456a", 28)], [31, 18, 28, T.sky, "cyl", poppy(18, 28)]] },
+                { w: 80, y: feet - 124, back: [[-14, 20, 26, T.mint, "cyl", cosmos(COS, 20, 36)]], front: [[-22, 26, 18, T.sand, "bowl", mound(ORG, 26, 0.7, 4)], [14, 20, 30, T.terra, "vase", lavender(LAV, 20, 38)]] },
+                { w: 62, y: feet - 222, back: [], front: [[-12, 24, 22, T.white, "box", sunflower(24, 30)], [18, 16, 16, T.pink, "bowl", succ(16)]] }]);
+            tierStand(W * 0.875, [
+                { w: 98, y: feet - 34, back: [[-20, 24, 28, T.grey, "box", stems(["#ffffff", "#ffe27a", "#ffd23f"], 24, 34, "#a8651f", 4.4)], [18, 22, 34, T.sand, "vase", lavender(LAV, 22, 44)]], front: [[-31, 18, 26, T.mint, "cyl", cosmos(COS, 18, 28)], [0, 30, 20, T.terra, "bowl", mound(HYR, 30, 0.75, 4)], [31, 20, 18, T.white, "cone", tulips(TUL, 20, 30)]] },
+                { w: 80, y: feet - 124, back: [[14, 20, 26, T.sky, "cyl", gyp(20, 30)]], front: [[-18, 20, 30, T.white, "vase", poppy(20, 26)], [18, 26, 18, T.pink, "cone", roses("#ffb3c6", "#e08aa4", 24)]] },
+                { w: 62, y: feet - 222, back: [], front: [[-14, 16, 16, T.terra, "bowl", succ(16)], [12, 24, 24, T.sand, "cyl", mound(HYB, 24, 0.75, 3.8)]] }]);
+            // 地上的大盆（高矮胖瘦各不相同）
+            potPlant(W * 0.07, ty - 8, 36, 58, T.white, mound(HYB.concat(["#d1d9fb"]), 36, 0.9, 4.6), "cyl");
+            potPlant(W * 0.93, ty - 8, 56, 30, T.terra, roses("#ff9db4", "#d86a8a", 52), "bowl");
+            potPlant(W * 0.7, ty - 12, 36, 40, T.pink, (x, yt) => [[-2.3, -0.3, 66], [-1.75, 0.05, 74], [-1.2, 0.3, 64], [-2.75, -0.45, 54]].forEach(([an, bd, ln]) => frond(x, yt, ln, an, bd, "#5aa86e", "#2f7a4e", 15)), "vase");
             // ---- 吊灯、顶部垂叶
             lamp(W * 0.17, 8, 0.95); lamp(W * 0.93, 0, 0.7);
             // ---- 光：只有一个方向的暖色天光（右上），不再有光束和光斑
