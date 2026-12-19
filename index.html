@@ -1065,7 +1065,8 @@
         .ep-tabs { display: flex; gap: 8px; margin-top: 14px; } .ep-tabs button, .ep-chips button { padding: 8px 18px; border-radius: 18px; border: 1px solid var(--border); background: var(--panel); color: var(--text-main); font-size: 14px; flex: none; } .ep-tabs button.on, .ep-chips button.on { background: var(--text-main); color: var(--bg); border-color: transparent; }
         .ep-note { font-size: 12px; line-height: 1.8; color: var(--text-sub); margin-top: 12px; } .ep-chips { display: flex; gap: 8px; overflow-x: auto; margin-top: 12px; padding-bottom: 2px; } .ep-chips button { padding: 6px 14px; font-size: 13px; white-space: nowrap; }
         .ep-gh { display: flex; align-items: center; gap: 8px; margin-top: 18px; padding: 0 4px; } .ep-gh b { font-size: 15px; } .ep-pill { font-size: 11.5px; color: var(--text-sub); background: rgba(128,128,128,.16); padding: 2px 10px; border-radius: 10px; } .ep-sys { font-style: normal; font-size: 10.5px; margin-left: 8px; padding: 1px 7px; border-radius: 9px; border: 1px solid #4a9; color: #4a9; } .ep-x { color: var(--text-sub); font-size: 14px; padding: 4px; cursor: pointer; }
-        .sn-ln, .sn-ec { position: absolute; inset: -12px; border-radius: 50%; opacity: 0; pointer-events: none; box-sizing: border-box; transition: opacity 1s; } .sn-ln.show { animation: snLnIn 1.3s ease-out forwards; } @keyframes snLnIn { 0% { opacity: 0; transform: scale(.72); } 100% { opacity: var(--lo, 1); transform: scale(1); } } .sn-ec.show { animation: snEc 2.2s ease-out; } @keyframes snEc { 0% { opacity: var(--lo, 1); transform: scale(1); } 100% { opacity: 0; transform: scale(1.55); } }
+        .sn-lsv { position: absolute; left: 50%; top: 50%; width: 220px; height: 220px; margin: -110px; pointer-events: none; opacity: 0; overflow: visible; } .sn-lsv.show { animation: snLnIn 1.2s ease-out forwards; } @keyframes snLnIn { 0% { opacity: 0; transform: scale(.7); } 100% { opacity: var(--lo, 1); transform: scale(1); } }
+        .sn-lsv .lg { transform-origin: 110px 110px; } .sn-lsv .lg.spin { animation: snRot 22s linear infinite; } @keyframes snRot { to { transform: rotate(360deg); } } .sn-lsv .ecg { transform-origin: 110px 110px; animation: snEcg 2.4s ease-out; opacity: 0; } @keyframes snEcg { 0% { opacity: .8; transform: scale(1); } 100% { opacity: 0; transform: scale(1.4); } }
         .sn-res { text-align: left; margin-top: 16px; padding: 14px 16px; border-radius: 16px; background: rgba(128,128,128,.1); border: 1px solid var(--border); } .sn-rh { display: flex; align-items: center; gap: 8px; font-size: 14px; } .sn-rh i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); flex: none; } .sn-rh u { width: 26px; height: 0; flex: none; } .sn-rh span { color: var(--text-sub); font-size: 12.5px; }
         .sn-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .sn-chips span { font-size: 12.5px; padding: 5px 12px; border-radius: 14px; background: rgba(128,128,128,.18); } .sn-rd { font-size: 11.5px; line-height: 1.8; color: var(--text-sub); margin-top: 10px; }
         .sn-pres { display: flex; align-items: center; gap: 16px; text-align: left; padding: 16px 20px; } .sn-pd { flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--pc, #ffd27a); box-shadow: 0 0 var(--pg, 22px) var(--ps, 7px) var(--pc, #ffd27a); animation: snBreath2 3.2s ease-in-out infinite; opacity: var(--po, 1); } @keyframes snBreath2 { 50% { transform: scale(1.3); opacity: .65; } } .sn-pt { font-size: 15px; line-height: 1.5; } .sn-pt small { display: block; font-size: 12px; color: var(--text-sub); }
@@ -11194,7 +11195,7 @@ treaty:条约`
             const D = db.sense, box = document.getElementById("snBody"), dg = [[45, "右前"], [135, "右后"], [225, "左后"], [315, "左前"]].map(([d, n]) => `<i class="dg" style="left:${125 + Math.sin(d / 57.2958) * 98}px;top:${125 - Math.cos(d / 57.2958) * 98}px">${n}</i>`).join(""), tk = Array.from({ length: 16 }, (_, k) => k).filter(k => k % 4).map(k => `<i class="tk" style="left:${125 + Math.sin(k * 22.5 / 57.2958) * 122}px;top:${125 - Math.cos(k * 22.5 / 57.2958) * 122}px;transform:translateX(-50%) rotate(${k * 22.5}deg)"></i>`).join("");
             box.innerHTML = `<div class="sn-card sn-pres" style="margin-top:6px"><div class="sn-pd" id="snPd"></div><div class="sn-pt" id="snPt"></div></div>
             <div class="sn-card"><div class="sn-compass" id="snComp"><div class="sn-sweep"></div><span class="sn-rp"></span><span class="sn-rp"></span><span class="sn-rp"></span>${tk}<i style="left:50%;top:6px;transform:translateX(-50%)">前</i><i style="left:50%;bottom:6px;transform:translateX(-50%)">后</i><i style="left:8px;top:50%;transform:translateY(-50%)">左</i><i style="right:8px;top:50%;transform:translateY(-50%)">右</i>${dg}<div class="sn-me"></div><div class="sn-dot" id="snDot" style="left:50%;top:50%"></div></div><div class="sn-tip" id="snTip">光点落在哪儿，他就在哪个方向；越靠外越远。模糊的感觉，不是精确定位。</div><button class="sn-btn" onclick="snSense()">感知一下</button></div>
-            <div class="sn-card"><div class="sn-aura" id="snAura"><div class="sn-bloom"></div><i class="sn-ec" id="snEc"></i><i class="sn-ln" id="snLn"></i><svg class="sn-hr" viewBox="0 0 140 140"><circle class="bg" cx="70" cy="70" r="68"/><circle class="fg" cx="70" cy="70" r="68"/></svg><div class="sn-core" id="snHold">按住<br>呼唤他</div></div><div class="sn-tip" id="snTip2">按住圆圈，在心里轻轻叫他一声。</div><div id="snRes"></div></div>${snLogHtml()}`;
+            <div class="sn-card"><div class="sn-aura" id="snAura"><div class="sn-bloom"></div><svg class="sn-lsv" id="snLsv" viewBox="0 0 220 220"></svg><svg class="sn-hr" viewBox="0 0 140 140"><circle class="bg" cx="70" cy="70" r="68"/><circle class="fg" cx="70" cy="70" r="68"/></svg><div class="sn-core" id="snHold">按住<br>呼唤他</div></div><div class="sn-tip" id="snTip2">按住圆圈，在心里轻轻叫他一声。</div><div id="snRes"></div></div>${snLogHtml()}`;
             snPres(); snHold("snHold", 1300, snAuraSense);
         }
         function snBeep() { try { const AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 1320; g.gain.setValueAtTime(0.0001, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.18, ac.currentTime + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.16); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.2); setTimeout(() => ac.close(), 400); } catch (e) { } }
@@ -11214,16 +11215,21 @@ treaty:条约`
             const c = SN_COL[r.col][0], l = SN_LN[r.ln];
             return `<div class="sn-res"><div class="sn-rh"><i style="background:${c}"></i><b>${r.col}色</b><span>${SN_COL[r.col][1]}</span></div><div class="sn-rh" style="margin-top:6px"><u style="border-top:${r.ln === "past" ? "4px double" : "2px " + l[0]} var(--text-main)"></u><b>${l[1]}</b><span>${l[2]}</span></div><div class="sn-chips"><span>强度:${r.str}</span><span>确定:${r.cer}</span><span>阻力:${r.res}</span><span>回声:${r.ech}</span></div><div class="sn-rd">颜色是他此刻的心绪，线型是这份心意在时间上的位置。强度＝心绪的轻重；确定＝像不像真的是他；阻力＝传到你这里难不难，越大越模糊；回声＝是不是在反复想着。</div></div>`;
         }
+        // 回应的“线”：线型=时间（实/虚/双/点），粗细=强度，深浅=确定，模糊=阻力，向外扩散的圈=回声；画好后一直留在圆圈外，直到下一次呼唤
+        function snDrawLine(r, lc) {
+            const sv = document.getElementById("snLsv"); if (!sv) return; const W = { 轻: 2.5, 中: 4.5, 强: 7 }[r.str], lo = { 低: .5, 中: .78, 高: 1 }[r.cer], bl = { 无: 0, 小: 1.3, 大: 3 }[r.res];
+            const ring = (rad, w, da) => `<circle cx="110" cy="110" r="${rad}" fill="none" stroke="${lc}" stroke-width="${w}" stroke-linecap="round"${da ? ` stroke-dasharray="${da}"` : ""}/>`;
+            let body; if (r.ln === "now") body = ring(102, W); else if (r.ln === "future") body = ring(102, W, `${W * 4.5} ${W * 3}`); else if (r.ln === "past") body = ring(98, Math.max(2, W * .55)) + ring(109, Math.max(2, W * .55)); else body = ring(102, W + 1, `0.1 ${W * 3.2 + 6}`);
+            const spin = r.ln === "future" || r.ln === "unk" ? " spin" : ""; const ec = r.ech === "无" ? "" : `<g class="ecg" style="animation-iteration-count:${r.ech === "重" ? "infinite" : "2"}">${ring(102, Math.max(1.5, W * .5))}</g>`;
+            sv.innerHTML = `<g class="lg${spin}">${body}</g>${ec}`; sv.style.cssText = `--lo:${lo};filter:blur(${bl}px)`; void sv.offsetWidth; sv.classList.add("show");
+        }
         function snAuraSense() {
             const D = db.sense, tip = document.getElementById("snTip2"), aura = document.getElementById("snAura"), res = document.getElementById("snRes"), now = Date.now(), st = snState(); if (!tip) return;
             if (now - (D.aura || 0) < 90000) { tip.textContent = "刚呼唤过，静一静再来（约 1 分半）。"; return; } D.aura = now; saveData(); const hit = Math.random() < 0.4 && st.di < 4;
-            aura.classList.remove("lit", "dim"); void aura.offsetWidth;
+            { const sv = document.getElementById("snLsv"); if (sv) { sv.innerHTML = ""; sv.classList.remove("show"); } } aura.classList.remove("lit", "dim"); void aura.offsetWidth;
             if (!hit) { aura.classList.add("dim"); res.innerHTML = ""; tip.textContent = ["没有回应……也许他没听见。", "光没有来。也许下一次。", "安静得只剩你自己。"][Math.floor(Math.random() * 3)]; snLog("呼唤：没有回应"); setTimeout(() => aura.classList.remove("dim"), 2600); return; }
             const r = snCallRead(st), c = SN_COL[r.col][0], lc = r.col === "黑" ? "#8a8a96" : c; aura.style.setProperty("--lc", lc); aura.querySelector(".sn-bloom").style.background = `radial-gradient(circle, ${lc}, ${lc}55 45%, transparent 70%)`;
-            { const wd = { 轻: 2, 中: 4, 强: 6 }[r.str], w2 = r.ln === "past" ? Math.max(wd, 4) : wd, lo = { 低: .45, 中: .75, 高: 1 }[r.cer], bl = { 无: 0, 小: 1.2, 大: 2.6 }[r.res], bs = `${w2}px ${SN_LN[r.ln][0]} ${lc}`, ln = document.getElementById("snLn"), ec = document.getElementById("snEc");
-                [ln, ec].forEach(e => { e.className = e.id === "snLn" ? "sn-ln" : "sn-ec"; e.style.cssText = `border:${bs};--lo:${lo};filter:blur(${bl}px)`; void e.offsetWidth; });
-                ln.classList.add("show"); if (r.ech !== "无") { ec.style.animationIterationCount = r.ech === "重" ? "infinite" : "2"; ec.classList.add("show"); }
-                setTimeout(() => { ln.classList.remove("show"); ec.classList.remove("show"); }, 9000); }
+            snDrawLine(r, lc);
             aura.classList.add("lit"); snBeep(); if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
             tip.textContent = ["他听见了。", "他的光轻轻亮起来了。", "有什么在靠近你。"][Math.floor(Math.random() * 3)]; res.innerHTML = snCallHtml(r); snLog(`呼唤：${r.col}色 · ${SN_LN[r.ln][1]} · 强度${r.str}`);
             setTimeout(() => aura.classList.remove("lit"), 9000);
@@ -11253,20 +11259,20 @@ treaty:条约`
         function cnStat(text, emo) {
             let n = 0; for (const ch of text) n = (Math.imul(n, 31) + ch.charCodeAt(0)) | 0; const r = k => snH(n + k * 977);
             const a = 7 + Math.floor(r(1) * 4), b = 5 + Math.floor(r(2) * 5), nz = 1 + Math.floor(r(3) * 6), e = Math.min(10, (emo ? 6 : 2) + Math.floor(r(4) * 4)), avg = (a + b + (10 - nz) + (10 - e)) / 4;
-            return { a, b, nz, e, bars: avg >= 7.5 ? 4 : avg >= 6 ? 3 : avg >= 4.5 ? 2 : 1, src: a + b - nz >= 12 ? 0 : a + b - nz >= 8 ? 1 : 2 };
+            return { a, b, nz, e, bars: avg >= 7.5 ? 4 : avg >= 6 ? 3 : avg >= 4.5 ? 2 : 1, src: a + b - nz >= 13 ? 0 : a + b - nz >= 10 ? 1 : a + b - nz >= 7 ? 2 : 3 };
         }
         function cnAttach(wrap, foot, m) {
             const lk = document.createElement("span"); lk.className = "cn-lnk"; lk.textContent = "◇ 连接"; foot.appendChild(lk);
             lk.onclick = e => { e.stopPropagation(); const nx = wrap.nextElementSibling; if (nx && nx.classList.contains("cn-card")) { nx.remove(); lk.textContent = "◇ 连接"; return; }
-                const s = cnStat(m.text, m.emo), LB = ["信号很弱，只听到一点点", "时断时续，需要多猜一猜", "基本听清，略有杂音", "清晰传达"], SR = ["高", "中", "低"], SD = ["高度符合其稳定表达习惯与当前语境", "大体像他平时的说法，有一点点偏差", "和他平时的说法不太一样，也许是别的心情"], row = (n, v) => `<div class="cn-s"><div>${n}<span>${v} / 10</span></div><div class="tr"><i style="width:${v * 10}%"></i></div></div>`;
+                const s = cnStat(m.text, m.emo), LB = ["断断续续", "有些模糊", "较清晰", "清晰传达"], SR = ["高", "较高", "较低", "低"], SD = ["高度符合其稳定表达习惯与当前语境", "大体像他平时的说法，有一点点偏差", "和他平时的说法有些出入，也许带着别的心情", "几乎不像他平时的说法，可能是一时的情绪或临时起意"], row = (n, v) => `<div class="cn-s"><div>${n}<span>${v} / 10</span></div><div class="tr"><i style="width:${v * 10}%"></i></div></div>`;
                 const c = document.createElement("div"); c.className = "cn-card"; c.innerHTML = `<div class="cn-h">连接状态<em>正在测试</em></div><div class="cn-r"><span>连接清晰度</span><b>${LB[s.bars - 1]}</b></div><div class="cn-bars">${[1, 2, 3, 4].map(n => `<i class="${n <= s.bars ? "on" : ""}"></i>`).join("")}</div><div class="cn-r" style="margin-top:16px"><span>来源一致性</span><b>${SR[s.src]}</b></div><div class="cn-d">${SD[s.src]}</div>${row("他的主动表达", s.a)}${row("双方联想", s.b)}${row("随机噪音", s.nz)}${row("受情绪干扰", s.e)}`;
                 wrap.insertAdjacentElement("afterend", c); lk.textContent = "◇ 收起"; };
                     return () => { const w = box.offsetWidth; if (w) foot.style.width = Math.max(w, 96) + "px"; };
         }
 
         // ==================== 梦境 ====================
-        const DR_MOODS = ["甜", "平静", "奇怪", "害怕", "难过", "好笑", "生气"];
-        const DR_COL = { "甜": [255, 155, 181], "平静": [143, 184, 255], "奇怪": [197, 174, 245], "害怕": [122, 127, 149], "难过": [122, 168, 201], "好笑": [255, 210, 122], "生气": [255, 122, 112] };
+        const DR_MOODS = ["甜", "平静", "奇怪", "害怕", "难过", "好笑", "生气", "尴尬"];
+        const DR_COL = { "甜": [255, 155, 181], "平静": [143, 184, 255], "奇怪": [197, 174, 245], "害怕": [122, 127, 149], "难过": [122, 168, 201], "好笑": [255, 210, 122], "生气": [255, 122, 112], "尴尬": [255, 176, 112] };
         const drRgb = (m, a) => { const c = DR_COL[(m || [])[0]] || [170, 170, 190]; return `rgba(${c[0]},${c[1]},${c[2]},${a})`; };
         function openDreamPage() { if (!db.dreams) db.dreams = []; document.getElementById("dreamPage").classList.add("open"); dreamRender(); }
         function closeDreamPage() { document.getElementById("dreamPage").classList.remove("open"); dreamEditClose(); }
