@@ -1065,8 +1065,8 @@
         .ep-tabs { display: flex; gap: 8px; margin-top: 14px; } .ep-tabs button, .ep-chips button { padding: 8px 18px; border-radius: 18px; border: 1px solid var(--border); background: var(--panel); color: var(--text-main); font-size: 14px; flex: none; } .ep-tabs button.on, .ep-chips button.on { background: var(--text-main); color: var(--bg); border-color: transparent; }
         .ep-note { font-size: 12px; line-height: 1.8; color: var(--text-sub); margin-top: 12px; } .ep-chips { display: flex; gap: 8px; overflow-x: auto; margin-top: 12px; padding-bottom: 2px; } .ep-chips button { padding: 6px 14px; font-size: 13px; white-space: nowrap; }
         .ep-gh { display: flex; align-items: center; gap: 8px; margin-top: 18px; padding: 0 4px; } .ep-gh b { font-size: 15px; } .ep-pill { font-size: 11.5px; color: var(--text-sub); background: rgba(128,128,128,.16); padding: 2px 10px; border-radius: 10px; } .ep-sys { font-style: normal; font-size: 10.5px; margin-left: 8px; padding: 1px 7px; border-radius: 9px; border: 1px solid #4a9; color: #4a9; } .ep-x { color: var(--text-sub); font-size: 14px; padding: 4px; cursor: pointer; }
-        .sn-lsv { position: absolute; left: 50%; top: 50%; width: 220px; height: 220px; margin: -110px; pointer-events: none; opacity: 0; overflow: visible; } .sn-lsv.show { animation: snLnIn 1.2s ease-out forwards; } @keyframes snLnIn { 0% { opacity: 0; transform: scale(.7); } 100% { opacity: var(--lo, 1); transform: scale(1); } }
-        .sn-lsv .lg { transform-origin: 110px 110px; } .sn-lsv .lg.spin { animation: snRot 22s linear infinite; } @keyframes snRot { to { transform: rotate(360deg); } } .sn-lsv .ecg { transform-origin: 110px 110px; animation: snEcg 2.4s ease-out; opacity: 0; } @keyframes snEcg { 0% { opacity: .8; transform: scale(1); } 100% { opacity: 0; transform: scale(1.4); } }
+        .sn-wv { position: absolute; inset: 0; pointer-events: none; } .sn-wv span { position: absolute; inset: 0; border-radius: 50%; box-sizing: border-box; opacity: 0; }
+        @keyframes snWvOut { 0% { opacity: var(--lo); transform: scale(.6); } 100% { opacity: 0; transform: scale(1.9); } } @keyframes snWvIn { 0% { opacity: 0; transform: scale(1.9); } 25% { opacity: var(--lo); } 100% { opacity: 0; transform: scale(.55); } } @keyframes snWvFlk { 0% { opacity: 0; transform: scale(.8); } 8% { opacity: var(--lo); } 16% { opacity: 0; } 30% { opacity: var(--lo); transform: scale(1.2); } 40% { opacity: 0; } 55% { opacity: calc(var(--lo) * .7); transform: scale(1.45); } 100% { opacity: 0; transform: scale(1.9); } }
         .sn-res { text-align: left; margin-top: 16px; padding: 14px 16px; border-radius: 16px; background: rgba(128,128,128,.1); border: 1px solid var(--border); } .sn-rh { display: flex; align-items: center; gap: 8px; font-size: 14px; } .sn-rh i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); flex: none; } .sn-rh u { width: 26px; height: 0; flex: none; } .sn-rh span { color: var(--text-sub); font-size: 12.5px; }
         .sn-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .sn-chips span { font-size: 12.5px; padding: 5px 12px; border-radius: 14px; background: rgba(128,128,128,.18); } .sn-rd { font-size: 11.5px; line-height: 1.8; color: var(--text-sub); margin-top: 10px; }
         .sn-pres { display: flex; align-items: center; gap: 16px; text-align: left; padding: 16px 20px; } .sn-pd { flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--pc, #ffd27a); box-shadow: 0 0 var(--pg, 22px) var(--ps, 7px) var(--pc, #ffd27a); animation: snBreath2 3.2s ease-in-out infinite; opacity: var(--po, 1); } @keyframes snBreath2 { 50% { transform: scale(1.3); opacity: .65; } } .sn-pt { font-size: 15px; line-height: 1.5; } .sn-pt small { display: block; font-size: 12px; color: var(--text-sub); }
@@ -4700,16 +4700,16 @@
             const rosette = (x, y, r, c1, c2) => { for (let k = 0; k < 3; k++) { const rr = r * (1 - k * 0.3), n = 8 - k * 2; for (let i = 0; i < n; i++) { const a = i * TAU / n + k * 0.4; c.fillStyle = k % 2 ? c2 : c1; c.beginPath(); c.ellipse(x + Math.cos(a) * rr * 0.5, y + Math.sin(a) * rr * 0.32, rr * 0.5, rr * 0.2, a, 0, TAU); c.fill(); } } };
             const fy = ty * 0.52;
             // ---- 远：玻璃钢框墙（虚化）
-            layer(0.5, () => {
+            layer(2.4, () => {
                 const sr = lkRnd(77), sh = fy + 30, sp = a => a[Math.floor(sr() * a.length)];
                 c.fillStyle = grad(0, 0, 0, sh, [[0, "#5fa8ec"], [0.45, "#8ecbf7"], [1, "#dff2fd"]]); c.fillRect(0, 0, W, ty + 4);
                 const PAL = [["#4f9ae6", "#6db4ee", "#8ecbf7", "#a6d8fa"], ["#8ecbf7", "#a6d8fa", "#c4e6fb", "#e8f6ff"], ["#c4e6fb", "#e8f6ff", "#ffffff", "#fff4d6"]];
                 c.lineCap = "round";
                 const stroke = (x, y, len, ang, wd, col, al) => { c.globalAlpha = al; c.strokeStyle = col; c.lineWidth = wd; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len); c.stroke(); c.globalAlpha = 1; };
-                for (let n = 0; n < 560; n++) { const y = sr() * sh, t = Math.min(1, Math.max(0, y / sh + (sr() - 0.5) * 0.25)), pl = PAL[t < 0.4 ? 0 : t < 0.75 ? 1 : 2]; stroke(sr() * W, y, 14 + sr() * 30, -0.3 + (sr() - 0.5) * 0.5, 5 + sr() * 10, sp(pl), 0.5 + sr() * 0.35); }
+                for (let n = 0; n < 560; n++) { const y = sr() * sh, t = Math.min(1, Math.max(0, y / sh + (sr() - 0.5) * 0.25)), pl = PAL[t < 0.4 ? 0 : t < 0.75 ? 1 : 2]; stroke(sr() * W, y, 14 + sr() * 30, -0.3 + (sr() - 0.5) * 0.5, 5 + sr() * 10, sp(pl), 0.3 + sr() * 0.25); }
                 const cloud = (cx, cy, sc) => { const pf = []; for (let k = 0; k < 8; k++) pf.push([cx + (k - 3.5) * 11 * sc + (sr() - 0.5) * 6, cy + (sr() - 0.5) * 8 * sc - Math.sin(k / 7 * 3.14) * 9 * sc, (11 + sr() * 9) * sc]);
                     pf.forEach(([x, y, r]) => { c.fillStyle = "#c3dcf3"; c.beginPath(); c.arc(x, y + r * 0.28, r, 0, TAU); c.fill(); }); pf.forEach(([x, y, r]) => { c.fillStyle = "#ffffff"; c.beginPath(); c.arc(x, y, r * 0.95, 0, TAU); c.fill(); });
-                    pf.forEach(([x, y, r]) => { for (let q = 0; q < 4; q++) stroke(x - r * 0.6 + sr() * r * 0.4, y - r * 0.5 + q * r * 0.35, r * 0.9, -0.2 + (sr() - 0.5) * 0.3, 3 + sr() * 4, sp(["#ffffff", "#fff9ea", "#eef7ff", "#dcecfa"]), 0.8); }); };
+                    pf.forEach(([x, y, r]) => { for (let q = 0; q < 4; q++) stroke(x - r * 0.6 + sr() * r * 0.4, y - r * 0.5 + q * r * 0.35, r * 0.9, -0.2 + (sr() - 0.5) * 0.3, 3 + sr() * 4, sp(["#ffffff", "#fff9ea", "#eef7ff", "#dcecfa"]), 0.45); }); };
                 cloud(W * 0.2, sh * 0.34, 1.05); cloud(W * 0.64, sh * 0.2, 0.9); cloud(W * 0.9, sh * 0.5, 0.8); cloud(W * 0.42, sh * 0.62, 0.7);
             });
             layer(0.6, () => {
@@ -4718,35 +4718,57 @@
             });
             // ---- 地面：蓝灰石板 + 阳光斑
             c.fillStyle = grad(0, fy + 24, 0, ty, [[0, "#eadcc4"], [1, "#d2bd9c"]]); c.fillRect(0, fy + 24, W, ty - fy);
-            // ---- 中远：树篱、棕榈、后排花桌
+            // ---- 花盆里的花：盆口先画泥土，花从盆口里长出来，盆身和盆沿盖在花的下半截前面（所以花是“在盆里”的）
+            const POTC = { terra: ["#f2bb8c", "#e3a06c", "#bf7843"], white: ["#fffcf5", "#f0ebe1", "#cfc8ba"], grey: ["#c3c7cf", "#a5aab4", "#80858f"], sand: ["#f0d8a8", "#dcb97e", "#b58a52"] };
+            const potPlant = (x, yb, w, h, pc, draw) => {
+                const yt = yb - h, ry = Math.max(3, w * 0.13);
+                c.fillStyle = "rgba(40,30,50,.2)"; c.beginPath(); c.ellipse(x, yb + 1, w * 0.52, ry * 0.9, 0, 0, TAU); c.fill();
+                c.fillStyle = "#4a3626"; c.beginPath(); c.ellipse(x, yt, w / 2 - 1, ry, 0, 0, TAU); c.fill();
+                c.save(); c.beginPath(); c.rect(x - w * 3, yt - h * 5, w * 6, h * 5 + ry * 0.7); c.clip(); draw(x, yt); c.restore();
+                const g = c.createLinearGradient(x - w / 2, 0, x + w / 2, 0); g.addColorStop(0, pc[0]); g.addColorStop(0.45, pc[1]); g.addColorStop(1, pc[2]);
+                c.fillStyle = g; c.beginPath(); c.moveTo(x - w / 2, yt); c.lineTo(x - w * 0.38, yb); c.quadraticCurveTo(x, yb + ry * 1.5, x + w * 0.38, yb); c.lineTo(x + w / 2, yt); c.ellipse(x, yt, w / 2, ry, 0, 0, Math.PI); c.closePath(); c.fill();
+                const lw = Math.max(3, h * 0.16); c.lineCap = "butt"; c.strokeStyle = pc[0]; c.lineWidth = lw; c.beginPath(); c.ellipse(x, yt + 0.5, w / 2 + 0.5, ry, 0, 0.04, Math.PI - 0.04); c.stroke();
+                c.strokeStyle = "rgba(0,0,0,.14)"; c.lineWidth = 1; c.beginPath(); c.ellipse(x, yt + lw / 2 + 1, w / 2 + 0.5, ry, 0, 0.04, Math.PI - 0.04); c.stroke();
+            };
+            const mound = (cols, w, hf, r) => (x, yt) => {
+                const rx = w * 0.6, dh = w * hf, cy = yt - dh * 0.4, ry2 = dh * 0.62;
+                for (let i = 0; i < 7; i++) { const a = -Math.PI * (0.1 + 0.8 * i / 6); leaf(x + Math.cos(a) * w * 0.12, yt, w * 0.6, a, 5, "#6fb97a", "#2f7a4c", false); }
+                c.fillStyle = "#3f8a55"; c.beginPath(); c.ellipse(x, cy, rx * 0.9, ry2 * 0.88, 0, 0, TAU); c.fill();
+                const n = Math.round(Math.PI * rx * ry2 / 11), pts = []; for (let i = 0; i < n; i++) { const a = rnd() * TAU, d = Math.sqrt(rnd()); pts.push([x + Math.cos(a) * rx * d, cy + Math.sin(a) * ry2 * d]); } pts.sort((p, q) => q[1] - p[1]);
+                pts.forEach(([px, py]) => { const col = pick(cols), lit = (cy - py) / ry2; c.fillStyle = col; for (let k = 0; k < 5; k++) { const q = k * 1.2566 + rnd() * 0.5; c.beginPath(); c.arc(px + Math.cos(q) * r * 0.62, py + Math.sin(q) * r * 0.62, r * 0.6, 0, TAU); c.fill(); }
+                    c.fillStyle = lit > 0.15 ? "rgba(255,255,255,.3)" : "rgba(50,30,90,.14)"; c.beginPath(); c.arc(px, py, r * 0.62, 0, TAU); c.fill(); c.fillStyle = "rgba(255,248,215,.85)"; c.beginPath(); c.arc(px, py, r * 0.2, 0, TAU); c.fill(); });
+            };
+            const stems = (cols, w, h, cc, r) => (x, yt) => {
+                const m = Math.max(5, Math.round(w / 4.5)), hd = [];
+                for (let i = 0; i < m; i++) { const t = m === 1 ? 0.5 : i / (m - 1), sx = x + (t - 0.5) * w * 0.55, ex = x + (t - 0.5) * w * 1.15 + (rnd() - 0.5) * 4, ey = yt - h * (0.55 + rnd() * 0.5);
+                    c.strokeStyle = "#4d9a5e"; c.lineWidth = 1.6; c.lineCap = "round"; c.beginPath(); c.moveTo(sx, yt + 2); c.quadraticCurveTo((sx + ex) / 2 + (rnd() - 0.5) * 5, (yt + ey) / 2, ex, ey); c.stroke();
+                    leaf((sx + ex) / 2, (yt + ey) / 2 + 3, w * 0.28, -0.9 + (i % 2 ? 1.8 : 0) - 0.3, 2.6, "#79c37f", "#3f8a55", false); hd.push([ex, ey]); }
+                hd.sort((p, q) => p[1] - q[1]); hd.forEach(([ex, ey]) => daisy(ex, ey, r * (0.9 + rnd() * 0.3), pick(cols), cc));
+            };
+            const lavender = (cols, w, h) => (x, yt) => {
+                for (let i = 0; i < 6; i++) { const t = i / 5, sx = x + (t - 0.5) * w * 0.4, ex = x + (t - 0.5) * w * 0.95, ey = yt - h * (0.7 + rnd() * 0.45), N = 9;
+                    c.strokeStyle = "#5b9f68"; c.lineWidth = 1.4; c.beginPath(); c.moveTo(sx, yt + 2); c.lineTo(ex, ey); c.stroke();
+                    for (let k = 0; k < N; k++) { const u = 0.35 + 0.65 * k / N, bx = sx + (ex - sx) * u, by = yt + (ey - yt) * u; [-1, 1].forEach(sd => { c.fillStyle = pick(cols); c.beginPath(); c.ellipse(bx + sd * 2.2, by, 2.4, 3.2, sd * 0.3, 0, TAU); c.fill(); }); } }
+            };
+            const BLUE = ["#8fa4f2", "#b7c4f8", "#6f84e2", "#ffffff", "#d1d9fb"], PINK = ["#f6c9d6", "#fbe0e8", "#e8a6bb", "#ffffff"], LILAC = ["#a58ae8", "#c4b0f5", "#8468d0", "#e2d6fa"], SUN = ["#ffd23f", "#ffe27a", "#fff3b0", "#ffffff"];
+            // ---- 中远：后排花桌（右）、棕榈
             layer(0.6, () => {
                 table(W * 0.4, W * 0.96, fy + 40);
-                [[0.47, ["#8fa4f2", "#b7c4f8", "#6f84e2", "#ffffff", "#d1d9fb"], ["#9a9fa9", "#b4b8c1", "#80858f"]], [0.6, ["#f6d4de", "#fbe7ee", "#e8b6c6", "#ffffff"], ["#f4efe6", "#fffaf0", "#d8d0c0"]], [0.94, ["#ffd23f", "#ffb02e", "#fff3b0", "#ffffff"], ["#d9b27a", "#e8c791", "#b88c55"]]].forEach(([fx, cl, pc]) => { foliage(W * fx, fy + 12, 26, 14, 0, 0, GR); florets(W * fx, fy + 10, 28, 20, cl, 90, 4.4); pot(W * fx, fy + 44, 30, 24, pc); });
-                [[-2.3, -0.3, 78], [-1.75, 0.05, 84], [-1.2, 0.3, 76], [-2.75, -0.45, 64]].forEach(([an, bd, ln]) => frond(W * 0.78, fy + 66, ln, an, bd, "#5aa86e", "#2f7a4e", 16));
-                pot(W * 0.78, fy + 94, 24, 32, ["#fff", "#e9e4d9", "#d3cdc0"]);
-                { const _sv = c; c = document.createElement("canvas").getContext("2d"); try {
-                [[0.52, ["#ffd23f", "#ffb02e", "#fff3b0"]], [0.65, ["#ffffff", "#fff3b0"]], [0.94, ["#ffe27a", "#ffc23f", "#fff0b0"]]].forEach(([fx, pc]) => { foliage(W * fx, fy + 36, 9, 5, 5, 12, GR); daisies(W * fx, fy + 33, 9, 6, 6, 4.2, pc, "#a8651f"); pot(W * fx, fy + 44, 14, 12, ["#e3a06c", "#f0b886", "#c27c48"]); });
-                [[0.72, "sp", ["#7a5ad0", "#a38af0", "#c9b8f8"]], [0.97, "fl", ["#ff8fa6", "#ffc2cf", "#f2637f"]]].forEach(([fx, k, cl]) => { if (k === "sp") { spike(W * fx - 3, fy + 40, 22, cl, 7); spike(W * fx + 3, fy + 40, 17, cl, 6); } else { foliage(W * fx, fy + 36, 8, 5, 5, 11, GR); florets(W * fx, fy + 34, 9, 7, cl, 14, 3.4); } pot(W * fx, fy + 44, 13, 12, ["#e3a06c", "#f0b886", "#c27c48"]); });
-                c.fillStyle = "#ead6b0"; c.fillRect(0, fy + 2, W, 4); c.fillStyle = "rgba(120,80,40,.18)"; c.fillRect(0, fy + 6, W, 2);
-                [[0.04, "fl", ["#ff8a6b", "#ffb199", "#ffd6c4"]], [0.11, "dz", ["#ffd23f", "#ffb02e", "#fff3b0"]], [0.19, "sp", ["#6b4fc0", "#8f74e0", "#b7a3f2"]], [0.27, "fl", ["#f6d4de", "#fbe7ee", "#e8b6c6", "#ffffff"]], [0.72, "dz", ["#ffffff", "#fff3b0"]], [0.79, "fl", ["#8fa4f2", "#b7c4f8", "#d1d9fb"]], [0.86, "sp", ["#ff8fa6", "#ffc2cf", "#f2637f"]], [0.93, "fl", ["#ffd23f", "#ffb02e", "#ff9a3c"]]].forEach(([fx, k, cl]) => { const x = W * fx; if (k === "sp") { spike(x - 3, fy + 2, 24, cl, 8); spike(x + 3, fy + 2, 18, cl, 6); } else if (k === "dz") { foliage(x, fy - 2, 8, 4, 4, 10, GR); daisies(x, fy - 8, 8, 5, 6, 4.2, cl, "#a8651f"); } else { foliage(x, fy - 2, 8, 4, 5, 10, GR); florets(x, fy - 8, 9, 7, cl, 14, 3.4); } pot(x, fy + 2, 13, 11, ["#e3a06c", "#f0b886", "#c27c48"]); });
-                rosette(W * 0.84, fy + 36, 11, "#9fd1b0", "#7fb894"); pot(W * 0.84, fy + 44, 14, 9, ["#f4efe6", "#fffaf0", "#d8d0c0"]);
-                } finally { c = _sv; } }
+                potPlant(W * 0.47, fy + 46, 30, 24, POTC.grey, mound(BLUE, 30, 0.8, 4.2));
+                potPlant(W * 0.6, fy + 46, 30, 24, POTC.white, mound(PINK, 30, 0.8, 4.2));
+                potPlant(W * 0.94, fy + 46, 28, 22, POTC.sand, stems(SUN, 28, 30, "#a8651f", 5.2));
+                potPlant(W * 0.78, fy + 94, 30, 32, POTC.white, (x, yt) => [[-2.3, -0.3, 78], [-1.75, 0.05, 84], [-1.2, 0.3, 76], [-2.75, -0.45, 64]].forEach(([an, bd, ln]) => frond(x, yt, ln, an, bd, "#5aa86e", "#2f7a4e", 16)));
             });
-            // ---- 中：左桌花团、藤篮、右侧大花
+            // ---- 中：左桌、近处桌面的大盆花
             layer(0, () => {
-                c.fillStyle = "rgba(30,25,45,.24)"; [[0.5, 40], [0.64, 36], [0.2, 40], [0.9, 60]].forEach(([fx, w]) => { c.beginPath(); c.ellipse(W * fx, ty - 1, w / 2 + 8, 4, 0, 0, TAU); c.fill(); });
                 table(W * 0.0, W * 0.46, fy + 66);
-                foliage(W * 0.17, fy + 46, 12, 6, 7, 16, GR); daisies(W * 0.17, fy + 44, 14, 9, 8, 5.2, ["#ffd23f", "#ffb02e", "#fff3b0", "#ffffff"], "#a8651f"); pot(W * 0.17, fy + 66, 18, 14, ["#e3a06c", "#f0b886", "#c27c48"]);
-                [[0.025, ["#ffd23f", "#ffb02e", "#fff3b0"]], [0.125, ["#ffffff", "#ffe3ee"]]].forEach(([fx, pc]) => { daisies(W * fx, fy + 50, 7, 5, 4, 4, pc, "#a8651f"); pot(W * fx, fy + 66, 12, 10, ["#e3a06c", "#f0b886", "#c27c48"]); });
-                rosette(W * 0.35, fy + 56, 9, "#f4a3b8", "#e57a98"); pot(W * 0.35, fy + 66, 12, 9, ["#f4efe6", "#fffaf0", "#d8d0c0"]);
-                foliage(W * 0.08, fy + 40, 22, 14, 20, 28, GR); florets(W * 0.08, fy + 38, 26, 20, ["#4f6fe0", "#7f9af2", "#2f4fc0", "#9db2f8", "#6b84e8"], 90, 4.4); pot(W * 0.08, fy + 70, 26, 22, ["#d9b27a", "#e8c791", "#b88c55"]);
-                foliage(W * 0.26, fy + 38, 26, 14, 22, 28, GR); florets(W * 0.26, fy + 36, 30, 22, ["#f6d4de", "#fbe7ee", "#e8b6c6", "#ffffff"], 100, 4.4); pot(W * 0.26, fy + 70, 30, 24, ["#9a9fa9", "#b4b8c1", "#80858f"]);
-                c.fillStyle = "rgba(225,238,238,.75)"; c.fillRect(W * 0.38 - 7, fy + 54, 14, 13); c.fillStyle = "rgba(255,255,255,.8)"; c.fillRect(W * 0.38 - 7, fy + 54, 14, 2);
-                wick(W * 0.56, ty - 4, 28, 70); foliage(W * 0.56, ty - 82, 14, 8, 8, 18, GR); florets(W * 0.56, ty - 84, 17, 12, ["#ef7a98", "#f7a2b8", "#d9557a", "#ffd0dc"], 28, 4.2);
-                wick(W * 0.69, ty - 3, 26, 56); foliage(W * 0.69, ty - 66, 14, 8, 8, 16, GR); florets(W * 0.69, ty - 68, 16, 12, ["#a066d8", "#c392ee", "#7a40b8", "#e0c0f6"], 26, 4.2);
-                pot(W * 0.2, ty - 3, 34, 52, ["#ebe6dc", "#f8f5ef", "#cfc9bb"]); foliage(W * 0.2, ty - 60, 22, 10, 16, 24, GR); florets(W * 0.2, ty - 62, 26, 16, ["#8f7ad8", "#b09af0", "#6e58c0", "#d7caf8"], 60, 4.4);
-                [[0.04, 56, ["#6b4fc0", "#8f74e0", "#b7a3f2"]], [0.075, 44, ["#7a5ad0", "#a38af0"]], [0.115, 50, ["#6b4fc0", "#9a80ea"]]].forEach(([fx, h, cl]) => spike(W * fx, ty - 18, h, cl, 11)); pot(W * 0.075, ty - 3, 40, 22, ["#e3a06c", "#f0b886", "#c27c48"]);
-                foliage(W * 0.9, ty - 52, 34, 14, 26, 28, GR); florets(W * 0.9, ty - 58, 40, 24, ["#8fa4f2", "#b7c4f8", "#6f84e2", "#ffffff", "#d1d9fb"], 110, 4.2); pot(W * 0.9, ty - 2, 52, 36, ["#e6e1d6", "#f6f3ec", "#cfc9bb"]);
+                potPlant(W * 0.07, fy + 72, 34, 28, POTC.sand, mound(BLUE, 34, 0.8, 4.4));
+                potPlant(W * 0.21, fy + 72, 28, 22, POTC.terra, stems(SUN, 28, 30, "#a8651f", 5.2));
+                potPlant(W * 0.35, fy + 72, 32, 26, POTC.grey, mound(PINK, 32, 0.8, 4.4));
+                potPlant(W * 0.06, ty - 2, 36, 28, POTC.terra, lavender(LILAC, 36, 44));
+                potPlant(W * 0.17, ty - 2, 40, 42, POTC.white, mound(LILAC, 40, 0.85, 4.6));
+                potPlant(W * 0.82, ty - 2, 50, 40, POTC.white, mound(BLUE, 50, 0.85, 4.6));
+                potPlant(W * 0.955, ty - 2, 30, 26, POTC.terra, stems(PINK, 30, 34, "#d9a13a", 5.4));
             });
             // ---- 吊灯、顶部垂叶
             lamp(W * 0.17, 8, 0.95); lamp(W * 0.93, 0, 0.7);
@@ -4815,6 +4837,14 @@
         }
         const LK_PAL = ["#ffe27a", "#ffb0d0", "#8cd5ff", "#cbb2ff", "#8cf0c2", "#ffc395", "#ff9fb2"];
         const LK_BG = null;
+        // 毛毡质感：一小块随机的细绒毛铺满整个背景
+        let lkFeltTile = null;
+        function lkFelt(b, W, H) {
+            if (!lkFeltTile) { const S = 96, t = document.createElement("canvas"); t.width = t.height = S; const x = t.getContext("2d"), r = lkRnd(5); x.lineCap = "round";
+                for (let i = 0; i < 520; i++) { const px = r() * S, py = r() * S, a = r() * 6.283, l = 2 + r() * 3, lt = r() < 0.55; x.strokeStyle = lt ? "rgba(255,255,255,.13)" : "rgba(90,60,40,.07)"; x.lineWidth = 0.8 + r() * 0.5; for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { x.beginPath(); x.moveTo(px + ox, py + oy); x.lineTo(px + ox + Math.cos(a) * l, py + oy + Math.sin(a) * l); x.stroke(); } }
+                lkFeltTile = t; }
+            b.save(); b.fillStyle = b.createPattern(lkFeltTile, "repeat"); b.fillRect(0, 0, W, H); b.restore();
+        }
         function luckyScene(cv, n, lines) {
             const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth || 340, H = cv.clientHeight || 400; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
             const mk = () => { const k = document.createElement("canvas"); k.width = cv.width; k.height = cv.height; const x = k.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); return [k, x]; };
@@ -4822,7 +4852,7 @@
             const jw = Math.min(190, W * 0.56), jh = 226, jx = cx - jw / 2, jb = ty + 26, jt = jb - jh, neckW = jw * 0.56, nx = cx - neckW / 2, rad = 30;
             const body = (x) => { x.beginPath(); x.moveTo(nx, jt + 22); x.lineTo(nx, jt + 36); x.bezierCurveTo(nx - 4, jt + 46, jx, jt + 44, jx, jt + 82); x.lineTo(jx, jb - rad); x.quadraticCurveTo(jx, jb, jx + rad, jb); x.lineTo(jx + jw - rad, jb); x.quadraticCurveTo(jx + jw, jb, jx + jw, jb - rad); x.lineTo(jx + jw, jt + 82); x.bezierCurveTo(jx + jw, jt + 44, nx + neckW + 4, jt + 46, nx + neckW, jt + 36); x.lineTo(nx + neckW, jt + 22); x.closePath(); };
             if (LK_BG) { const iw = LK_BG.naturalWidth || LK_BG.width, ih = LK_BG.naturalHeight || LK_BG.height, k = Math.max(W / iw, H / ih); b.drawImage(LK_BG, (W - iw * k) / 2, (H - ih * k) / 2, iw * k, ih * k); }
-            else lkGarden(b, W, H, ty);
+            else { lkGarden(b, W, H, ty); lkFelt(b, W, H); }
             if (false) { const tmp = document.createElement("canvas"); tmp.width = bgC.width; tmp.height = bgC.height; tmp.getContext("2d").drawImage(bgC, 0, 0); b.save(); b.setTransform(1, 0, 0, 1, 0, 0); b.filter = "blur(" + (0.7 * dpr) + "px)"; b.drawImage(tmp, 0, 0); b.restore(); }
             // 接触阴影
             let sg = b.createRadialGradient(cx, jb, 2, cx, jb, jw * 0.5); sg.addColorStop(0, "rgba(60,35,10,.38)"); sg.addColorStop(0.7, "rgba(60,35,10,.12)"); sg.addColorStop(1, "rgba(90,55,20,0)"); b.save(); b.translate(0, jb); b.scale(1, 0.11); b.translate(0, -jb); b.fillStyle = sg; b.beginPath(); b.arc(cx, jb, jw * 0.5, 0, 6.283); b.fill(); b.restore();
@@ -11127,12 +11157,14 @@ treaty:条约`
             if (!db.emoCfg) db.emoCfg = {}; const c = db.emoCfg; if (c.on === undefined) c.on = true; if (!c.p) c.p = { emo: 70, xin: 40, intent: 40 }; if (!c.g) c.g = {}; if (!c.c) c.c = {};
             EC_KINDS.forEach(([k]) => { if (!c.c[k]) { c.c[k] = []; c.g[k] = []; Object.entries(EC_DEF[k]).forEach(([g, arr]) => { c.g[k].push({ n: g, w: 30, on: true }); arr.forEach(t => c.c[k].push({ g, t, sys: 1, on: true })); }); } }); return c;
         }
+        // 连续触发时按衰减递减：第1次100%、第2次约86%、第3次约64%、第4次约43%、第5次起约29%；没触发就重新从头算
+        const EC_DECAY = [1, 0.86, 0.64, 0.43, 0.29];
         function ecRoll() {
-            const c = ecCfg(), out = {}; if (!c.on) return out;
+            const c = ecCfg(), out = {}; if (!c.on) return out; if (!c.run) c.run = {};
             EC_KINDS.forEach(([k]) => {
-                if (Math.random() * 100 >= (c.p[k] || 0)) return; const gs = c.g[k].filter(g => g.on && c.c[k].some(x => x.g === g.n && x.on)); if (!gs.length) return;
+                const n = c.run[k] || 0, pr = (c.p[k] || 0) * EC_DECAY[Math.min(n, 4)]; if (Math.random() * 100 >= pr) { c.run[k] = 0; return; } const gs = c.g[k].filter(g => g.on && c.c[k].some(x => x.g === g.n && x.on)); if (!gs.length) return;
                 const tot = gs.reduce((a, g) => a + Math.max(1, g.w), 0); let r = Math.random() * tot, pick = gs[gs.length - 1]; for (const g of gs) { r -= Math.max(1, g.w); if (r <= 0) { pick = g; break; } }
-                const pool = c.c[k].filter(x => x.g === pick.n && x.on); out[k] = pool[Math.floor(Math.random() * pool.length)].t;
+                const pool = c.c[k].filter(x => x.g === pick.n && x.on); out[k] = pool[Math.floor(Math.random() * pool.length)].t; c.run[k] = n + 1;
             }); return out;
         }
         let ecTab = "emo", ecGrp = "__all__", ecQ = "";
@@ -11158,7 +11190,7 @@ treaty:条约`
             let h = `<div class="ep-card" style="margin-top:8px"><div class="ep-row"><div><b>使用情绪字卡</b><small>开启后，他的回复会随机附带情绪、心意、交流意图</small></div>${tg(c.on, "ecMaster(this.checked)")}</div></div>
             <div class="ep-card">${EC_KINDS.map(([kk, nn]) => `<div class="ep-row"><span>${nn}字卡概率</span><span class="ep-step"><button onclick="ecStep('${kk}',-5)">−</button><u onclick="ecPSet('${kk}')">${c.p[kk]}</u><button onclick="ecStep('${kk}',5)">＋</button></span></div>`).join("")}</div>
             <div class="ep-tabs">${EC_KINDS.map(([kk, nn]) => `<button class="${kk === k ? "on" : ""}" onclick="ecSetTab('${kk}')">${nn}</button>`).join("")}</div>
-            <div class="ep-note">说明：他回复时可能依次附带情绪 → 心意 → 交流意图三类字卡，各自独立按概率出现，一次回复可以同时出现 0~3 类。想彻底关掉：把对应概率调到 0，或关掉上方「使用情绪字卡」（三类一起停）。分组权重越大，越常抽到这个分组。</div>
+            <div class="ep-note">说明：他回复时可能依次附带情绪 → 心意 → 交流意图三类字卡，各自独立按概率出现，一次回复可以同时出现 0~3 类。连续触发时概率会递减（第 1 次 100%、第 2 次约 86%、第 3 次约 64%、第 4 次约 43%、第 5 次起约 29%），没触发就重新开始算。想彻底关掉：把对应概率调到 0，或关掉上方「使用情绪字卡」（三类一起停）。分组权重越大，越常抽到这个分组。</div>
             <div class="ep-chips"><button class="${ecGrp === "__all__" ? "on" : ""}" onclick="ecSetGrp(-1)">全部</button>${c.g[k].map((g, i) => `<button class="${ecGrp === g.n ? "on" : ""}" onclick="ecSetGrp(${i})">${escapeHtml(g.n)}</button>`).join("")}<button onclick="ecAddGroup()">＋ 分组</button></div>
             <input class="modal-input" id="ecSearch" placeholder="🔍 搜索${name}字卡" value="${escapeHtml(ecQ)}" oninput="ecSearch(this.value)" style="margin:12px 0">`;
             groups.forEach(({ g, i }) => { const items = c.c[k].map((x, j) => ({ x, j })).filter(o => o.x.g === g.n && (!ecQ || o.x.t.includes(ecQ))); if (ecQ && !items.length) return;
@@ -11195,7 +11227,7 @@ treaty:条约`
             const D = db.sense, box = document.getElementById("snBody"), dg = [[45, "右前"], [135, "右后"], [225, "左后"], [315, "左前"]].map(([d, n]) => `<i class="dg" style="left:${125 + Math.sin(d / 57.2958) * 98}px;top:${125 - Math.cos(d / 57.2958) * 98}px">${n}</i>`).join(""), tk = Array.from({ length: 16 }, (_, k) => k).filter(k => k % 4).map(k => `<i class="tk" style="left:${125 + Math.sin(k * 22.5 / 57.2958) * 122}px;top:${125 - Math.cos(k * 22.5 / 57.2958) * 122}px;transform:translateX(-50%) rotate(${k * 22.5}deg)"></i>`).join("");
             box.innerHTML = `<div class="sn-card sn-pres" style="margin-top:6px"><div class="sn-pd" id="snPd"></div><div class="sn-pt" id="snPt"></div></div>
             <div class="sn-card"><div class="sn-compass" id="snComp"><div class="sn-sweep"></div><span class="sn-rp"></span><span class="sn-rp"></span><span class="sn-rp"></span>${tk}<i style="left:50%;top:6px;transform:translateX(-50%)">前</i><i style="left:50%;bottom:6px;transform:translateX(-50%)">后</i><i style="left:8px;top:50%;transform:translateY(-50%)">左</i><i style="right:8px;top:50%;transform:translateY(-50%)">右</i>${dg}<div class="sn-me"></div><div class="sn-dot" id="snDot" style="left:50%;top:50%"></div></div><div class="sn-tip" id="snTip">光点落在哪儿，他就在哪个方向；越靠外越远。模糊的感觉，不是精确定位。</div><button class="sn-btn" onclick="snSense()">感知一下</button></div>
-            <div class="sn-card"><div class="sn-aura" id="snAura"><div class="sn-bloom"></div><svg class="sn-lsv" id="snLsv" viewBox="0 0 220 220"></svg><svg class="sn-hr" viewBox="0 0 140 140"><circle class="bg" cx="70" cy="70" r="68"/><circle class="fg" cx="70" cy="70" r="68"/></svg><div class="sn-core" id="snHold">按住<br>呼唤他</div></div><div class="sn-tip" id="snTip2">按住圆圈，在心里轻轻叫他一声。</div><div id="snRes"></div></div>${snLogHtml()}`;
+            <div class="sn-card"><div class="sn-aura" id="snAura"><div class="sn-bloom"></div><div class="sn-wv" id="snWv"></div><svg class="sn-hr" viewBox="0 0 140 140"><circle class="bg" cx="70" cy="70" r="68"/><circle class="fg" cx="70" cy="70" r="68"/></svg><div class="sn-core" id="snHold">按住<br>呼唤他</div></div><div class="sn-tip" id="snTip2">按住圆圈，在心里轻轻叫他一声。</div><div id="snRes"></div></div>${snLogHtml()}`;
             snPres(); snHold("snHold", 1300, snAuraSense);
         }
         function snBeep() { try { const AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 1320; g.gain.setValueAtTime(0.0001, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.18, ac.currentTime + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.16); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.2); setTimeout(() => ac.close(), 400); } catch (e) { } }
@@ -11213,23 +11245,24 @@ treaty:条约`
         }
         function snCallHtml(r) {
             const c = SN_COL[r.col][0], l = SN_LN[r.ln];
-            return `<div class="sn-res"><div class="sn-rh"><i style="background:${c}"></i><b>${r.col}色</b><span>${SN_COL[r.col][1]}</span></div><div class="sn-rh" style="margin-top:6px"><u style="border-top:${r.ln === "past" ? "4px double" : "2px " + l[0]} var(--text-main)"></u><b>${l[1]}</b><span>${l[2]}</span></div><div class="sn-chips"><span>强度:${r.str}</span><span>确定:${r.cer}</span><span>阻力:${r.res}</span><span>回声:${r.ech}</span></div><div class="sn-rd">颜色是他此刻的心绪，线型是这份心意在时间上的位置。强度＝心绪的轻重；确定＝像不像真的是他；阻力＝传到你这里难不难，越大越模糊；回声＝是不是在反复想着。</div></div>`;
+            return `<div class="sn-res"><div class="sn-rh"><i style="background:${c}"></i><b>${r.col}色</b><span>${SN_COL[r.col][1]}</span></div><div class="sn-rh" style="margin-top:6px"><u style="border-top:${r.ln === "past" ? "4px double" : "2px " + l[0]} var(--text-main)"></u><b>${l[1]}</b><span>${l[2]}</span></div><div class="sn-chips"><span>强度:${r.str}</span><span>确定:${r.cer}</span><span>阻力:${r.res}</span><span>回声:${r.ech}</span></div><div class="sn-rd">颜色是他此刻的心绪，线型是这份心意在时间上的位置，也体现在光的动法里：现在＝稳稳亮一下，将来＝一圈圈向外扩散，过去＝一圈圈向里收拢，未知＝忽明忽暗。强度＝圈的粗细；确定＝圈的深浅；阻力＝越大越模糊；回声＝多出来的一轮淡圈。</div></div>`;
         }
-        // 回应的“线”：线型=时间（实/虚/双/点），粗细=强度，深浅=确定，模糊=阻力，向外扩散的圈=回声；画好后一直留在圆圈外，直到下一次呼唤
-        function snDrawLine(r, lc) {
-            const sv = document.getElementById("snLsv"); if (!sv) return; const W = { 轻: 2.5, 中: 4.5, 强: 7 }[r.str], lo = { 低: .5, 中: .78, 高: 1 }[r.cer], bl = { 无: 0, 小: 1.3, 大: 3 }[r.res];
-            const ring = (rad, w, da) => `<circle cx="110" cy="110" r="${rad}" fill="none" stroke="${lc}" stroke-width="${w}" stroke-linecap="round"${da ? ` stroke-dasharray="${da}"` : ""}/>`;
-            let body; if (r.ln === "now") body = ring(102, W); else if (r.ln === "future") body = ring(102, W, `${W * 4.5} ${W * 3}`); else if (r.ln === "past") body = ring(98, Math.max(2, W * .55)) + ring(109, Math.max(2, W * .55)); else body = ring(102, W + 1, `0.1 ${W * 3.2 + 6}`);
-            const spin = r.ln === "future" || r.ln === "unk" ? " spin" : ""; const ec = r.ech === "无" ? "" : `<g class="ecg" style="animation-iteration-count:${r.ech === "重" ? "infinite" : "2"}">${ring(102, Math.max(1.5, W * .5))}</g>`;
-            sv.innerHTML = `<g class="lg${spin}">${body}</g>${ec}`; sv.style.cssText = `--lo:${lo};filter:blur(${bl}px)`; void sv.offsetWidth; sv.classList.add("show");
+        // 回应的时间用“光怎么动”来表现：现在=稳稳亮一下；将来=一圈圈向外扩散；过去=一圈圈向里收拢；未知=忽明忽暗、断断续续
+        // 圈的粗细=强度，深浅=确定，模糊=阻力，多出来的一轮淡圈=回声
+        function snWaves(r, lc) {
+            const wv = document.getElementById("snWv"); if (!wv) return; wv.innerHTML = ""; const W = { 轻: 2, 中: 3, 强: 5 }[r.str], lo = { 低: .45, 中: .75, 高: 1 }[r.cer], bl = { 无: 0, 小: 1.2, 大: 2.8 }[r.res], n = r.ln === "now" ? 1 : 3, tot = n * (r.ech === "无" ? 1 : 2);
+            wv.style.filter = bl ? `blur(${bl}px)` : "none";
+            for (let i = 0; i < tot; i++) { const sp = document.createElement("span"), echo = i >= n, an = r.ln === "past" ? "snWvIn" : r.ln === "unk" ? "snWvFlk" : "snWvOut";
+                sp.style.cssText = `border:${W}px solid ${lc};--lo:${echo ? lo * 0.5 : lo};animation:${an} ${r.ln === "now" ? 2.4 : 3}s ease-out ${(i % n) * 0.9 + (echo ? 0.5 : 0)}s ${r.ln === "now" ? 2 : 4}`; wv.appendChild(sp); }
+            clearTimeout(wv._t); wv._t = setTimeout(() => { wv.innerHTML = ""; }, 14000);
         }
         function snAuraSense() {
             const D = db.sense, tip = document.getElementById("snTip2"), aura = document.getElementById("snAura"), res = document.getElementById("snRes"), now = Date.now(), st = snState(); if (!tip) return;
             if (now - (D.aura || 0) < 90000) { tip.textContent = "刚呼唤过，静一静再来（约 1 分半）。"; return; } D.aura = now; saveData(); const hit = Math.random() < 0.4 && st.di < 4;
-            { const sv = document.getElementById("snLsv"); if (sv) { sv.innerHTML = ""; sv.classList.remove("show"); } } aura.classList.remove("lit", "dim"); void aura.offsetWidth;
+            { const wv = document.getElementById("snWv"); if (wv) wv.innerHTML = ""; } aura.classList.remove("lit", "dim"); void aura.offsetWidth;
             if (!hit) { aura.classList.add("dim"); res.innerHTML = ""; tip.textContent = ["没有回应……也许他没听见。", "光没有来。也许下一次。", "安静得只剩你自己。"][Math.floor(Math.random() * 3)]; snLog("呼唤：没有回应"); setTimeout(() => aura.classList.remove("dim"), 2600); return; }
             const r = snCallRead(st), c = SN_COL[r.col][0], lc = r.col === "黑" ? "#8a8a96" : c; aura.style.setProperty("--lc", lc); aura.querySelector(".sn-bloom").style.background = `radial-gradient(circle, ${lc}, ${lc}55 45%, transparent 70%)`;
-            snDrawLine(r, lc);
+            snWaves(r, lc);
             aura.classList.add("lit"); snBeep(); if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
             tip.textContent = ["他听见了。", "他的光轻轻亮起来了。", "有什么在靠近你。"][Math.floor(Math.random() * 3)]; res.innerHTML = snCallHtml(r); snLog(`呼唤：${r.col}色 · ${SN_LN[r.ln][1]} · 强度${r.str}`);
             setTimeout(() => aura.classList.remove("lit"), 9000);
