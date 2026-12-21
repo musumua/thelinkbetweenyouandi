@@ -4719,12 +4719,12 @@
                 fr(() => { for (let q = 0; q <= 4; q++) { const x = q === 0 ? 2 : q === 4 ? W - 2 : W * q / 4; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, fy + 24); c.stroke(); } [fy * 0.38, fy * 0.72].forEach(y => { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }); });
             });
             // ---- 墙、踢脚线、地面：所有花盆都站在地面上，或者站在花架的踏板上
-            const fl0 = ty - 66, yb0 = ty - 14;
+            const fl0 = ty - 268, yb0 = ty - 14;
             c.fillStyle = grad(0, fy + 24, 0, fl0, [[0, "#fdf3d8"], [1, "#f3e3bf"]]); c.fillRect(0, fy + 24, W, fl0 - fy - 24);
             c.strokeStyle = "rgba(160,130,90,.10)"; c.lineWidth = 1; for (let i = 0; i <= 6; i++) { c.beginPath(); c.moveTo(W * i / 6, fy + 24); c.lineTo(W * i / 6, fl0); c.stroke(); }
             c.fillStyle = "#f7eeda"; c.fillRect(0, fl0 - 6, W, 6); c.fillStyle = "rgba(120,90,50,.2)"; c.fillRect(0, fl0, W, 2);
             c.fillStyle = grad(0, fl0, 0, ty, [[0, "#d8c4a0"], [1, "#c4ab83"]]); c.fillRect(0, fl0 + 2, W, ty - fl0);
-            c.strokeStyle = "rgba(110,80,40,.13)"; [0.3, 0.65].forEach(t => { c.beginPath(); c.moveTo(0, fl0 + (ty - fl0) * t); c.lineTo(W, fl0 + (ty - fl0) * t); c.stroke(); }); for (let i = -4; i <= 10; i++) { c.beginPath(); c.moveTo(W / 2 + (i - 3) * W / 7 * 0.5, fl0 + 2); c.lineTo(W / 2 + (i - 3) * W / 7 * 1.25, ty); c.stroke(); }
+            c.strokeStyle = "rgba(110,80,40,.13)"; [0.12, 0.28, 0.5, 0.74].forEach(t => { c.beginPath(); c.moveTo(0, fl0 + (ty - fl0) * t); c.lineTo(W, fl0 + (ty - fl0) * t); c.stroke(); }); for (let i = -4; i <= 10; i++) { c.beginPath(); c.moveTo(W / 2 + (i - 3) * W / 7 * 0.5, fl0 + 2); c.lineTo(W / 2 + (i - 3) * W / 7 * 1.25, ty); c.stroke(); }
             // ---- 花盆里的花：盆口先画泥土，花从盆口里长出来，盆身和盆沿盖在花的下半截前面（所以花是“在盆里”的）
             const POTC = { terra: ["#f2bb8c", "#e3a06c", "#bf7843"], white: ["#fffcf5", "#f0ebe1", "#cfc8ba"], grey: ["#c3c7cf", "#a5aab4", "#80858f"], sand: ["#f0d8a8", "#dcb97e", "#b58a52"] };
             const HW = { cone: t => 0.5 - 0.12 * t, cyl: t => 0.5 - 0.02 * t, box: t => 0.5, bowl: t => 0.5 * Math.sqrt(1 - 0.8 * t * t), vase: t => 0.3 + 0.2 * Math.sin(Math.PI * t) - 0.04 * t };
@@ -4806,20 +4806,18 @@
             const T = POTC, TUL = ["#ffa9bf", "#ffc9d6", "#ffe0a0", "#ffb89a"], COS = ["#ffb7cf", "#ffd3e2", "#ffffff"], DSY = ["#ffffff", "#ffffff", "#fff3b0"];
             const LAVS = [["#b7a2ee", "#cfc0f6", "#9a83d8"], ["#a3c1f6", "#c3d8fb", "#86a8ea"], ["#f7b6d0", "#fad0e1", "#ea9bbb"], ["#ffffff", "#f1eaff", "#ddd0f8"]];
             const SHP = ["cone", "cyl", "vase", "bowl", "box"], PCL = [T.terra, T.white, T.grey, T.sand, T.pink, T.mint, T.sky];
-            const PL = [(w, h) => lavender(pick(LAVS), w, h * 0.6 + 14), (w, h) => tulips(pick([TUL, ["#ffffff", "#ffd9e3", "#ffc2d2"]]), w, h * 0.8 + 6), (w, h) => cosmos(pick([COS, ["#ffffff", "#ffe8f0"], ["#ffa9c6", "#ffc6d9", "#ffffff"]]), w, h * 0.9 + 8), (w, h) => poppy(w, h + 2), (w, h) => stems(DSY, w, h + 4, "#f3c04a", 4), (w, h) => gyp(w, h + 2), (w, h) => sunflower(w, h + 4)];
+            const PL = [(w, h) => lavender(pick(LAVS), w, h * 0.8 + 20), (w, h) => tulips(pick([TUL, ["#ffffff", "#ffd9e3", "#ffc2d2"]]), w, h + 8), (w, h) => cosmos(pick([COS, ["#ffffff", "#ffe8f0"], ["#ffa9c6", "#ffc6d9", "#ffffff"]]), w, h + 12), (w, h) => poppy(w, h + 6), (w, h) => stems(DSY, w, h + 8, "#f3c04a", 4), (w, h) => gyp(w, h + 6), (w, h) => sunflower(w, h + 8)];
             const pp = (x, yb, w, h, pc, fn, shp, SC) => { SC = SC || 1; c.save(); c.translate(x, yb); c.scale(SC, SC); c.translate(-x, -yb); if (canBlur) c.filter = "blur(0.55px)"; potPlant(x, yb, w, h, pc, fn, shp); c.restore(); };
             const potRow = (yb, x0, step, keep, sc) => { for (let x = x0; x < W + 10; x += step * (0.85 + rnd() * 0.3)) { const w = 22 + rnd() * 8, h = 16 + rnd() * 14; if (rnd() < keep) pp(x, yb, w, h, pick(PCL), pick(PL)(w, h), pick(SHP), sc); } };
             const plank = (y, th) => { c.fillStyle = "rgba(60,40,20,.14)"; c.fillRect(0, y + th, W, 6); c.fillStyle = "#dcb882"; c.fillRect(0, y, W, th); c.fillStyle = "#f4e0b4"; c.fillRect(0, y, W, 2.5); c.fillStyle = "#c19a66"; c.fillRect(0, y + th - 1.5, W, 1.5); };
-            const feet = ty - 34, fb = ty - 50, S2 = ty - 262, S1 = ty - 190, TT = ty - 112;
-            [6, W - 6].forEach(px => { c.fillStyle = "#c29a64"; c.fillRect(px - 3, S2, 6, fb - S2); c.fillStyle = "#e6cd9c"; c.fillRect(px - 3, S2, 1.5, fb - S2); });
-            potRow(S2 + 1, 26, 46, 0.95, 0.82); plank(S2 + 1, 8);
-            potRow(S1 + 1, 44, 46, 0.95, 0.82); plank(S1 + 1, 8);
-            c.fillStyle = "#b58f5c"; [12, W - 18].forEach(lx => c.fillRect(lx, TT, 6, feet - TT)); [W * 0.36, W * 0.64].forEach(lx => c.fillRect(lx, TT, 5, feet - TT));
-            plank(feet - 40, 5);
-            potRow(TT + 2, 22, 58, 0.95, 1.0);
-            c.fillStyle = "#dcb882"; c.fillRect(0, TT + 1, W, 12); c.fillStyle = "#f4e0b4"; c.fillRect(0, TT + 1, W, 2.5); c.fillStyle = "#c19a66"; c.fillRect(0, TT + 12, W, 1.8); c.fillStyle = "rgba(60,40,20,.16)"; c.fillRect(0, TT + 14, W, 6);
-            pp(W * 0.075, ty - 8, 44, 38, T.terra, tulips(TUL, 40, 34), "cone", 1.35);
-            pp(W * 0.925, ty - 8, 36, 52, T.white, lavender(LAVS[0], 34, 40), "vase", 1.35);
+            // 前中后景：地面抬高成一大块；后排在靠墙长凳上，中排在长桌上，再往前是地上的盆，越往前越大，前排的花盖住后排的盆
+            const R0 = ty - 238, R1 = ty - 172, R2 = ty - 98, R3 = ty - 22;
+            const bench = (yTop, legH, th, xs) => { c.fillStyle = "#b58f5c"; xs.forEach(lx => c.fillRect(lx, yTop, 5, legH)); c.fillStyle = "rgba(60,40,20,.14)"; c.fillRect(0, yTop + legH - 2, W, 4); };
+            const top = (y, th) => { c.fillStyle = "#dcb882"; c.fillRect(0, y, W, th); c.fillStyle = "#f4e0b4"; c.fillRect(0, y, W, 2.5); c.fillStyle = "#c19a66"; c.fillRect(0, y + th - 1.5, W, 1.5); c.fillStyle = "rgba(60,40,20,.14)"; c.fillRect(0, y + th, W, 5); };
+            bench(R0, 40, 8, [10, W * 0.34, W * 0.66, W - 15]); potRow(R0, 8, 22, 1, 0.82); top(R0, 7);
+            bench(R1, 46, 9, [12, W * 0.34, W * 0.66, W - 17]); potRow(R1, 20, 27, 1, 0.97); top(R1, 9);
+            potRow(R2, 10, 33, 1, 1.12);
+            potRow(R3, 30, 44, 1, 1.32);
             // ---- 吊灯、顶部垂叶
             lamp(W * 0.17, 8, 0.95); lamp(W * 0.93, 0, 0.7);
             // ---- 光：只有一个方向的暖色天光（右上），不再有光束和光斑
