@@ -4806,20 +4806,20 @@
             const T = POTC, TUL = ["#ffa9bf", "#ffc9d6", "#ffe0a0", "#ffb89a"], COS = ["#ffb7cf", "#ffd3e2", "#ffffff"], DSY = ["#ffffff", "#ffffff", "#fff3b0"];
             const LAVS = [["#b7a2ee", "#cfc0f6", "#9a83d8"], ["#a3c1f6", "#c3d8fb", "#86a8ea"], ["#f7b6d0", "#fad0e1", "#ea9bbb"], ["#ffffff", "#f1eaff", "#ddd0f8"]];
             const SHP = ["cone", "cyl", "vase", "bowl", "box"], PCL = [T.terra, T.white, T.grey, T.sand, T.pink, T.mint, T.sky];
-            const PL = [(w, h) => lavender(pick(LAVS), w, h * 0.9 + 22), (w, h) => tulips(pick([TUL, ["#ffffff", "#ffd9e3", "#ffc2d2"]]), w, h + 12), (w, h) => cosmos(pick([COS, ["#ffffff", "#ffe8f0"], ["#ffa9c6", "#ffc6d9", "#ffffff"]]), w, h + 16), (w, h) => poppy(w, h + 10), (w, h) => stems(DSY, w, h + 12, "#f3c04a", 4), (w, h) => gyp(w, h + 10), (w, h) => sunflower(w, h + 12)];
-            const SC = 1.15, pp = (x, yb, w, h, pc, fn, shp) => { c.save(); c.translate(x, yb); c.scale(SC, SC); c.translate(-x, -yb); if (canBlur) c.filter = "blur(0.55px)"; potPlant(x, yb, w, h, pc, fn, shp); c.restore(); };
-            const potRow = (yb, x0, step, keep) => { for (let x = x0; x < W + 10; x += step * (0.85 + rnd() * 0.3)) { const w = 22 + rnd() * 8, h = 16 + rnd() * 14; if (rnd() < keep) pp(x, yb, w, h, pick(PCL), pick(PL)(w, h), pick(SHP)); } };
+            const PL = [(w, h) => lavender(pick(LAVS), w, h * 0.6 + 14), (w, h) => tulips(pick([TUL, ["#ffffff", "#ffd9e3", "#ffc2d2"]]), w, h * 0.8 + 6), (w, h) => cosmos(pick([COS, ["#ffffff", "#ffe8f0"], ["#ffa9c6", "#ffc6d9", "#ffffff"]]), w, h * 0.9 + 8), (w, h) => poppy(w, h + 2), (w, h) => stems(DSY, w, h + 4, "#f3c04a", 4), (w, h) => gyp(w, h + 2), (w, h) => sunflower(w, h + 4)];
+            const pp = (x, yb, w, h, pc, fn, shp, SC) => { SC = SC || 1; c.save(); c.translate(x, yb); c.scale(SC, SC); c.translate(-x, -yb); if (canBlur) c.filter = "blur(0.55px)"; potPlant(x, yb, w, h, pc, fn, shp); c.restore(); };
+            const potRow = (yb, x0, step, keep, sc) => { for (let x = x0; x < W + 10; x += step * (0.85 + rnd() * 0.3)) { const w = 22 + rnd() * 8, h = 16 + rnd() * 14; if (rnd() < keep) pp(x, yb, w, h, pick(PCL), pick(PL)(w, h), pick(SHP), sc); } };
             const plank = (y, th) => { c.fillStyle = "rgba(60,40,20,.14)"; c.fillRect(0, y + th, W, 6); c.fillStyle = "#dcb882"; c.fillRect(0, y, W, th); c.fillStyle = "#f4e0b4"; c.fillRect(0, y, W, 2.5); c.fillStyle = "#c19a66"; c.fillRect(0, y + th - 1.5, W, 1.5); };
-            const feet = ty - 34, S2 = ty - 236, S1 = ty - 160, TT = ty - 86;
-            [6, W - 6].forEach(px => { c.fillStyle = "#c29a64"; c.fillRect(px - 3, S2, 6, feet - S2); c.fillStyle = "#e6cd9c"; c.fillRect(px - 3, S2, 1.5, feet - S2); });
-            potRow(S2 + 1, 22, 58, 0.9); plank(S2 + 1, 8);
-            potRow(S1 + 1, 38, 58, 0.9); plank(S1 + 1, 8);
+            const feet = ty - 34, fb = ty - 50, S2 = ty - 262, S1 = ty - 190, TT = ty - 112;
+            [6, W - 6].forEach(px => { c.fillStyle = "#c29a64"; c.fillRect(px - 3, S2, 6, fb - S2); c.fillStyle = "#e6cd9c"; c.fillRect(px - 3, S2, 1.5, fb - S2); });
+            potRow(S2 + 1, 26, 46, 0.95, 0.82); plank(S2 + 1, 8);
+            potRow(S1 + 1, 44, 46, 0.95, 0.82); plank(S1 + 1, 8);
             c.fillStyle = "#b58f5c"; [12, W - 18].forEach(lx => c.fillRect(lx, TT, 6, feet - TT)); [W * 0.36, W * 0.64].forEach(lx => c.fillRect(lx, TT, 5, feet - TT));
             plank(feet - 40, 5);
-            potRow(TT + 2, 20, 54, 0.92);
+            potRow(TT + 2, 22, 58, 0.95, 1.0);
             c.fillStyle = "#dcb882"; c.fillRect(0, TT + 1, W, 12); c.fillStyle = "#f4e0b4"; c.fillRect(0, TT + 1, W, 2.5); c.fillStyle = "#c19a66"; c.fillRect(0, TT + 12, W, 1.8); c.fillStyle = "rgba(60,40,20,.16)"; c.fillRect(0, TT + 14, W, 6);
-            potPlant(W * 0.07, ty - 10, 44, 38, T.terra, tulips(TUL, 40, 52), "cone");
-            potPlant(W * 0.93, ty - 10, 36, 56, T.white, lavender(LAVS[0], 34, 60), "vase");
+            pp(W * 0.075, ty - 8, 44, 38, T.terra, tulips(TUL, 40, 34), "cone", 1.35);
+            pp(W * 0.925, ty - 8, 36, 52, T.white, lavender(LAVS[0], 34, 40), "vase", 1.35);
             // ---- 吊灯、顶部垂叶
             lamp(W * 0.17, 8, 0.95); lamp(W * 0.93, 0, 0.7);
             // ---- 光：只有一个方向的暖色天光（右上），不再有光束和光斑
