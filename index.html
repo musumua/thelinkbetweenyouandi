@@ -4826,14 +4826,29 @@
             // 童话小灯串（细线上的暖光小灯泡，挂在窗框上）
             [[0, 0.5], [0.5, 1]].forEach(([t0, t1]) => { const pt = t => [W * (t0 + (t1 - t0) * t), 338 + 20 * Math.sin(Math.PI * t)]; c.strokeStyle = "rgba(120,86,50,.55)"; c.lineWidth = 1; c.beginPath(); for (let i = 0; i <= 20; i++) { const [px, py] = pt(i / 20); i ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke();
                 for (let i = 1; i < 6; i++) { const [px, py] = pt(i / 6), col = FP[(i + Math.round(t0 * 4)) % 7][0]; c.save(); c.globalCompositeOperation = "screen"; const g2 = c.createRadialGradient(px, py + 5, 0, px, py + 5, 17); g2.addColorStop(0, "rgba(255,236,170,.75)"); g2.addColorStop(1, "rgba(255,236,170,0)"); c.fillStyle = g2; c.fillRect(px - 18, py - 13, 36, 36); c.restore(); c.fillStyle = col; c.beginPath(); c.arc(px, py + 5, 3.4, 0, TAU); c.fill(); c.fillStyle = "#fff"; c.beginPath(); c.arc(px - 1, py + 4, 1.2, 0, TAU); c.fill(); } });
-            const bench = (yTop, legH, th, xs) => { c.fillStyle = "#b58f5c"; xs.forEach(lx => c.fillRect(lx, yTop, 5, legH)); c.fillStyle = "rgba(60,40,20,.14)"; c.fillRect(0, yTop + legH - 2, W, 4); };
-            const top = (y, th) => { c.fillStyle = "#dcb882"; c.fillRect(0, y, W, th); c.fillStyle = "#f4e0b4"; c.fillRect(0, y, W, 2.5); c.fillStyle = "#c19a66"; c.fillRect(0, y + th - 1.5, W, 1.5); c.fillStyle = "rgba(60,40,20,.14)"; c.fillRect(0, y + th, W, 5); };
-            bench(R0, 40, 8, [10, W * 0.34, W * 0.66, W - 15]); potRow(R0, 8, 22, 1, 0.82); top(R0, 7);
-            bench(R1, 46, 9, [12, W * 0.34, W * 0.66, W - 17]); potRow(R1, 20, 27, 1, 0.97); top(R1, 9);
-            potRow(R2, 10, 33, 1, 1.12);
-            potRow(R3, 30, 44, 1, 1.32);
+            // ---- 童话花房新构图：中间一条通向发光小门的石板路，两边是木框花坛；花坛里直接种花，近大远小，前排的花盖住后排
+            const FL = fl0, PD = ty - fl0, lerp = (a, b, t) => a + (b - a) * t;
+            c.fillStyle = grad(0, FL, 0, ty, [[0, "#f9ece0"], [1, "#efd5c4"]]); c.fillRect(0, FL, W, PD);
+            // 石板路
+            c.fillStyle = grad(0, FL, 0, ty, [[0, "#fbf3ea"], [1, "#f1dccb"]]); c.beginPath(); c.moveTo(W * 0.42, FL); c.lineTo(W * 0.58, FL); c.lineTo(W * 0.8, ty); c.lineTo(W * 0.2, ty); c.closePath(); c.fill();
+            c.strokeStyle = "rgba(160,110,90,.22)"; c.lineWidth = 1; for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(W / 2 + i * W * 0.04, FL); c.lineTo(W / 2 + i * W * 0.2, ty); c.stroke(); } for (let k = 1; k < 9; k++) { const yy = FL + PD * Math.pow(k / 9, 1.6), pp2 = (yy - FL) / PD, hw = lerp(0.08, 0.3, pp2) * W; c.beginPath(); c.moveTo(W / 2 - hw, yy); c.lineTo(W / 2 + hw, yy); c.stroke(); }
+            // 远处发光的小拱门（童话感的尽头）
+            { const dx = W / 2, dw = 30, dh = 66; const gl = c.createRadialGradient(dx, FL - dh * 0.5, 4, dx, FL - dh * 0.5, 70); gl.addColorStop(0, "rgba(255,250,225,.95)"); gl.addColorStop(1, "rgba(255,250,225,0)"); c.fillStyle = gl; c.fillRect(dx - 80, FL - 120, 160, 130);
+              c.fillStyle = "#fff9e6"; c.beginPath(); c.moveTo(dx - dw / 2, FL); c.lineTo(dx - dw / 2, FL - dh + dw / 2); c.arc(dx, FL - dh + dw / 2, dw / 2, Math.PI, 0); c.lineTo(dx + dw / 2, FL); c.closePath(); c.fill();
+              c.strokeStyle = "#f4e6c8"; c.lineWidth = 4; c.stroke();
+              for (let i = 0; i < 14; i++) { const ang = Math.PI + i / 13 * Math.PI, bx = dx + Math.cos(ang) * (dw / 2 + 1), by = FL - dh + dw / 2 + Math.sin(ang) * (dw / 2 + 1); bloom(bx, by, 4.5, FP[i % 7], 5); } [-1, 1].forEach(sd => { for (let i = 0; i < 5; i++) bloom(dx + sd * (dw / 2 + 1), FL - 6 - i * 10, 4.2, FP[(i + 2) % 7], 5); }); }
+            // 木框花坛（两侧）：土 + 靠路一侧的木边
+            [-1, 1].forEach(sd => { const xin = p => W / 2 + sd * lerp(0.08, 0.2, p) * W, xout = p => W / 2 + sd * lerp(0.3, 0.9, p) * W;
+                c.fillStyle = "#b08a74"; c.beginPath(); c.moveTo(xin(0), FL); c.lineTo(xout(0), FL); c.lineTo(xout(1), ty); c.lineTo(xin(1), ty); c.closePath(); c.fill();
+                c.fillStyle = "#e3c694"; c.beginPath(); c.moveTo(xin(0), FL); c.lineTo(xin(0) + sd * 2, FL); c.lineTo(xin(1) + sd * 9, ty); c.lineTo(xin(1), ty); c.closePath(); c.fill(); });
+            // 花：由远到近一排排种，越近越大
+            { let u = 0.02; const rows = []; while (u < 1.0) { rows.push(u); u += 0.034 + 0.05 * u; }
+              rows.forEach(u => { const y = FL + PD * u, sc = 0.36 + 1.25 * u, row = [];
+                [-1, 1].forEach(sd => { const xin = W / 2 + sd * lerp(0.08, 0.2, u) * W + sd * 6 * sc, xout = W / 2 + sd * lerp(0.3, 0.9, u) * W, wid = Math.abs(xout - xin), cnt = Math.max(2, Math.round(wid / (30 * sc)));
+                    for (let j = 0; j < cnt; j++) { const x = xin + sd * ((j + 0.5 + (rnd() - 0.5) * 0.7) / cnt) * wid; if (x > -30 && x < W + 30) row.push(x); } });
+                row.forEach(x => { c.save(); c.translate(x, y); c.scale(sc, sc); c.translate(-x, -y); const w0 = 24 + rnd() * 8, h0 = 16 + rnd() * 12; pick(PL)(w0, h0)(x, y); c.restore(); }); }); }
             const mush = (x, y, k) => { c.fillStyle = "#fff4e2"; c.beginPath(); c.roundRect(x - 4 * k, y - 11 * k, 8 * k, 11 * k, 3 * k); c.fill(); c.fillStyle = "#ff8f9f"; c.beginPath(); c.ellipse(x, y - 11 * k, 13 * k, 10 * k, 0, Math.PI, 0); c.fill(); c.fillStyle = "#ffffff"; [[-6, -14, 2.2], [2, -17, 2.6], [7, -13, 1.8]].forEach(([dx, dy, r]) => { c.beginPath(); c.arc(x + dx * k, y + dy * k + 1, r * k, 0, TAU); c.fill(); }); };
-            mush(W * 0.115, ty - 9, 1.3); mush(W * 0.2, ty - 6, 0.9); mush(W * 0.88, ty - 8, 1.2);
+            mush(W * 0.1, ty - 8, 1.3); mush(W * 0.17, ty - 5, 0.9); mush(W * 0.9, ty - 8, 1.2);
             for (let i = 0; i < 22; i++) { const sx = rnd() * W, sy = 380 + rnd() * 250, r = 2 + rnd() * 3.2; c.fillStyle = i % 3 ? "rgba(255,255,255,.9)" : "rgba(255,238,170,.95)"; c.beginPath(); c.moveTo(sx, sy - r * 1.6); c.quadraticCurveTo(sx, sy, sx + r * 1.6, sy); c.quadraticCurveTo(sx, sy, sx, sy + r * 1.6); c.quadraticCurveTo(sx, sy, sx - r * 1.6, sy); c.quadraticCurveTo(sx, sy, sx, sy - r * 1.6); c.fill(); }
             // ---- 吊灯、顶部垂叶
             lamp(W * 0.17, 8, 0.95); lamp(W * 0.93, 0, 0.7);
