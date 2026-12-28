@@ -598,8 +598,8 @@
         .home-page-dots { flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 6px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); position: relative; z-index: 1; }
 
         /* ==================== 🆕 首页第二页：日历 / 便利贴 / 心愿贴 ==================== */
-        .link-only .msg-link, .msg-link.lo { color:#0a58d6 !important; -webkit-text-fill-color:#0a58d6 !important; background:#fff !important; border-radius:8px; padding:3px 9px; text-decoration:underline; font-weight:700; display:inline-block; box-shadow:0 1px 4px rgba(10,88,214,.25); }
-        .msg-link { color:#0a58d6 !important; -webkit-text-fill-color:#0a58d6 !important; background:#fff; border-radius:6px; padding:0 6px; font-weight:700; text-decoration:underline; text-underline-offset:2px; word-break:break-all; -webkit-touch-callout:default; user-select:text; }
+        
+        .msg-link { color:#0a58d6 !important; -webkit-text-fill-color:#0a58d6 !important; text-decoration:underline; text-underline-offset:2px; word-break:break-all; -webkit-touch-callout:default; user-select:text; }
         .bubble-pop { position:fixed; z-index:1200; display:flex; align-items:center; background:var(--modal-bg, rgba(40,36,52,.94)); color:var(--text-main); border:1px solid var(--border); border-radius:14px; padding:1px 3px; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:var(--shadow-md, 0 6px 20px rgba(0,0,0,.25)); animation:popIn .12s ease-out; }
         .bubble-pop button { background:none; border:none; color:var(--text-main); font-size:12px; padding:6px 10px 5px; border-radius:12px; display:flex; flex-direction:column; align-items:center; gap:3px; min-width:44px; font-size:11px; }
         .bubble-pop button svg { width:17px; height:17px; opacity:.85; } .bubble-pop button:active { background:var(--primary-light); } .bubble-pop button.danger { color:#E06C7C; }
@@ -730,7 +730,7 @@
         .cw-day .wk { font-size:10px; opacity:.6; } .cw-day .dn { font-size:15px; font-weight:600; line-height:1.2; } .cw-day .ic { font-size:11px; height:13px; line-height:13px; white-space:nowrap; }
         .cw-day.period, .cm-cell.period { background:#f3a9bb; color:#fff; } .cw-day.pred, .cm-cell.pred { border:1.5px dashed #ee93aa; }
         .cw-day.today, .cm-cell.today { box-shadow:inset 0 0 0 2px var(--text-main); } .cw-day.pred, .cm-cell.pred { background:rgba(243,169,187,.2); } .cw-day.today.pred, .cm-cell.today.pred { border:1.5px dashed #ee93aa; }
-        .cw-day .ev, .cm-cell .ev { position:absolute; top:3px; right:5px; width:5px; height:5px; border-radius:50%; }
+        .cw-day .ev, .cm-cell .ev { display:block; flex-shrink:0; width:5px; height:5px; margin:-1px 0 -2px; border-radius:50%; }
         .cal-week-tip { text-align:center; font-size:11px; opacity:.55; color:var(--text-main); margin-top:6px; }
         .cm-wrap { flex:1; overflow-y:auto; padding:8px 16px 24px; color:var(--text-main); }
         .cm-head { display:flex; align-items:center; justify-content:center; gap:18px; font-size:17px; font-weight:600; margin:6px 0 8px; }
@@ -1086,7 +1086,7 @@
         .dr-sum { display: flex; gap: 10px; margin-top: 6px; } .dr-sum div { flex: 1; text-align: center; padding: 10px 0; border-radius: 14px; background: var(--panel); border: 1px solid var(--border); font-size: 11.5px; color: var(--text-sub); } .dr-sum b { display: block; font-size: 20px; color: var(--text-main); }
         .dr-chips button { margin: 4px 6px 0 0; padding: 4px 12px; border-radius: 14px; border: 1px solid var(--border); background: transparent; color: var(--text-sub); font-size: 12.5px; } .dr-chips button { color: var(--mc, var(--text-sub)); border-color: var(--mc, var(--border)); background: var(--mb, transparent); opacity: .75; } .dr-chips button.on { background: var(--mc, var(--primary)); color: #fff; border-color: transparent; opacity: 1; font-weight: 600; }
         .dr-bub { min-width: 180px; max-width: 250px; padding: 12px 14px; border-radius: 14px; color: #f3eeff; background: radial-gradient(circle at 18% 22%, rgba(255,255,255,.55) 0 1px, transparent 2px), radial-gradient(circle at 82% 30%, rgba(255,255,255,.45) 0 1px, transparent 2px), radial-gradient(circle at 64% 78%, rgba(255,255,255,.4) 0 1px, transparent 2px), linear-gradient(150deg, #3a3470, #6b5aa9 70%, #8a72c4); box-shadow: 0 4px 14px rgba(70,50,130,.4); }
-        .dr-bub-h { font-size: 11px; opacity: .8; letter-spacing: .5px; } .dr-bub-t { margin-top: 6px; font-size: 15px; font-weight: 600; } .dr-bub-x { margin-top: 6px; font-size: 13.5px; line-height: 1.75; white-space: pre-wrap; word-break: break-word; } .dr-bub-m { margin-top: 8px; } .dr-bub-m span { display: inline-block; margin-right: 6px; padding: 1px 9px; border-radius: 10px; background: rgba(255,255,255,.18); font-size: 11px; }
+        .dr-bub.fold .dr-bub-x, .dr-bub.fold .dr-bub-m { display: none; } .dr-bub-f { margin-top: 8px; font-size: 11.5px; opacity: .85; text-align: center; cursor: pointer; padding: 2px 0; } .dr-bub-h { font-size: 11px; opacity: .8; letter-spacing: .5px; } .dr-bub-t { margin-top: 6px; font-size: 15px; font-weight: 600; } .dr-bub-x { margin-top: 6px; font-size: 13.5px; line-height: 1.75; white-space: pre-wrap; word-break: break-word; } .dr-bub-m { margin-top: 8px; } .dr-bub-m span { display: inline-block; margin-right: 6px; padding: 1px 9px; border-radius: 10px; background: rgba(255,255,255,.18); font-size: 11px; }
         .ec-wrap { white-space: normal; margin-top: 7px; } .ec-div { border-top: 1px dashed rgba(128,128,128,.4); margin-bottom: 7px; } .ec-chips { display: flex; flex-wrap: wrap; gap: 6px 10px; } .ec-g { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; line-height: 1.2; } .ec-g i { font-style: normal; font-size: 11.5px; padding: 2px 8px; border-radius: 11px; background: rgba(128,128,128,.16); color: var(--text-sub); } .ec-g b { font-weight: 600; font-size: 11.5px; }
         .cn-wrap { align-self: flex-start; max-width: 75%; display: flex; flex-direction: column; } .cn-wrap .msg { max-width: none; align-self: flex-start; } .cn-wrap .msg-foot { min-width: 96px; }
         .cn-lnk { margin-left: 2em; font-size: 10.5px; color: var(--text-sub); cursor: pointer; padding: 3px 0; user-select: none; -webkit-user-select: none; }
@@ -3713,7 +3713,7 @@
                 for (let i = 0; i < 7; i++) {
                     const dt = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), key = calDateKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
                     const per = isDateInPeriodRanges(key), dot = getDayHighestImportanceColor(key);
-                    h += `<div class="cw-day ${key === tk ? 'today' : ''} ${per ? 'period' : ''} ${!per && predSet.has(key) ? 'pred' : ''}" onclick="calTapDay('${key}')"><span class="wk">${"日一二三四五六"[i]}</span><span class="dn">${dt.getDate()}</span><span class="ic">${calDayIcons(key) || "&nbsp;"}</span>${dot ? `<span class="ev" style="background:${dot}"></span>` : ""}</div>`;
+                    h += `<div class="cw-day ${key === tk ? 'today' : ''} ${per ? 'period' : ''} ${!per && predSet.has(key) ? 'pred' : ''}" onclick="calTapDay('${key}')"><span class="wk">${"日一二三四五六"[i]}</span><span class="dn">${dt.getDate()}</span><span class="ev" ${dot ? `style="background:${dot}"` : ""}></span><span class="ic">${calDayIcons(key) || "&nbsp;"}</span></div>`;
                 }
                 row.innerHTML = h;
             }
@@ -3727,7 +3727,7 @@
             for (let i = 0; i < firstDay; i++) html += `<div class="cm-cell empty"></div>`;
             for (let d = 1; d <= daysInMonth; d++) {
                 const key = calDateKey(calendarViewYear, calendarViewMonth, d), per = isDateInPeriodRanges(key), dot = getDayHighestImportanceColor(key);
-                html += `<div class="cm-cell ${key === tk ? 'today' : ''} ${per ? 'period' : ''} ${!per && predSet.has(key) ? 'pred' : ''} ${key === currentDayDetailKey ? 'sel' : ''}" data-key="${key}" onclick="calSelectDay('${key}')">${d}<span class="ic">${calDayIcons(key)}</span>${dot ? `<span class="ev" style="background:${dot}"></span>` : ""}</div>`;
+                html += `<div class="cm-cell ${key === tk ? 'today' : ''} ${per ? 'period' : ''} ${!per && predSet.has(key) ? 'pred' : ''} ${key === currentDayDetailKey ? 'sel' : ''}" data-key="${key}" onclick="calSelectDay('${key}')">${d}<span class="ev" ${dot ? `style="background:${dot}"` : ""}></span><span class="ic">${calDayIcons(key)}</span></div>`;
             }
             grid.innerHTML = html;
             grid.querySelectorAll(".cm-cell:not(.empty)").forEach(cell => attachLongPressDelete(cell, () => openPeriodMarkChoice(cell.dataset.key)));
@@ -4710,12 +4710,19 @@
                 c.lineCap = "round";
                 const stroke = (x, y, len, ang, wd, col, al) => { c.globalAlpha = al; c.strokeStyle = col; c.lineWidth = wd; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len); c.stroke(); c.globalAlpha = 1; };
                 for (let n = 0; n < 820; n++) { const y = sr() * sh, t = Math.min(1, Math.max(0, y / sh + (sr() - 0.5) * 0.25)), pl = PAL[t < 0.4 ? 0 : t < 0.75 ? 1 : 2]; stroke(sr() * W, y, 14 + sr() * 30, -0.3 + (sr() - 0.5) * 0.5, 5 + sr() * 10, sp(pl), 0.3 + sr() * 0.25); }
-                const cloud = (cx, cy, sc) => { const N = 9, pf = [];
-                    for (let k = 0; k < N; k++) { const u = k / (N - 1), dome = Math.sin(Math.PI * u); pf.push([cx + (k - (N - 1) / 2) * 10 * sc, cy - dome * 8 * sc + (sr() - 0.5) * 3 * sc, (8 + dome * 9 + sr() * 4) * sc]); }
-                    c.globalAlpha = 0.35; pf.forEach(([x, y, r]) => { c.fillStyle = "#d3e6f8"; c.beginPath(); c.arc(x, y + r * 0.25, r, 0, TAU); c.fill(); });
-                    c.globalAlpha = 0.97; pf.forEach(([x, y, r]) => { c.fillStyle = "#ffffff"; c.beginPath(); c.arc(x, y, r * 0.9, 0, TAU); c.fill(); }); c.globalAlpha = 1; };
+                // 宫崎骏式积云：圆鼓鼓的云头、平底、底部带淡蓝紫阴影、顶部暖白高光
+                const cloud = (cx, cy, sc) => { const N = 7, pf = [], bw = 62 * sc;
+                    for (let k = 0; k < N; k++) { const u = k / (N - 1), dome = Math.sin(Math.PI * (0.08 + 0.84 * u)); pf.push([cx - bw + u * bw * 2 + (sr() - 0.5) * 6 * sc, cy - dome * 22 * sc * (0.7 + sr() * 0.5), (13 + dome * 17 + sr() * 6) * sc]); }
+                    pf.push([cx - bw * 0.15, cy - 30 * sc, 22 * sc], [cx + bw * 0.3, cy - 22 * sc, 19 * sc]);
+                    c.save(); c.beginPath(); c.rect(cx - bw * 1.6, cy - 120 * sc, bw * 3.2, 120 * sc + 9 * sc); c.clip();
+                    c.fillStyle = "#a9c6ea"; pf.forEach(([x, y, r]) => { c.beginPath(); c.arc(x, y + r * 0.22, r, 0, TAU); c.fill(); });
+                    c.fillStyle = "#e4eefb"; pf.forEach(([x, y, r]) => { c.beginPath(); c.arc(x, y - r * 0.04, r * 0.96, 0, TAU); c.fill(); });
+                    c.fillStyle = "#ffffff"; pf.forEach(([x, y, r]) => { c.beginPath(); c.arc(x - r * 0.06, y - r * 0.2, r * 0.82, 0, TAU); c.fill(); });
+                    c.fillStyle = "#fffaea"; pf.forEach(([x, y, r]) => { c.beginPath(); c.arc(x - r * 0.12, y - r * 0.34, r * 0.5, 0, TAU); c.fill(); });
+                    c.restore(); };
+                const wisp = (cx, cy, sc) => { c.globalAlpha = 0.85; c.fillStyle = "#ffffff"; for (let k = 0; k < 5; k++) { c.beginPath(); c.ellipse(cx + k * 16 * sc, cy - Math.sin(k * 0.9) * 3 * sc, (26 - k * 2.5) * sc, (5 + (k % 2) * 2) * sc, -0.05, 0, TAU); c.fill(); } c.globalAlpha = 1; };
                 { const sx = W * 0.82, sy = 36; c.fillStyle = "rgba(255,244,190,.55)"; c.beginPath(); c.arc(sx, sy, 24, 0, TAU); c.fill(); c.fillStyle = "#fff6c8"; c.beginPath(); c.arc(sx, sy, 17, 0, TAU); c.fill(); c.fillStyle = "#ffffff"; c.beginPath(); c.arc(sx, sy, 12, 0, TAU); c.fill(); }
-                cloud(W * 0.22, sh * 0.3, 1.25); cloud(W * 0.76, sh * 0.16, 1.05); cloud(W * 0.82, sh * 0.58, 1.15); cloud(W * 0.3, sh * 0.74, 1.0);
+                wisp(W * 0.55, sh * 0.1, 1.1); wisp(W * 0.05, sh * 0.5, 0.9); cloud(W * 0.2, sh * 0.4, 0.95); cloud(W * 0.8, sh * 0.62, 1.05); cloud(W * 0.5, sh * 0.9, 0.8);
             });
             layer(0.6, () => {
                 const fr = (fn) => { c.strokeStyle = "rgba(168,138,100,.55)"; c.lineWidth = 6; fn(); c.strokeStyle = "rgba(255,252,244,.98)"; c.lineWidth = 4; fn(); };
@@ -4964,8 +4971,8 @@
             const draw = () => { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); c.drawImage(bgC, 0, 0, W, H); c.save(); body(c); c.rect(0, 0, W, jt + 22); c.clip();
                 st.forEach(s => { if (s.hold > 0) return; const sp = lkSprite(s.col), k = s.r / 34; c.save(); c.translate(s.x, s.y); c.rotate(s.rot); c.drawImage(sp, -48 * k, -48 * k, 96 * k, 96 * k); c.restore(); }); c.restore(); c.drawImage(fgC, 0, 0, W, H); };
             cancelAnimationFrame(LK.raf); LK.cv = cv;
-            const loop = () => { LK.raf = 0; if (!cv.isConnected || !cv.offsetParent || !lkOpen()) return; if (phys) step(); draw(); if (LK.still < 60) LK.raf = requestAnimationFrame(loop); };
-            LK.wake = () => { if (!lkOpen()) return; LK.still = 0; if (!LK.raf) LK.raf = requestAnimationFrame(loop); };
+            const loop = () => { LK.raf = 0; if (window.__lkPause) return; if (!cv.isConnected || !cv.offsetParent || !lkOpen()) return; if (phys) step(); draw(); if (LK.still < 60) LK.raf = requestAnimationFrame(loop); };
+            LK.wake = () => { if (window.__lkPause || !lkOpen()) return; LK.still = 0; if (!LK.raf) LK.raf = requestAnimationFrame(loop); };
             LK.shake = (ax, ay) => { const m = Math.hypot(ax, ay); if (m < 3) return; const k = (m - 3) / m; LK.ax = Math.max(-40, Math.min(40, (LK.ax || 0) + ax * k)); LK.ay = Math.max(-40, Math.min(40, (LK.ay || 0) + ay * k)); LK.wake(); };
             cv.onclick = () => { try { if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === "function") DeviceMotionEvent.requestPermission().catch(() => { }); } catch (e) { } LK.ay = (LK.ay || 0) + 12; LK.ax = (LK.ax || 0) + (Math.random() - .5) * 10; LK.wake(); };
             draw(); LK.still = 0; LK.raf = requestAnimationFrame(loop);
@@ -5112,7 +5119,7 @@
             bar.dataset.dragBound = "1";
             let dragging = false, startX = 0, startY = 0, startLeft = 0, startTop = 0;
             const onDown = (e) => {
-                dragging = true; bar.classList.add("dragging");
+                dragging = true; bar.classList.add("dragging"); window.__lkPause = true; bar.style.animation = "none"; bar.style.willChange = "transform"; bar._nl = null;
                 const rect = bar.getBoundingClientRect();
                 const point = e.touches ? e.touches[0] : e;
                 startX = point.clientX; startY = point.clientY;
@@ -5129,10 +5136,11 @@
                 const maxTop = window.innerHeight - bar.offsetHeight - 4;
                 newLeft = Math.max(4, Math.min(newLeft, maxLeft));
                 newTop = Math.max(4, Math.min(newTop, maxTop));
-                bar.style.left = newLeft + "px"; bar.style.top = newTop + "px";
+                bar._nl = newLeft; bar._nt = newTop;
+                if (!bar._raf) bar._raf = requestAnimationFrame(() => { bar._raf = 0; bar.style.transform = `translate3d(${bar._nl - startLeft}px,${bar._nt - startTop}px,0)`; });
                 if (e.touches) e.preventDefault();
             };
-            const onUp = () => { dragging = false; bar.classList.remove("dragging"); };
+            const onUp = () => { if (!dragging) return; dragging = false; bar.classList.remove("dragging"); cancelAnimationFrame(bar._raf); bar._raf = 0; if (bar._nl != null) { bar.style.left = bar._nl + "px"; bar.style.top = bar._nt + "px"; } bar.style.transform = ""; bar.style.willChange = ""; window.__lkPause = false; try { LK.wake && LK.wake(); } catch (e) { } };
             bar.addEventListener("mousedown", onDown);
             window.addEventListener("mousemove", onMove);
             window.addEventListener("mouseup", onUp);
@@ -7283,7 +7291,7 @@ function pickOtherEmoji() { emojiPick("other_emoji_file", "his"); }
                         q.innerHTML = `<div class="rq-a">${m.replyTo.author}</div>` + (m.replyTo.img ? `<img class="rq-i" src="${m.replyTo.img}">` : `<div class="rq-t">${m.replyTo.text}</div>`);
                         box.appendChild(q);
                     }
-                    if (m.voice) { box.appendChild(vrBubble(m)); } else if (m.dream) { const dd = document.createElement("div"); dd.className = "dr-bub"; const q = m.dream; dd.innerHTML = `<div class="dr-bub-h">☾ 做了个梦 · ${escapeHtml(q.date || "")}${q.him ? " · ♡" : ""}</div>${q.title ? `<div class="dr-bub-t">${escapeHtml(q.title)}</div>` : ""}<div class="dr-bub-x">${escapeHtml(q.text || "")}</div>${(q.moods || []).length ? `<div class="dr-bub-m">${q.moods.map(x => `<span>${escapeHtml(x)}</span>`).join("")}</div>` : ""}`; box.style.background = "transparent"; box.style.padding = "0"; box.style.boxShadow = "none"; box.appendChild(dd); } else if (m.dcard) { const d = document.createElement("div"); d.innerHTML = chatCardHtml(m.dcard); box.appendChild(d.firstElementChild); } else if (m.text) { const txt = document.createElement("span"); if (/(https?:\/\/|www\.)\S/i.test(m.text)) { txt.innerHTML = linkifyHtml(m.text); if (/^\s*(https?:\/\/|www\.)\S+\s*$/i.test(m.text)) { txt.classList.add("link-only"); txt.querySelectorAll("a.msg-link").forEach(el => el.classList.add("lo")); } txt.querySelectorAll("a.msg-link").forEach(el => { ["click", "touchstart", "touchend", "pointerdown", "pointerup", "mousedown", "mouseup"].forEach(ev => el.addEventListener(ev, e => e.stopPropagation())); }); } else txt.innerText = m.text; box.appendChild(txt); } else if (m.img) { const img = document.createElement("img"); img.src = m.img; img.className = "msg-img"; box.appendChild(img); }
+                    if (m.voice) { box.appendChild(vrBubble(m)); } else if (m.dream) { const dd = document.createElement("div"); dd.className = "dr-bub"; const q = m.dream; dd.innerHTML = `<div class="dr-bub-h">☾ 做了个梦 · ${escapeHtml(q.date || "")}${q.him ? " · ♡" : ""}</div>${q.title ? `<div class="dr-bub-t">${escapeHtml(q.title)}</div>` : ""}<div class="dr-bub-x">${escapeHtml(q.text || "")}</div>${(q.moods || []).length ? `<div class="dr-bub-m">${q.moods.map(x => `<span>${escapeHtml(x)}</span>`).join("")}</div>` : ""}<div class="dr-bub-f"></div>`; const drK = "dr" + (m.time || m.ts || idx); const drSet = (window.__drOpen = window.__drOpen || new Set()); const drUp = () => { dd.classList.toggle("fold", !drSet.has(drK)); dd.querySelector(".dr-bub-f").textContent = drSet.has(drK) ? "收起 ︿" : "展开 ﹀"; }; drUp(); dd.querySelector(".dr-bub-f").addEventListener("click", e => { e.stopPropagation(); drSet.has(drK) ? drSet.delete(drK) : drSet.add(drK); drUp(); }); box.style.background = "transparent"; box.style.padding = "0"; box.style.boxShadow = "none"; box.appendChild(dd); } else if (m.dcard) { const d = document.createElement("div"); d.innerHTML = chatCardHtml(m.dcard); box.appendChild(d.firstElementChild); } else if (m.text) { const txt = document.createElement("span"); if (/(https?:\/\/|www\.)\S/i.test(m.text)) { txt.innerHTML = linkifyHtml(m.text); if (/^\s*(https?:\/\/|www\.)\S+\s*$/i.test(m.text)) { txt.classList.add("link-only"); txt.querySelectorAll("a.msg-link").forEach(el => el.classList.add("lo")); } txt.querySelectorAll("a.msg-link").forEach(el => { ["click", "touchstart", "touchend", "pointerdown", "pointerup", "mousedown", "mouseup"].forEach(ev => el.addEventListener(ev, e => e.stopPropagation())); }); } else txt.innerText = m.text; box.appendChild(txt); } else if (m.img) { const img = document.createElement("img"); img.src = m.img; img.className = "msg-img"; box.appendChild(img); }
                     if (chatCollectMode) {
                         box.classList.add("collect-mode");
                         if (chatCollectSelected.has(idx)) box.classList.add("collect-selected");
