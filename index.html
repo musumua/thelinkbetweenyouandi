@@ -599,7 +599,7 @@
 
         /* ==================== 🆕 首页第二页：日历 / 便利贴 / 心愿贴 ==================== */
         .link-only .msg-link, .msg-link.lo { color:#0a58d6 !important; -webkit-text-fill-color:#0a58d6 !important; background:#fff !important; border-radius:8px; padding:3px 9px; text-decoration:underline; font-weight:700; display:inline-block; box-shadow:0 1px 4px rgba(10,88,214,.25); }
-        .msg-link { color:inherit; text-decoration:underline; text-underline-offset:2px; word-break:break-all; -webkit-touch-callout:default; user-select:text; }
+        .msg-link { color:#0a58d6 !important; -webkit-text-fill-color:#0a58d6 !important; background:#fff; border-radius:6px; padding:0 6px; font-weight:700; text-decoration:underline; text-underline-offset:2px; word-break:break-all; -webkit-touch-callout:default; user-select:text; }
         .bubble-pop { position:fixed; z-index:1200; display:flex; align-items:center; background:var(--modal-bg, rgba(40,36,52,.94)); color:var(--text-main); border:1px solid var(--border); border-radius:14px; padding:1px 3px; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:var(--shadow-md, 0 6px 20px rgba(0,0,0,.25)); animation:popIn .12s ease-out; }
         .bubble-pop button { background:none; border:none; color:var(--text-main); font-size:12px; padding:6px 10px 5px; border-radius:12px; display:flex; flex-direction:column; align-items:center; gap:3px; min-width:44px; font-size:11px; }
         .bubble-pop button svg { width:17px; height:17px; opacity:.85; } .bubble-pop button:active { background:var(--primary-light); } .bubble-pop button.danger { color:#E06C7C; }
@@ -4732,10 +4732,10 @@
             const POTC = { terra: ["#f2bb8c", "#e3a06c", "#bf7843"], white: ["#fffcf5", "#f0ebe1", "#cfc8ba"], grey: ["#c3c7cf", "#a5aab4", "#80858f"], sand: ["#f0d8a8", "#dcb97e", "#b58a52"] };
             const HW = { cone: t => 0.5 - 0.12 * t, cyl: t => 0.5 - 0.02 * t, box: t => 0.5, bowl: t => 0.5 * Math.sqrt(1 - 0.8 * t * t), vase: t => 0.3 + 0.2 * Math.sin(Math.PI * t) - 0.04 * t };
             const potPlant = (x, yb, w, h, pc, draw, shape) => {
-                shape = shape === "vase" ? "belly" : (shape || "cone"); const yt = yb - h, rimH = shape === "bowl" ? Math.max(2.5, h * 0.16) : Math.max(3, h * 0.2), tw = shape === "bowl" ? w * 1.12 : w, y0 = yt + rimH, bh = yb - y0;
+                shape = shape === "vase" ? "belly" : (shape || "cone"); const yt = yb - h, rimH = shape === "bowl" ? Math.max(2.5, h * 0.16) : Math.max(3, h * 0.2), tw = shape === "bowl" ? w * 1.12 : w, y0 = shape === "belly" ? yt + 0.5 : yt + rimH, bh = yb - y0;
                 const hw = { cone: t => tw * 0.5 - 1.6 - (tw * 0.5 - 1.6 - w * 0.34) * t, cyl: t => tw * 0.5 - 1.2 - t * 1.4, box: t => tw * 0.5 - 1.2, bowl: t => (tw * 0.5 - 1.4) * Math.sqrt(1 - 0.72 * t * t), belly: t => w * (0.36 + 0.14 * Math.sin(Math.PI * Math.min(1, t * 0.9 + 0.05)) - 0.06 * t) }[shape];
                 c.fillStyle = "rgba(40,30,50,.22)"; c.beginPath(); c.ellipse(x, yb + 0.6, w * 0.5, 2.4, 0, 0, TAU); c.fill();
-                c.fillStyle = "#4a3626"; c.beginPath(); c.ellipse(x, yt + 0.5, tw / 2 - 1, 2.2, 0, 0, TAU); c.fill();
+                c.fillStyle = pc[1]; c.beginPath(); c.ellipse(x, yt, tw / 2, 2.4, 0, 0, TAU); c.fill(); c.fillStyle = "#5a4030"; c.beginPath(); c.ellipse(x, yt + 0.2, tw / 2 - 2, 1.7, 0, 0, TAU); c.fill(); c.fillStyle = "#7a5a40"; c.beginPath(); c.ellipse(x - 1, yt + 0.4, tw / 2 - 5, 1, 0, 0, TAU); c.fill();
                 c.save(); c.beginPath(); c.rect(x - w * 3, yt - h * 8, w * 6, h * 8 + 1); c.clip(); draw(x, yt); c.restore();
                 const g = c.createLinearGradient(x - tw / 2, 0, x + tw / 2, 0); g.addColorStop(0, pc[0]); g.addColorStop(0.42, pc[1]); g.addColorStop(1, pc[2]);
                 c.fillStyle = g; c.beginPath(); const N = 14; for (let i = 0; i <= N; i++) { const t = i / N; c.lineTo(x - hw(t), y0 + t * bh); } for (let i = N; i >= 0; i--) { const t = i / N; c.lineTo(x + hw(t), y0 + t * bh); } c.closePath(); c.fill();
@@ -4820,9 +4820,6 @@
             const plank = (y, th) => { c.fillStyle = "rgba(60,40,20,.14)"; c.fillRect(0, y + th, W, 6); c.fillStyle = "#dcb882"; c.fillRect(0, y, W, th); c.fillStyle = "#f4e0b4"; c.fillRect(0, y, W, 2.5); c.fillStyle = "#c19a66"; c.fillRect(0, y + th - 1.5, W, 1.5); };
             // 前中后景：地面抬高成一大块；后排在靠墙长凳上，中排在长桌上，再往前是地上的盆，越往前越大，前排的花盖住后排的盆
             const R0 = ty - 93, R1 = ty - 66, R2 = ty - 36, R3 = ty - 6;
-            // 童话小灯串（细线上的暖光小灯泡，挂在窗框上）
-            [[0, 0.5], [0.5, 1]].forEach(([t0, t1]) => { const pt = t => [W * (t0 + (t1 - t0) * t), 150 + 14 * Math.sin(Math.PI * t)]; c.strokeStyle = "rgba(120,86,50,.55)"; c.lineWidth = 1; c.beginPath(); for (let i = 0; i <= 20; i++) { const [px, py] = pt(i / 20); i ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke();
-                for (let i = 1; i < 6; i++) { const [px, py] = pt(i / 6), col = FP[(i + Math.round(t0 * 4)) % 7][0]; c.save(); c.globalCompositeOperation = "screen"; const g2 = c.createRadialGradient(px, py + 5, 0, px, py + 5, 17); g2.addColorStop(0, "rgba(255,236,170,.38)"); g2.addColorStop(1, "rgba(255,236,170,0)"); c.fillStyle = g2; c.fillRect(px - 18, py - 13, 36, 36); c.restore(); c.fillStyle = col; c.beginPath(); c.arc(px, py + 5, 3.4, 0, TAU); c.fill(); c.fillStyle = "#fff"; c.beginPath(); c.arc(px - 1, py + 4, 1.2, 0, TAU); c.fill(); } });
             // ---- 摆满植物和花朵的花房：靠墙高大的棕榈 → 长凳 → 长桌 → 地上大盆，由远到近，高矮胖瘦各不相同，前排盖住后排
             const FL = fl0, PD = ty - fl0, lerp = (a, b, t) => a + (b - a) * t;
             c.fillStyle = grad(0, FL, 0, ty, [[0, "#f8e4d0"], [1, "#eccaae"]]); c.fillRect(0, FL, W, PD);
@@ -4833,12 +4830,12 @@
             const snakeP = (w, h) => (x, yt) => { for (let i = 0; i < 7; i++) { const k = i - 3; leaf(x + k * w * 0.1, yt + 2, h * 0.7 + 16 + (i % 3) * 6, -Math.PI / 2 + k * 0.12, w * 0.1, "#63b87c", "#2d7a52", true); } };
             const rubberP = (w, h) => (x, yt) => { const H2 = h * 0.6 + 26; c.strokeStyle = "#6a7a4a"; c.lineWidth = 2.6; c.lineCap = "round"; c.beginPath(); c.moveTo(x, yt + 2); c.lineTo(x, yt - H2); c.stroke(); for (let i = 0; i < 8; i++) { const y = yt - 4 - i * H2 / 8.6, sd = i % 2 ? 1 : -1; leaf(x, y, w * 0.55 + 12, -Math.PI / 2 + sd * 1.05, w * 0.2, "#45a566", "#1f6a44", true); } };
             const FOL = [palmP, monst, fernP, snakeP, rubberP, (w, h) => succ(w), (w, h) => succ(w), fernP], BIGF = [palmP, monst, rubberP, fernP];
-            const PLALL = () => rnd() < 0.3 ? pick(FOL) : pick(PL);
+            const PLALL = () => rnd() < 0.07 ? pick(FOL) : pick(PL);
             TRL = false;
             const bench = (yTop, legH, xs) => { c.fillStyle = "#b58f5c"; xs.forEach(lx => c.fillRect(lx, yTop, 5, legH)); c.fillStyle = "rgba(60,40,20,.14)"; c.fillRect(0, yTop + legH - 2, W, 4); };
             const top = (y, th) => { c.fillStyle = "#dcb882"; c.fillRect(0, y, W, th); c.fillStyle = "#f6e4b8"; c.fillRect(0, y, W, 2.5); c.fillStyle = "#c19a66"; c.fillRect(0, y + th - 1.5, W, 1.5); c.fillStyle = "rgba(60,40,20,.14)"; c.fillRect(0, y + th, W, 5); };
-            const potRow2 = (yb, x0, step, sc) => { for (let x = x0; x < W + 14; x += step * (0.8 + rnd() * 0.4)) { const big = rnd() < 0.26, w = big ? 32 + rnd() * 10 : 20 + rnd() * 12, h = big ? 24 + rnd() * 12 : 14 + rnd() * 14; pp(x, yb, w, h, pick(PCL), (big && rnd() < 0.6 ? pick(BIGF) : PLALL())(w, h), pick(SHP), sc); } };
-            [0.06, 0.3, 0.7, 0.94].forEach((fx, i) => pp(W * fx, FL + 14, 24, 22, pick(PCL), (i % 2 ? palmP : pick([palmP, monst]))(24, 34), pick(SHP), 0.8));
+            const potRow2 = (yb, x0, step, sc) => { for (let x = x0; x < W + 14; x += step * (0.8 + rnd() * 0.4)) { const big = rnd() < 0.26, w = big ? 32 + rnd() * 10 : 20 + rnd() * 12, h = big ? 24 + rnd() * 12 : 14 + rnd() * 14; pp(x, yb, w, h, pick(PCL), (big && rnd() < 0.1 ? pick(BIGF) : PLALL())(w, h), pick(SHP), sc); } };
+            [0.1, 0.5, 0.9].forEach((fx, i) => pp(W * fx, FL + 14, 24, 22, pick(PCL), pick(PL)(24, 30), pick(SHP), 0.8));
             bench(R0, 22, [10, W * 0.34, W * 0.66, W - 15]); potRow2(R0, 8, 24, 0.8); top(R0, 5);
             bench(R1, 26, [12, W * 0.34, W * 0.66, W - 17]); potRow2(R1, 20, 28, 0.95); top(R1, 6);
             potRow2(R2, 10, 34, 1.1);
