@@ -7731,8 +7731,8 @@ function pickOtherEmoji() { emojiPick("other_emoji_file", "his"); }
             const tiTri = mv <= 3 ? up : lo, yongTri = mv <= 3 ? lo : up;
             divResult("梅花易数", `起卦时间：农历${L.m}月${L.d}日 ${BR[L.h - 1]}时\n上卦：${s3} ÷ 8 ${rem(s3, 8)} → ${TRI[up - 1]}${SYM8[up - 1]}\n下卦：${s4} ÷ 8 ${rem(s4, 8)} → ${TRI[lo - 1]}${SYM8[lo - 1]}\n动爻：${s4} ÷ 6 ${rem(s4, 6)} → 第${mv}爻\n本卦：${ben}（上${TRI[up - 1]}${TRI_IMG[up - 1]}，下${TRI[lo - 1]}${TRI_IMG[lo - 1]}）\n变卦：${bian}\n体卦${TRI[tiTri - 1]}，用卦${TRI[yongTri - 1]}。\n\n【本卦】${ben}：${HEXD[HEX[up - 1][lo - 1]]}\n【动爻】${YAO_DT[mv - 1]}\n【变卦】${bian}：${HEXD[HEX[nup - 1][nlo - 1]]}\n【体用】${tiyongRead(tiTri, yongTri)}\n\n读法：本卦看事情当下的状态，变卦看接下来的走向；动爻指出变化出现在哪个环节，体用的五行生克则说明你与外界是互相助力还是互相牵制。`, `农历${BR[L.y - 1]}年${L.m}月${L.d}日${BR[L.h - 1]}时 「${ben}」`); btn.disabled = false;
         }
-        // 掌心朝向自己、拇指在左（参考图）。食/中/无名指根节：大安、留连、速喜；无名指/中指/食指尖节：赤口、小吉、空亡
-        const HAND_PTS = [[447, 388], [531, 374], [611, 396], [611, 222], [531, 196], [447, 226]];
+        // 掌心朝向自己、拇指在左（参考图）。大安=食指根、留连=食指尖、速喜=中指尖、赤口=无名指尖、小吉=无名指根、空亡=中指根
+        const HAND_PTS = [[447, 388], [447, 226], [531, 196], [611, 222], [611, 396], [531, 374]];
         function handSvg() {
             const lens = (x, y, w) => `<path d="M${x - w} ${y} Q${x} ${y - 7} ${x + w} ${y} Q${x} ${y + 7} ${x - w} ${y}Z" class="hc"/>`;
             // 传统祥云：云头卷曲 + 尾部拖出
